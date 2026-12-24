@@ -2,13 +2,14 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { useTableQuickEditController } from '../table-renderer/table-quick-edit-controller.js';
+import { withProjectExtension } from './projected-scope-fixture.js';
 
 function createRowScope(record: Record<string, unknown>) {
   let data: Record<string, unknown> = {
     ...record,
     $slot: { record: { ...record }, index: 0 },
   };
-  return {
+  return withProjectExtension({
     id: 'row-scope',
     get(path: string) {
       if (path === '$slot.record') return (data.$slot as Record<string, unknown>)?.record;
@@ -27,7 +28,7 @@ function createRowScope(record: Record<string, unknown>) {
         data.$slot = { ...(data.$slot as Record<string, unknown>), ...(patch.$slot as Record<string, unknown>) };
       }
     }),
-  } as any;
+  } as unknown as Record<string, unknown>);
 }
 
 afterEach(cleanup);

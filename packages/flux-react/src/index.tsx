@@ -147,7 +147,7 @@ export {
   optionRowValueMatches,
 } from './option-row.js';
 export type { OptionRowStateAttributes, OptionRowStateInput } from './option-row.js';
-export { createFormComponentHandle, createReadonlyScopeBinding } from '@nop-chaos/flux-runtime';
+export { createFormComponentHandle } from '@nop-chaos/flux-runtime';
 export type { SourceTransientState } from './use-node-source-props.js';
 export type { WorkbenchShellProps } from './workbench/index.js';
 export { resolveGap, GAP_TOKENS } from './resolve-gap.js';

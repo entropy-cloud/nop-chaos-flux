@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type {
-  ActionSchema,
-  RendererComponentProps,
-  ScopeChange,
-  ScopeRef,
-  ScopeStore,
-} from '@nop-chaos/flux-core';
+import type { ActionSchema, RendererComponentProps, ScopeRef } from '@nop-chaos/flux-core';
 import type { TableSchema } from '../schemas.js';
+import { projectScope, type ProjectedScopeRef } from '../projected-scope.js';
 
 function areRecordsEqual(left: Record<string, unknown>, right: Record<string, unknown>): boolean {
   const leftKeys = Object.keys(left);
@@ -47,50 +42,6 @@ function areRecordsEqual(left: Record<string, unknown>, right: Record<string, un
 
     return Object.is(leftValue, rightValue);
   });
-}
-
-/** Shared with the D1 G-D editable-cell save path (identical draft-store semantics). */
-export function createDraftScopeStore(getSnapshot: () => Record<string, unknown>): {
-  store: ScopeStore<Record<string, unknown>>;
-  publish(change: ScopeChange): void;
-} {
-  let lastChange: ScopeChange = { paths: ['*'], kind: 'replace', revision: 0 };
-  let revision = 0;
-  const listeners = new Set<(change: ScopeChange) => void>();
-
-  const store: ScopeStore<Record<string, unknown>> = {
-    getSnapshot() {
-      return getSnapshot();
-    },
-    getLastChange() {
-      return lastChange;
-    },
-    setSnapshot() {
-      throw new Error('Cannot set snapshot on quick-edit draft scope store');
-    },
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-  };
-
-  return {
-    store,
-    publish(change) {
-      revision += 1;
-      lastChange = {
-        paths: change.paths?.length ? change.paths : ['*'],
-        kind: change.kind ?? 'update',
-        sourceScopeId: change.sourceScopeId,
-        revision,
-      };
-      for (const listener of listeners) {
-        listener(lastChange);
-      }
-    },
-  };
 }
 
 /** Shared with the D1 G-D editable-cell save path (identical ok:false contract). */
@@ -138,105 +89,102 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
   const lastRecordRef = useRef<Record<string, unknown>>({ ...record });
   const savedRecordRef = useRef<Record<string, unknown>>({ ...record });
   const draftRecordRef = useRef<Record<string, unknown>>({ ...record });
-  const draftScopeStore = useMemo(
+  const draftRowScope = useMemo<ProjectedScopeRef>(
     () =>
-      createDraftScopeStore(() => ({
-        ...rowScope.readVisible(),
-        ...draftRecordRef.current,
-        $slot: {
-          ...((rowScope.readVisible().$slot as Record<string, unknown>) || {}),
-          record: draftRecordRef.current,
-        },
-      })),
-    [rowScope],
-  );
-
-  const draftRowScope = useMemo<ScopeRef>(
-    () => ({
-      ...rowScope,
-      store: draftScopeStore.store,
-      get(path: string) {
-        if (field && path === field) {
-          return draftRecordRef.current[field];
-        }
-        if (path === '$slot') {
-          const slot = rowScope.get('$slot') as { record: unknown; index: number } | undefined;
-          return { ...(slot ?? {}), record: draftRecordRef.current };
-        }
-        if (path === '$slot.record') {
-          return draftRecordRef.current;
-        }
-        if (field && path === `$slot.record.${field}`) {
-          return draftRecordRef.current[field];
-        }
-        return rowScope.get(path);
-      },
-      has(path: string) {
-        if (field && (path === field || path === `$slot.record.${field}`)) {
-          return true;
-        }
-        if (path === '$slot' || path === '$slot.record') {
-          return true;
-        }
-        return rowScope.has(path);
-      },
-      readOwn() {
-        const own = rowScope.readOwn();
-        return {
-          ...own,
-          ...(field ? { [field]: draftRecordRef.current[field] } : {}),
+      projectScope(rowScope, {
+        spreadParent: true,
+        cache: false,
+        localStore: true,
+        projection: () => ({
+          ...rowScope.readVisible(),
+          ...draftRecordRef.current,
           $slot: {
-            ...((own.$slot as Record<string, unknown>) || {}),
+            ...((rowScope.readVisible().$slot as Record<string, unknown>) || {}),
             record: draftRecordRef.current,
           },
-        };
-      },
-      readVisible() {
-        const visible = rowScope.readVisible();
-        return {
-          ...visible,
-          ...(field ? { [field]: draftRecordRef.current[field] } : {}),
-          $slot: {
-            ...((visible.$slot as Record<string, unknown>) || {}),
-            record: draftRecordRef.current,
-          },
-        };
-      },
-      materializeVisible() {
-        const visible = rowScope.materializeVisible();
-        return {
-          ...visible,
-          ...(field ? { [field]: draftRecordRef.current[field] } : {}),
-          $slot: {
-            ...((visible.$slot as Record<string, unknown>) || {}),
-            record: draftRecordRef.current,
-          },
-        };
-      },
-      update(path: string, value: unknown) {
-        if (field && path === field) {
-          draftRecordRef.current = {
-            ...draftRecordRef.current,
-            [field]: value,
-          };
-          draftScopeStore.publish({ paths: [field, '$slot.record'], kind: 'update' });
-          setDraftValue(toOptionalDraftValue(draftRecordRef.current, field));
-          return;
-        }
-
-        if (path === '$slot.record' && typeof value === 'object' && value !== null) {
-          draftRecordRef.current = value as Record<string, unknown>;
-          draftScopeStore.publish({ paths: ['$slot.record'], kind: 'update' });
-          if (field) {
-            setDraftValue(toOptionalDraftValue(draftRecordRef.current, field));
+        }),
+        get(path: string) {
+          if (field && path === field) {
+            return draftRecordRef.current[field];
           }
-          return;
-        }
+          if (path === '$slot') {
+            const slot = rowScope.get('$slot') as { record: unknown; index: number } | undefined;
+            return { ...(slot ?? {}), record: draftRecordRef.current };
+          }
+          if (path === '$slot.record') {
+            return draftRecordRef.current;
+          }
+          if (field && path === `$slot.record.${field}`) {
+            return draftRecordRef.current[field];
+          }
+          return rowScope.get(path);
+        },
+        has(path: string) {
+          if (field && (path === field || path === `$slot.record.${field}`)) {
+            return true;
+          }
+          if (path === '$slot' || path === '$slot.record') {
+            return true;
+          }
+          return rowScope.has(path);
+        },
+        readOwn() {
+          const own = rowScope.readOwn();
+          return {
+            ...own,
+            ...(field ? { [field]: draftRecordRef.current[field] } : {}),
+            $slot: {
+              ...((own.$slot as Record<string, unknown>) || {}),
+              record: draftRecordRef.current,
+            },
+          };
+        },
+        readVisible() {
+          const visible = rowScope.readVisible();
+          return {
+            ...visible,
+            ...(field ? { [field]: draftRecordRef.current[field] } : {}),
+            $slot: {
+              ...((visible.$slot as Record<string, unknown>) || {}),
+              record: draftRecordRef.current,
+            },
+          };
+        },
+        materializeVisible() {
+          const visible = rowScope.materializeVisible();
+          return {
+            ...visible,
+            ...(field ? { [field]: draftRecordRef.current[field] } : {}),
+            $slot: {
+              ...((visible.$slot as Record<string, unknown>) || {}),
+              record: draftRecordRef.current,
+            },
+          };
+        },
+        update(path: string, value: unknown) {
+          if (field && path === field) {
+            draftRecordRef.current = {
+              ...draftRecordRef.current,
+              [field]: value,
+            };
+            draftRowScope.notifyChange?.({ paths: [field, '$slot.record'], kind: 'update' });
+            setDraftValue(toOptionalDraftValue(draftRecordRef.current, field));
+            return;
+          }
 
-        rowScope.update(path, value);
-      },
-    }),
-    [draftScopeStore, field, rowScope],
+          if (path === '$slot.record' && typeof value === 'object' && value !== null) {
+            draftRecordRef.current = value as Record<string, unknown>;
+            draftRowScope.notifyChange?.({ paths: ['$slot.record'], kind: 'update' });
+            if (field) {
+              setDraftValue(toOptionalDraftValue(draftRecordRef.current, field));
+            }
+            return;
+          }
+
+          rowScope.update(path, value);
+        },
+      }),
+    [field, rowScope],
   );
 
   useEffect(() => {
@@ -251,7 +199,7 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
     lastRecordRef.current = { ...record };
 
     if (!honestReset) {
-      draftScopeStore.publish({
+      draftRowScope.notifyChange?.({
         paths: field ? [field, '$slot.record'] : ['$slot.record'],
         kind: 'update',
       });
@@ -263,7 +211,7 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
     setSaving(false);
     draftRecordRef.current = { ...record };
     savedRecordRef.current = { ...record };
-    draftScopeStore.publish({
+    draftRowScope.notifyChange?.({
       paths: field ? [field, '$slot.record'] : ['$slot.record'],
       kind: 'update',
     });
@@ -272,7 +220,7 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
     setBodyDirty(false);
     setDialogOpen(false);
     setSaveError(undefined);
-  }, [draftScopeStore, field, hasCustomBody, record]);
+  }, [draftRowScope, field, hasCustomBody, record]);
 
   useEffect(() => {
     return () => {
@@ -294,7 +242,7 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
     savingRef.current = false;
     setSaving(false);
     draftRecordRef.current = { ...savedRecordRef.current };
-    draftScopeStore.publish({
+    draftRowScope.notifyChange?.({
       paths: field ? [field, '$slot.record'] : ['$slot.record'],
       kind: 'update',
     });
@@ -305,17 +253,17 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
     }
 
     setDraftValue(savedValue);
-  }, [draftScopeStore, field, hasCustomBody, savedValue]);
+  }, [draftRowScope, field, hasCustomBody, savedValue]);
 
   const openDialog = useCallback(() => {
     setDraftValue(savedValue);
     draftRecordRef.current = { ...savedRecordRef.current };
-    draftScopeStore.publish({
+    draftRowScope.notifyChange?.({
       paths: field ? [field, '$slot.record'] : ['$slot.record'],
       kind: 'update',
     });
     setDialogOpen(true);
-  }, [draftScopeStore, field, savedValue]);
+  }, [draftRowScope, field, savedValue]);
 
   const closeDialog = useCallback(() => {
     restoreSavedValue();
@@ -330,10 +278,10 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
           ...draftRecordRef.current,
           [field]: nextValue,
         };
-        draftScopeStore.publish({ paths: [field, '$slot.record'], kind: 'update' });
+        draftRowScope.notifyChange?.({ paths: [field, '$slot.record'], kind: 'update' });
       }
     },
-    [draftScopeStore, field],
+    [draftRowScope, field],
   );
 
   const runSave = useCallback(async () => {

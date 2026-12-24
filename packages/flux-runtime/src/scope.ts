@@ -3,6 +3,7 @@ import { getIn, isPlainObject, parsePath, setIn } from '@nop-chaos/flux-core';
 import { isDangerousPathHead, sanitizeSnapshot } from './scope-sanitize.js';
 import { createScopeStore } from './scope-store.js';
 import { createCompositeScopeStore, createVisibleViewHelpers } from './scope-composite.js';
+import { attachProjectExtension } from './state-kernel/projected-scope.js';
 
 export { registerStoreWriteObserver, notifyStoreWriteObservers } from './scope-store.js';
 export { createScopeStore } from './scope-store.js';
@@ -300,6 +301,11 @@ export function createScopeRef(input: {
   } else {
     (scope as ScopeRef & { dispose?: () => void }).dispose = disposeScopeStore;
   }
+
+  // WI3 (design §2.2): the parameterized ProjectedScope is reached through this
+  // internal extension, not through a public export. Same attachment mechanism
+  // as the other ScopeView extensions (local/computed/surface/watch).
+  attachProjectExtension(scope);
 
   return scope;
 }

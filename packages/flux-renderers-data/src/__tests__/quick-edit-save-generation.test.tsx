@@ -4,11 +4,12 @@ import type { ActionSchema, RendererComponentProps, ScopeRef } from '@nop-chaos/
 import type { TableSchema } from '../schemas.js';
 import { useRowQuickEditDraft } from '../table-renderer/use-row-quick-edit-draft.js';
 import { useTableQuickEditController } from '../table-renderer/table-quick-edit-controller.js';
+import { withProjectExtension } from './projected-scope-fixture.js';
 
 function createStubScope(initial: Record<string, unknown>): ScopeRef & { mergeCalls: Array<Record<string, unknown>> } {
   const data: Record<string, unknown> = { ...initial, $slot: { record: initial, index: 0 } };
   const mergeCalls: Array<Record<string, unknown>> = [];
-  return {
+  return withProjectExtension({
     id: 'row-scope',
     kind: 'item',
     mergeCalls,
@@ -32,7 +33,7 @@ function createStubScope(initial: Record<string, unknown>): ScopeRef & { mergeCa
     },
     delete: () => undefined,
     parent: undefined,
-  } as unknown as ScopeRef & { mergeCalls: Array<Record<string, unknown>> };
+  }) as unknown as ScopeRef & { mergeCalls: Array<Record<string, unknown>> };
 }
 
 const SAVE_ACTION: ActionSchema = { action: 'ajax', args: { url: '/save' } } as unknown as ActionSchema;

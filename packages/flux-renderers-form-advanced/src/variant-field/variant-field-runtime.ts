@@ -1,7 +1,7 @@
 import type { FormRuntime, FormStoreApi, ScopeRef } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
-import { createProjectedInlineForm } from '../composite-field/projected-inline-form.js';
-import { createProjectedOwnerScope } from '../projected-owner-scope.js';
+import { createProjectedFormStore, createProjectedFormRuntime } from '../detail-view/projected-form-runtime.js';
+import { projectOwnerScope } from '../projected-scope.js';
 
 export function createVariantFormProxy(parentForm: FormRuntime, prefix: string): FormRuntime {
   function prefixPath(path: string) {
@@ -16,12 +16,15 @@ export function createVariantFormProxy(parentForm: FormRuntime, prefix: string):
     return path ? `${prefix}.${path}` : prefix;
   }
 
-  return createProjectedInlineForm({
-    parentForm,
+  return createProjectedFormRuntime(parentForm, {
     ownerRootPath: prefix,
     prefixPath,
     scalarValueAlias: 'value',
-    projectValues(state) {
+    supportsArrayMutations: true,
+    store: createProjectedFormStore(parentForm.store, {
+      ownerRootPath: prefix,
+      scalarValueAlias: 'value',
+      projectValues(state) {
       const subValue = prefix ? getIn(state.values, prefix) : state.values;
       return (
         subValue !== undefined && subValue !== null ? subValue : { value: null }
@@ -30,8 +33,8 @@ export function createVariantFormProxy(parentForm: FormRuntime, prefix: string):
           ? V
           : never
         : never;
-    },
-    supportsArrayMutations: true,
+      },
+    }),
   });
 }
 
@@ -41,10 +44,9 @@ export function createVariantScope(
   activeVariant: string | undefined,
   readOnly: boolean,
 ): ScopeRef {
-  return createProjectedOwnerScope({
-    parentScope,
-    scopeId: `${parentScope.id}:variant:${name || 'root'}`,
-    scopePath: `${parentScope.path}.${name || '$value'}`,
+  return projectOwnerScope(parentScope, {
+    id: `${parentScope.id}:variant:${name || 'root'}`,
+    path: `${parentScope.path}.${name || '$value'}`,
     readOnly,
     getValue: () => parentScope.get(name),
     setValue: (value) => parentScope.update(name, value),

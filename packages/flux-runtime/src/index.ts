@@ -28,8 +28,6 @@ export {
 export { createFormStoreDiagnosticsBridge } from './form-store-diagnostics-bridge.js';
 export { createRootDependencySet, scopeChangeHitsDependencies } from './scope-change.js';
 export { publishOwnerStatus } from './status-owner.js';
-export { createReadonlyScopeBinding } from './status-owner.js';
-export { createProjectedScopeStore } from './projected-scope-store.js';
 export { downloadBlob } from './async-data/blob-download.js';
 export { buildFormStatusSummary } from './form-runtime-status.js';
 export { createStabilityTracker, type StabilityTrackerOptions } from './stability-tracker.js';

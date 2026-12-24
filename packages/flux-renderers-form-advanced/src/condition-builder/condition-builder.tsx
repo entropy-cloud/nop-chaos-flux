@@ -46,9 +46,9 @@ import {
   setNestedPath,
 } from './utils.js';
 
-import { createProjectedInlineForm } from '../composite-field/projected-inline-form.js';
+import { createProjectedFormStore, createProjectedFormRuntime } from '../detail-view/projected-form-runtime.js';
 import { createProjectedValidationRuntime } from '../detail-view/projected-validation-runtime.js';
-import { createProjectedOwnerScope } from '../projected-owner-scope.js';
+import { projectOwnerScope } from '../projected-scope.js';
 
 function convertAmisRule(rule: unknown): ConditionGroupValue | ConditionItemValue {
   if (!rule || typeof rule !== 'object') {
@@ -231,10 +231,9 @@ export function ConditionBuilderRenderer(props: RendererComponentProps<Condition
       if (cached && groupValuesEqual(cached.right, item.right)) {
         return cached.instance;
       }
-      const projected = createProjectedOwnerScope({
-        parentScope: scope,
-        scopeId: `${scope.id}:condition-builder:${id}`,
-        scopePath: `${scope.path}.${name || '$conditionBuilder'}.${id}.value`,
+      const projected = projectOwnerScope(scope, {
+        id: `${scope.id}:condition-builder:${id}`,
+        path: `${scope.path}.${name || '$conditionBuilder'}.${id}.value`,
         readOnly: disabled,
         getValue: () => item.right,
         setValue(nextValue) {
@@ -291,19 +290,21 @@ export function ConditionBuilderRenderer(props: RendererComponentProps<Condition
         return undefined;
       }
 
-      const form = createProjectedInlineForm({
-        parentForm: currentForm,
+      const form = createProjectedFormRuntime(currentForm, {
         ownerRootPath: name,
+        store: createProjectedFormStore(currentForm.store, {
+          ownerRootPath: name,
+          scalarValueAlias: 'value',
+          projectValues() {
+            return { value: item.right };
+          },
+        }),
         prefixPath(path) {
           if (path === 'value') {
             return name;
           }
 
           return name ? `${name}.${path}` : path;
-        },
-        scalarValueAlias: 'value',
-        projectValues() {
-          return { value: item.right };
         },
         setValue(path, nextValue) {
           if (!path || path === 'value') {

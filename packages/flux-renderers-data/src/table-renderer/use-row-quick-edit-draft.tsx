@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { ActionSchema, RendererComponentProps, ScopeChange, ScopeRef, ScopeStore } from '@nop-chaos/flux-core';
+import type { ActionSchema, RendererComponentProps, ScopeRef } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
+import { projectScope, type ProjectedScopeRef } from '../projected-scope.js';
 import { Button, Spinner } from '@nop-chaos/ui';
 import type { TableSchema } from '../schemas.js';
 
@@ -13,28 +14,6 @@ function isExplicitActionFailure(result: unknown): result is { ok: false; error?
 function toDraftValue(record: Record<string, unknown>, field: string) {
   const value = record[field];
   return value == null ? '' : String(value);
-}
-
-function createDraftScopeStore(getSnapshot: () => Record<string, unknown>) {
-  let revision = 0;
-  const listeners = new Set<(change: ScopeChange) => void>();
-  const store: ScopeStore<Record<string, unknown>> = {
-    getSnapshot: () => getSnapshot(),
-    getLastChange: () => ({ paths: ['*'], kind: 'replace' as const, revision }),
-    setSnapshot: () => { throw new Error('Cannot set snapshot on quick-edit draft scope store'); },
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => { listeners.delete(listener); };
-    },
-  };
-  return {
-    store,
-    publish(paths: string[]) {
-      revision += 1;
-      const change: ScopeChange = { paths, kind: 'update' as const, revision };
-      for (const listener of listeners) listener(change);
-    },
-  };
 }
 
 export interface RowQuickEditDraftApi {
@@ -79,90 +58,88 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
   // recreates the scope store every render (no compiler transform in vitest),
   // which drove the quick-edit suites into subscriber churn / OOM
   // (code-health wave 1 execution adjudication).
-  const draftScopeStore = useMemo(
-    () => createDraftScopeStore(() => ({
-      ...rowScope.readVisible(),
-      ...draftRecordRef.current,
-      $slot: {
-        ...(rowScope.readVisible().$slot as Record<string, unknown> || {}),
-        record: draftRecordRef.current,
-      },
-    })),
+  const draftRowScope = useMemo<ProjectedScopeRef>(
+    () =>
+      projectScope(rowScope, {
+        spreadParent: true,
+        cache: false,
+        localStore: true,
+        projection: () => ({
+          ...rowScope.readVisible(),
+          ...draftRecordRef.current,
+          $slot: {
+            ...(rowScope.readVisible().$slot as Record<string, unknown> || {}),
+            record: draftRecordRef.current,
+          },
+        }),
+        get(path: string) {
+          if (path in draftRecordRef.current) return draftRecordRef.current[path];
+          if (path === '$slot') {
+            const slot = rowScope.get('$slot') as { record: unknown; index: number } | undefined;
+            return { ...(slot ?? {}), record: draftRecordRef.current };
+          }
+          if (path === '$slot.record') return draftRecordRef.current;
+          if (path.startsWith('$slot.record.')) {
+            const key = path.slice('$slot.record.'.length);
+            return draftRecordRef.current[key];
+          }
+          return rowScope.get(path);
+        },
+        has(path: string) {
+          if (path in draftRecordRef.current) return true;
+          if (path === '$slot' || path === '$slot.record' || path.startsWith('$slot.record.')) return true;
+          return rowScope.has(path);
+        },
+        readOwn() {
+          const own = rowScope.readOwn();
+          return {
+            ...own,
+            ...draftRecordRef.current,
+            $slot: {
+              ...(own.$slot as Record<string, unknown> || {}),
+              record: draftRecordRef.current,
+            },
+          };
+        },
+        readVisible() {
+          const visible = rowScope.readVisible();
+          return {
+            ...visible,
+            ...draftRecordRef.current,
+            $slot: {
+              ...(visible.$slot as Record<string, unknown> || {}),
+              record: draftRecordRef.current,
+            },
+          };
+        },
+        materializeVisible() {
+          const visible = rowScope.materializeVisible();
+          return {
+            ...visible,
+            ...draftRecordRef.current,
+            $slot: {
+              ...(visible.$slot as Record<string, unknown> || {}),
+              record: draftRecordRef.current,
+            },
+          };
+        },
+        update(path: string, value: unknown) {
+          if (path in draftRecordRef.current) {
+            draftRecordRef.current = { ...draftRecordRef.current, [path]: value };
+            draftRowScope.notifyChange?.({ paths: [path, '$slot.record'], kind: 'update' });
+            setDraftVersion((v) => v + 1);
+            return;
+          }
+          if (path === '$slot.record' && typeof value === 'object' && value !== null) {
+            draftRecordRef.current = value as Record<string, unknown>;
+            draftRowScope.notifyChange?.({ paths: ['$slot.record'], kind: 'update' });
+            setDraftVersion((v) => v + 1);
+            return;
+          }
+          rowScope.update(path, value);
+        },
+      }),
     [rowScope],
-  );
-
-  const draftRowScope = useMemo<ScopeRef>(
-    () => ({
-      ...rowScope,
-      store: draftScopeStore.store,
-      get(path: string) {
-        if (path in draftRecordRef.current) return draftRecordRef.current[path];
-        if (path === '$slot') {
-          const slot = rowScope.get('$slot') as { record: unknown; index: number } | undefined;
-          return { ...(slot ?? {}), record: draftRecordRef.current };
-        }
-        if (path === '$slot.record') return draftRecordRef.current;
-        if (path.startsWith('$slot.record.')) {
-          const key = path.slice('$slot.record.'.length);
-          return draftRecordRef.current[key];
-        }
-        return rowScope.get(path);
-      },
-      has(path: string) {
-        if (path in draftRecordRef.current) return true;
-        if (path === '$slot' || path === '$slot.record' || path.startsWith('$slot.record.')) return true;
-        return rowScope.has(path);
-      },
-      readOwn() {
-        const own = rowScope.readOwn();
-        return {
-          ...own,
-          ...draftRecordRef.current,
-          $slot: {
-            ...(own.$slot as Record<string, unknown> || {}),
-            record: draftRecordRef.current,
-          },
-        };
-      },
-      readVisible() {
-        const visible = rowScope.readVisible();
-        return {
-          ...visible,
-          ...draftRecordRef.current,
-          $slot: {
-            ...(visible.$slot as Record<string, unknown> || {}),
-            record: draftRecordRef.current,
-          },
-        };
-      },
-      materializeVisible() {
-        const visible = rowScope.materializeVisible();
-        return {
-          ...visible,
-          ...draftRecordRef.current,
-          $slot: {
-            ...(visible.$slot as Record<string, unknown> || {}),
-            record: draftRecordRef.current,
-          },
-        };
-      },
-      update(path: string, value: unknown) {
-        if (path in draftRecordRef.current) {
-          draftRecordRef.current = { ...draftRecordRef.current, [path]: value };
-          draftScopeStore.publish([path, '$slot.record']);
-          setDraftVersion((v) => v + 1);
-          return;
-        }
-        if (path === '$slot.record' && typeof value === 'object' && value !== null) {
-          draftRecordRef.current = value as Record<string, unknown>;
-          draftScopeStore.publish(['$slot.record']);
-          setDraftVersion((v) => v + 1);
-          return;
-        }
-        rowScope.update(path, value);
-      },
-    }),
-    [draftScopeStore, rowScope],
   );
 
   useEffect(() => {
@@ -171,12 +148,12 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
     setSaving(false);
     draftRecordRef.current = { ...record };
     savedRecordRef.current = { ...record };
-    draftScopeStore.publish(['$slot.record']);
+    draftRowScope.notifyChange?.({ paths: ['$slot.record'], kind: 'update' });
     // FM-020: an external record refresh (save round-trip) rewrites both refs;
     // without a version bump the isRowDirty memo stays at its pre-refresh
     // value and the save button stays lit for an already-clean row.
     setDraftVersion((v) => v + 1);
-  }, [draftScopeStore, record]);
+  }, [draftRowScope, record]);
 
   useEffect(() => {
     return () => {
@@ -191,7 +168,7 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
 
   const setFieldValue = (field: string, value: string) => {
     draftRecordRef.current = { ...draftRecordRef.current, [field]: value };
-    draftScopeStore.publish([field, '$slot.record']);
+    draftRowScope.notifyChange?.({ paths: [field, '$slot.record'], kind: 'update' });
     setDraftVersion((v) => v + 1);
   };
 
@@ -224,7 +201,7 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
     const changedPaths = Object.keys(previous).filter(
       (key) => !Object.is(previous[key], draftRecordRef.current[key]),
     );
-    draftScopeStore.publish([...changedPaths, '$slot.record']);
+    draftRowScope.notifyChange?.({ paths: [...changedPaths, '$slot.record'], kind: 'update' });
     setDraftVersion((v) => v + 1);
   };
 
@@ -248,7 +225,7 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
       });
       savedRecordRef.current = { ...committedRecord };
       draftRecordRef.current = { ...committedRecord };
-      draftScopeStore.publish(['$slot.record']);
+      draftRowScope.notifyChange?.({ paths: ['$slot.record'], kind: 'update' });
       setDraftVersion((v) => v + 1);
     } catch (error) {
       if (saveGenerationRef.current !== generation) return;

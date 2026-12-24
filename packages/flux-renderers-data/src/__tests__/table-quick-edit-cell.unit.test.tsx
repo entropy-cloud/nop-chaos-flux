@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { initFluxI18n, resetFluxI18n, t } from '@nop-chaos/flux-i18n';
 import { RuntimeContext, ScopeContext } from '@nop-chaos/flux-react';
+import { withProjectExtension } from './projected-scope-fixture.js';
 import {
   resolveTableQuickEditConfig,
   TableQuickEditCell,
@@ -14,7 +15,7 @@ function createRowScope(record: Record<string, unknown>, index = 0) {
     const slot = state.$slot as { record: Record<string, unknown> } | undefined;
     return slot?.record ?? {};
   }
-  return {
+  return withProjectExtension({
     get(path: string) {
       if (path === '$slot.record') return getSlotRecord();
       if (path === '$slot') return state.$slot;
@@ -47,7 +48,7 @@ function createRowScope(record: Record<string, unknown>, index = 0) {
     materializeVisible() {
       return { ...state };
     },
-  } as any;
+  } as unknown as Record<string, unknown>);
 }
 
 function createHelpers() {
@@ -76,13 +77,13 @@ function renderCell(overrides: Record<string, unknown> = {}) {
     regions,
     quickSaveAction: { action: 'save' },
     ...overrides,
-  } as any;
+  };
 
   return {
     helpers,
     rowScope,
     props,
-    ...render(wrapWithProviders(<TableQuickEditCell {...props} />, rowScope)),
+    ...render(wrapWithProviders(React.createElement(TableQuickEditCell, props as never), rowScope as never)),
   };
 }
 

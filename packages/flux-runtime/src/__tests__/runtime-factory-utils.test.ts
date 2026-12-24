@@ -7,37 +7,34 @@ import {
   type XuiImportSpec,
 } from '@nop-chaos/flux-core';
 import { createScopeRef } from '../scope.js';
-import { createProjectedScopeStore } from '../projected-scope-store.js';
+import { createProjectedScope } from '../state-kernel/projected-scope.js';
 import { createModuleCache, createRendererRuntime } from '../index.js';
 import { toRendererBindings, installBindings, bindComponent } from '@nop-chaos/flux-react-bindings';
 import { textRenderer, env } from './test-fixtures.js';
 
-describe('createProjectedScopeStore', () => {
+describe('createProjectedScope (store view)', () => {
   it('caches projected snapshots and returns no store when the scope has no store', () => {
     const scope = createScopeRef({ id: 'scope-1', path: '$scope', initialData: { value: 1 } });
     const projectSnapshot = vi.fn(() => ({ projected: scope.get('value') }));
 
-    const projected = createProjectedScopeStore(
-      {
-        ...scope,
-        store: undefined,
-      } as ScopeRef,
-      projectSnapshot,
-    );
+    const projected = createProjectedScope({
+      base: { ...scope, store: undefined } as ScopeRef,
+      projection: projectSnapshot,
+    });
 
     expect(projected.store).toBeUndefined();
-    expect(projected.readSnapshot()).toEqual({ projected: 1 });
-    expect(projected.readSnapshot()).toEqual({ projected: 1 });
+    expect(projected.projection()).toEqual({ projected: 1 });
+    expect(projected.projection()).toEqual({ projected: 1 });
     expect(projectSnapshot).toHaveBeenCalledTimes(1);
   });
 
   it('exposes a derived store, caches by base snapshot, and rejects setSnapshot', () => {
     const scope = createScopeRef({ id: 'scope-1', path: '$scope', initialData: { count: 1 } });
     const projectSnapshot = vi.fn(() => ({ doubled: Number(scope.get('count') ?? 0) * 2 }));
-    const projected = createProjectedScopeStore(scope, projectSnapshot);
+    const projected = createProjectedScope({ base: scope, projection: projectSnapshot });
     const listener = vi.fn();
 
-    const first = projected.readSnapshot();
+    const first = projected.projection();
     const second = projected.store?.getSnapshot();
     expect(first).toBe(second);
     expect(projectSnapshot).toHaveBeenCalledTimes(1);

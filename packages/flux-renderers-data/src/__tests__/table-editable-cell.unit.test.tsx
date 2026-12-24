@@ -18,6 +18,7 @@ interface RowScopeLike {
 interface HelpersLike {
   dispatch: ReturnType<typeof vi.fn>;
 }
+import { withProjectExtension } from './projected-scope-fixture.js';
 import {
   resolveTableEditableConfig,
   TableEditableCell,
@@ -29,7 +30,7 @@ function createRowScope(record: Record<string, unknown>, index = 0) {
     const slot = state.$slot as { record: Record<string, unknown> } | undefined;
     return slot?.record ?? {};
   }
-  return {
+  return withProjectExtension({
     get(path: string) {
       if (path === '$slot.record') return getSlotRecord();
       if (path === '$slot') return state.$slot;
@@ -61,7 +62,7 @@ function createRowScope(record: Record<string, unknown>, index = 0) {
     materializeVisible() {
       return { ...state };
     },
-  };
+  });
 }
 
 function createDispatchMock(impl?: () => Promise<unknown>): HelpersLike {
@@ -100,7 +101,7 @@ function renderCell(overrides: Record<string, unknown> = {}) {
     notify,
     props,
     ...render(
-      wrapWithProviders(React.createElement(TableEditableCell, props as never), rowScope, notify),
+      wrapWithProviders(React.createElement(TableEditableCell, props as never), rowScope as never, notify),
     ),
   };
 }

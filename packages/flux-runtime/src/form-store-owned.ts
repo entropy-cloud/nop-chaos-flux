@@ -12,6 +12,8 @@ import {
   computeSummaryFromFieldStates,
   type FormStoreSummaryState,
 } from './form-store.js';
+import { createStateKernel } from './state-kernel/kernel.js';
+import type { LocalCell } from './state-kernel/kernel-contract.js';
 
 type InternalFormStoreState = FormStoreState & {
   summary: FormStoreSummaryState;
@@ -19,6 +21,24 @@ type InternalFormStoreState = FormStoreState & {
 
 const ownedFormStoreMetadata = new WeakMap<FormStoreApi, { baseStore: FormStoreApi; ownerId: string }>();
 const OWNED_FIELD_STATE_SEPARATOR = '::';
+
+/**
+ * D4 (WI3, design §3 mapping row): the owned fieldState region
+ * (`ownerId::path` namespace) is held in a kernel `local` cell — writable state
+ * outside the base business snapshot — instead of a hand-rolled cache. The
+ * encode/decode semantics and the `FormStoreApi` surface are unchanged.
+ */
+interface OwnedRegionState {
+  fieldStates: Record<string, FieldState>;
+  summary: FormStoreSummaryState;
+}
+
+function createOwnedRegionCell(): LocalCell<OwnedRegionState> {
+  return createStateKernel().local<OwnedRegionState>({
+    fieldStates: {},
+    summary: computeSummaryFromFieldStates({}),
+  });
+}
 
 function fieldStateEqual(left: FieldState | undefined, right: FieldState | undefined): boolean {
   if (left === right) {
@@ -148,6 +168,7 @@ function translateOwnedDiagnosticsSnapshot(
 
 export function createOwnedFormStore(baseStore: FormStoreApi, ownerId: string): FormStoreApi {
   const resolvedBaseStore = unwrapOwnedFormStore(baseStore);
+  const ownedRegionCell = createOwnedRegionCell();
   let cachedBaseFieldStates: Record<string, FieldState> | undefined;
   let cachedOwnedFieldStates: Record<string, FieldState> | undefined;
   let cachedOwnedSummary: FormStoreSummaryState | undefined;
@@ -166,12 +187,14 @@ export function createOwnedFormStore(baseStore: FormStoreApi, ownerId: string): 
     cachedBaseFieldStates = baseFieldStates;
     cachedOwnedFieldStates = ownedFieldStates;
     cachedOwnedSummary = computeSummaryFromFieldStates(ownedFieldStates);
+    ownedRegionCell.set({ fieldStates: ownedFieldStates, summary: cachedOwnedSummary });
     return ownedFieldStates;
   }
 
   function getOwnedState(): InternalFormStoreState {
     const state = resolvedBaseStore.getState() as InternalFormStoreState;
     const fieldStates = getOwnedFieldStates(state.fieldStates);
+    const ownedRegion = ownedRegionCell.get();
 
     if (
       cachedComposedState &&
@@ -185,13 +208,13 @@ export function createOwnedFormStore(baseStore: FormStoreApi, ownerId: string): 
 
     cachedComposedState = {
       values: state.values,
-      fieldStates,
+      fieldStates: ownedRegion.fieldStates,
       submitting: state.submitting,
       submitAttempted: state.submitAttempted,
-      summary: cachedOwnedSummary ?? computeSummaryFromFieldStates(fieldStates),
+      summary: ownedRegion.summary,
     };
     cachedComposedValues = state.values;
-    cachedComposedFieldStates = fieldStates;
+    cachedComposedFieldStates = ownedRegion.fieldStates;
     cachedComposedSubmitting = state.submitting;
     cachedComposedSubmitAttempted = state.submitAttempted;
     return cachedComposedState;

@@ -1,6 +1,6 @@
 export { asReactNode } from '@nop-chaos/flux-react';
-import { createReadonlyScopeBinding } from '@nop-chaos/flux-react';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
+import type { ProjectedScopeRef } from './projected-scope.js';
 import type { CrudSchema } from './crud-schema.js';
 import type { TableSchema } from './schemas.js';
 
@@ -22,7 +22,7 @@ import type { TableSchema } from './schemas.js';
 export function delegateTableRendererProps(
   source: RendererComponentProps<CrudSchema>,
   tableResolvedProps: RendererComponentProps<TableSchema>['props'],
-  crudScope: ReturnType<typeof createReadonlyScopeBinding>,
+  crudScope: ProjectedScopeRef,
 ): RendererComponentProps<TableSchema> {
   return {
     id: `${source.id}-table`,
@@ -50,7 +50,7 @@ export function delegateTableRendererProps(
 export function resolveCrudSlotContent(
   slotKey: string,
   props: RendererComponentProps<CrudSchema>,
-  crudScope: ReturnType<typeof createReadonlyScopeBinding>,
+  crudScope: ProjectedScopeRef,
   options?: { metaKey?: string; fallback?: React.ReactNode },
 ) {
   const regionContent = props.regions[slotKey]?.render({ scope: crudScope });

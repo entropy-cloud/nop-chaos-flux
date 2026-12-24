@@ -1,7 +1,7 @@
 import type { FormRuntime, ScopeRef } from '@nop-chaos/flux-core';
 import { getIn, toRecord } from '@nop-chaos/flux-core';
-import { createProjectedInlineForm } from './projected-inline-form.js';
-import { createProjectedOwnerScope } from '../projected-owner-scope.js';
+import { createProjectedFormStore, createProjectedFormRuntime } from '../detail-view/projected-form-runtime.js';
+import { projectOwnerScope } from '../projected-scope.js';
 
 export function createItemScope(
   parentScope: ScopeRef,
@@ -16,10 +16,9 @@ export function createItemScope(
     ? `${parentScope.path}.${arrayPath}.itemsByKey.${itemIdentity}`
     : `${parentScope.path}.itemsByKey.${itemIdentity}`;
 
-  return createProjectedOwnerScope({
-    parentScope,
-    scopeId: `${parentScope.id}:arr:${arrayPath}:${itemIdentity}`,
-    scopePath: itemScopePath,
+  return projectOwnerScope(parentScope, {
+    id: `${parentScope.id}:arr:${arrayPath}:${itemIdentity}`,
+    path: itemScopePath,
     readOnly,
     getValue: () => parentScope.get(itemPrefix),
     setValue: (value) => parentScope.update(itemPrefix, value),
@@ -58,17 +57,20 @@ export function createItemFormProxy(
     return `${itemFullPrefix}.${path}`;
   }
 
-  return createProjectedInlineForm({
-    parentForm,
+  return createProjectedFormRuntime(parentForm, {
     ownerRootPath: itemFullPrefix,
     prefixPath,
     scalarValueAlias: itemKind === 'scalar' ? 'value' : undefined,
     supportsArrayMutations: true,
-    projectValues(state) {
+    store: createProjectedFormStore(parentForm.store, {
+      ownerRootPath: itemFullPrefix,
+      scalarValueAlias: itemKind === 'scalar' ? 'value' : undefined,
+      projectValues(state) {
       const rawItemValue = getIn(state.values, itemFullPrefix);
       return itemKind === 'scalar'
         ? { value: rawItemValue ?? '' }
         : ((rawItemValue ?? {}) as Record<string, unknown>);
-    },
+      },
+    }),
   });
 }
