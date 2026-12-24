@@ -17,11 +17,9 @@ import {
   type RendererRuntime,
   type ScopeRef,
 } from '@nop-chaos/flux-core';
-import {
-  createRootDependencySet,
-  filterScopeChangeByIgnoredRoots,
-  scopeChangeHitsDependencies,
-} from './scope-change.js';
+import { normalizeRootPaths } from '@nop-chaos/flux-core';
+import { createRootDependencySet } from './scope-change.js';
+import { subscribeScopeDeps } from './state-kernel/scope-subscribe-deps.js';
 
 /**
  * Synthetic static watch value used to register renderer-owned reactions.
@@ -161,28 +159,19 @@ export function createRendererReactionHandle(input: {
     registration.force(paths.length > 0 ? paths : dependsOnRoots);
   }
 
-  function handleScopeChange(change: { paths: readonly string[] }): void {
+  // WI12: the plan-level + renderer-level ignore-roots filtering and the
+  // dependency hit test moved into the subscription entry below (single-layer
+  // entry-level ignoreRoots = union of the two layers; sequential two-layer
+  // filtering is order-equivalent to the union filter). The handle receives
+  // the filtered change with the filtered paths — the fail-closed gate,
+  // ready/pending branching, and filtered-paths passthrough are unchanged.
+  function handleScopeChange(filtered: { paths: readonly string[] }): void {
     if (phase === 'disposed') {
       return;
     }
 
     // No declared dependsOn → no reactive triggers at all (fail-closed).
     if (!hasDeclaredDependencies) {
-      return;
-    }
-
-    const planIgnored = ignoredRootsSet
-      ? filterScopeChangeByIgnoredRoots(change, ignoredRootsSet)
-      : change;
-    const filtered =
-      rendererIgnoreRoots && rendererIgnoreRoots.length > 0
-        ? filterScopeChangeByIgnoredRoots(planIgnored, rendererIgnoreRoots)
-        : planIgnored;
-    if (!filtered) {
-      return;
-    }
-
-    if (!scopeChangeHitsDependencies(filtered, dependencySet)) {
       return;
     }
 
@@ -280,8 +269,34 @@ export function createRendererReactionHandle(input: {
   }) as ForceableReactionRegistration;
 
   // Self-subscribe to scope changes (the underlying reaction's own subscription
-  // never fires for the synthesised static watch).
-  const unsubscribe = input.scope.store?.subscribe(handleScopeChange);
+  // never fires for the synthesised static watch). WI12: subscription goes
+  // through the state-kernel internal entry with the merged ignore-roots.
+  // D-4: `configure({ ignoreWritesTo })` can arrive after creation, so the
+  // entry re-registers when the renderer-level roots change.
+  let unsubscribe: (() => void) | undefined;
+  const subscribeScopeEntry = (): void => {
+    unsubscribe?.();
+    const mergedIgnoreRoots = (() => {
+      if (!ignoredRootsSet && !(rendererIgnoreRoots && rendererIgnoreRoots.length > 0)) {
+        return undefined;
+      }
+      const merged = new Set<string>(ignoredRootsSet);
+      if (rendererIgnoreRoots && rendererIgnoreRoots.length > 0) {
+        for (const root of normalizeRootPaths(rendererIgnoreRoots)) {
+          merged.add(root);
+        }
+      }
+      return merged;
+    })();
+    unsubscribe = hasDeclaredDependencies
+      ? subscribeScopeDeps(
+          input.scope,
+          { deps: dependencySet, ...(mergedIgnoreRoots ? { ignoreRoots: mergedIgnoreRoots } : {}) },
+          handleScopeChange,
+        )
+      : input.scope.store?.subscribe(handleScopeChange);
+  };
+  subscribeScopeEntry();
 
   const handle: ReactionHandle = {
     dispatch(ctx) {
@@ -370,6 +385,9 @@ export function createRendererReactionHandle(input: {
       }
       if ('ignoreWritesTo' in options) {
         rendererIgnoreRoots = options.ignoreWritesTo;
+        if (hasDeclaredDependencies) {
+          subscribeScopeEntry();
+        }
       }
       if ('loadCallbacks' in options) {
         loadCallbacks = options.loadCallbacks;

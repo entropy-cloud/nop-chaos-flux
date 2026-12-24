@@ -8,7 +8,18 @@ import type {
 } from '@nop-chaos/flux-core';
 import { parsePath } from '@nop-chaos/flux-core';
 import { EMPTY_FORM_STORE_STATE } from './form-state.js';
-import { scopeChangeHitsDependencies } from '@nop-chaos/flux-runtime';
+
+/**
+ * WI12 structural view of the scope-attached unified subscription entry
+ * (state-kernel internal channel, attached by flux-runtime's
+ * scope-kernel-extensions). Reached structurally — never via a barrel export.
+ */
+interface ScopeSubscribeDepsView extends ScopeRef {
+  subscribeDeps?: (
+    options: { deps?: ScopeDependencySet },
+    listener: (change: ScopeChange) => void,
+  ) => (() => void) | undefined;
+}
 
 export function shallowEqualFormFieldState(
   a: FormFieldStateSnapshot,
@@ -221,11 +232,18 @@ export function createScopeSubscribe(scope: ScopeRef, paths?: readonly string[])
 
     const dependencies = createScopeDependencySet(paths);
 
-    return subscribe((change: ScopeChange) => {
-      if (dependencies && !scopeChangeHitsDependencies(change, dependencies)) {
-        return;
+    // WI12 (D-2): the filtered branch goes through the scope-attached unified
+    // subscription entry (kernel channel on kernel-backed stores, internal
+    // hit/filter on kernel-less adapter stores). The no-paths branch stays a
+    // bare store subscription.
+    if (dependencies) {
+      const subscribeDeps = (scope as ScopeSubscribeDepsView).subscribeDeps;
+      if (typeof subscribeDeps === 'function') {
+        return subscribeDeps.call(scope, { deps: dependencies }, () => listener()) ?? emptyUnsubscribe;
       }
+    }
 
+    return subscribe(() => {
       listener();
     });
   };
