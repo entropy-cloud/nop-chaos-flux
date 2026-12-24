@@ -140,3 +140,4 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - [35 携带 live messages 数组的引擎快照会让 setState 触发 React bail-out](35-live-snapshot-array-bailout.md)——最后一次 setState 因引用不变被静默吞掉；fixture 断言目标永不出现且无报错，克隆行对象可解（2026-12-14）
 - [37 滚动容器兼 flex 列必须显式 flex-shrink:0](37-scroll-container-flex-column-shrink.md)——容器被挤压后子项压缩成叠压而非滚动溢出；可见性断言检测不到，目检须覆盖滚动挤压态（2026-12-16）
 - [36 Schema JSON 类名不在 Tailwind 编译保证内：视觉意图必须 computed-style 探针守卫](36-schema-json-class-names-need-probe-or-scoped-css.md)——schema `className` 是运行时字符串不参与类名收集，`sr-only` 实测 128×4px 未生效；视觉意图走 `repl-*` scoped 手写 CSS 或落地后 getComputedStyle 探针（2026-12-16）
+- [38 跨计划共享 worktree：基础设施激活切片必须排序在依赖订阅语义的计划落地之后](38-cross-plan-shared-worktree-infrastructure-activation-needs-subscription-landing-order.md)——WI5 LocalCell×WI7 watch 订阅交错破坏 picker 流；激活切片声明语义依赖面，infra+测试锁定先行、Deferred named-replay、parity 红即回退（2026-12-24）

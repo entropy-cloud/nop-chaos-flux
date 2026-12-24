@@ -2,6 +2,7 @@ import { startTransition, useCallback, useEffect, useMemo, useRef, useState } fr
 import { getIn, type RendererComponentProps, type ScopeRef } from '@nop-chaos/flux-core';
 import { useOwnershipScopeValue, useRenderScope } from '@nop-chaos/flux-react';
 import type { TableSchema } from '../schemas.js';
+import type { LocalsHost } from '../item-scope.js';
 import { toStringArray } from './table-data.js';
 import { createTableEventContext } from './table-event-context.js';
 import type { TableRowEntry } from './types.js';
@@ -166,8 +167,10 @@ export function useTableSelection(
           );
         }
       } else {
-        const rowScope = helpers.createScope({
-          ...row.record,
+        // WI5 unified locals frame: pure business payload + `$slot` channel
+        // registration (same contract as the ItemScope row scopes).
+        const rowScope = helpers.createScope({ ...row.record });
+        (rowScope as LocalsHost).__registerLocals__?.({
           $slot: { record: row.record, index: row.sourceIndex },
         });
         try {

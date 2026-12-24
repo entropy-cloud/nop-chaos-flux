@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ActionSchema, RendererComponentProps, ScopeRef } from '@nop-chaos/flux-core';
 import type { TableSchema } from '../schemas.js';
 import { projectScope, type ProjectedScopeRef } from '../projected-scope.js';
+import { readRowSlotFrame , commitRowRecord } from '../item-scope.js';
 
 function areRecordsEqual(left: Record<string, unknown>, right: Record<string, unknown>): boolean {
   const leftKeys = Object.keys(left);
@@ -99,7 +100,7 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
           ...rowScope.readVisible(),
           ...draftRecordRef.current,
           $slot: {
-            ...((rowScope.readVisible().$slot as Record<string, unknown>) || {}),
+            ...readRowSlotFrame(rowScope),
             record: draftRecordRef.current,
           },
         }),
@@ -134,7 +135,7 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
             ...own,
             ...(field ? { [field]: draftRecordRef.current[field] } : {}),
             $slot: {
-              ...((own.$slot as Record<string, unknown>) || {}),
+              ...readRowSlotFrame(rowScope),
               record: draftRecordRef.current,
             },
           };
@@ -145,7 +146,7 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
             ...visible,
             ...(field ? { [field]: draftRecordRef.current[field] } : {}),
             $slot: {
-              ...((visible.$slot as Record<string, unknown>) || {}),
+              ...readRowSlotFrame(rowScope),
               record: draftRecordRef.current,
             },
           };
@@ -156,7 +157,7 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
             ...visible,
             ...(field ? { [field]: draftRecordRef.current[field] } : {}),
             $slot: {
-              ...((visible.$slot as Record<string, unknown>) || {}),
+              ...readRowSlotFrame(rowScope),
               record: draftRecordRef.current,
             },
           };
@@ -309,14 +310,7 @@ export function useTableQuickEditController(input: UseTableQuickEditControllerIn
       }
       const committedRecord = recordSnapshot;
       const existingSlot = rowScope.get('$slot') as { record: unknown; index: number } | undefined;
-      rowScope.merge({
-        ...committedRecord,
-        $slot: {
-          ...(existingSlot ?? {}),
-          record: committedRecord,
-          index: existingSlot?.index ?? 0,
-        },
-      });
+      commitRowRecord(rowScope, committedRecord, existingSlot);
       const nextSavedValue = field ? toOptionalDraftValue(committedRecord, field) : draftValue;
       lastRecordValueRef.current = nextSavedValue;
       savedRecordRef.current = { ...committedRecord };

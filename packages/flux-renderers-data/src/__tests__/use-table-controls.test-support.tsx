@@ -52,11 +52,24 @@ export function resetTableControlTestState() {
 export function createHelpers() {
   let scopeCounter = 0;
   return {
-    createScope: vi.fn((value: unknown, options?: unknown) => ({
-      id: `test-scope-${scopeCounter++}`,
-      value,
-      options,
-    })),
+    createScope: vi.fn((value: unknown, options?: unknown) => {
+      const scope: {
+        id: string;
+        value: unknown;
+        options?: unknown;
+        __registerLocals__?: (locals: Record<string, unknown>) => void;
+      } = {
+        id: `test-scope-${scopeCounter++}`,
+        value,
+        options,
+      };
+      // WI5: the unified locals frame registers through the runtime's internal
+      // extension; the fake mirrors it by folding the frame into `value`.
+      scope.__registerLocals__ = (locals: Record<string, unknown>) => {
+        scope.value = { ...(scope.value as Record<string, unknown>), ...locals };
+      };
+      return scope;
+    }),
     evaluate: vi.fn((target: unknown) => target),
     disposeScope: vi.fn(),
   } as any;

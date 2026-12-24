@@ -20,6 +20,7 @@ import {
   bindComponent,
 } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
+import type { ScopeRef } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
 import { Button, cn } from '@nop-chaos/ui';
 import { XIcon } from 'lucide-react';
@@ -29,6 +30,11 @@ import {
   useFieldPresentation,
 } from '@nop-chaos/flux-renderers-form';
 import { PICKER_ROWS_STATE_PATH, PICKER_SELECTION_STATE_PATH } from './picker-state.js';
+// WI5 internal locals-registration contract (runtime scopes attach it).
+type LocalsHost = ScopeRef & {
+  __registerLocals__?: (locals: Record<string, unknown>) => void;
+  __registerLocalsCell__?: (root: string, initial?: Record<string, unknown>) => void;
+};
 import {
   normalizeFieldValues,
   type PickerValue,
@@ -183,7 +189,9 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
     for (const value of selectedValues) {
       const row = selectionRows.get(value)?.row;
       if (!row) continue;
-      const rowScope = props.helpers.createScope({ row });
+      // WI5 unified locals frame: `{ row→record }` bare-name mapping kept.
+      const rowScope = props.helpers.createScope({ record: row, row });
+      (rowScope as LocalsHost).__registerLocals__?.({ $slot: { record: row } });
       try {
         next[String(value)] = String(
           props.helpers.evaluateCompiled(labelTplProgram, rowScope) ?? '',
@@ -256,7 +264,9 @@ export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
       if (!currentForm || !autoFillProgram || !row) {
         return;
       }
-      const rowScope = props.helpers.createScope({ row });
+      // WI5 unified locals frame: `{ row→record }` bare-name mapping kept.
+      const rowScope = props.helpers.createScope({ record: row, row });
+      (rowScope as LocalsHost).__registerLocals__?.({ $slot: { record: row } });
       let resolved: Record<string, unknown>;
       try {
         resolved = props.helpers.evaluateCompiled(autoFillProgram, rowScope) as Record<

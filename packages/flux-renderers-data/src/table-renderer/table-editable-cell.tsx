@@ -13,6 +13,7 @@ import type {
 import { isExplicitActionFailure } from './table-quick-edit-controller.js';
 import { projectScope, type ProjectedScopeRef } from '../projected-scope.js';
 import { warnOnce } from './warn-once.js';
+import { readRowSlotFrame , commitRowRecord } from '../item-scope.js';
 
 const EDITABLE_EDITORS = new Set(['text', 'number', 'select', 'date', 'checkbox']);
 
@@ -89,7 +90,7 @@ function createCellDraftScope(
       ...rowScope.readVisible(),
       ...recordOverride,
       $slot: {
-        ...((rowScope.readVisible().$slot as Record<string, unknown> | undefined) ?? {}),
+        ...readRowSlotFrame(rowScope),
         record: recordOverride,
       },
     }),
@@ -123,7 +124,7 @@ function createCellDraftScope(
         ...own,
         [field]: recordOverride[field],
         $slot: {
-          ...((own.$slot as Record<string, unknown> | undefined) ?? {}),
+          ...readRowSlotFrame(rowScope),
           record: recordOverride,
         },
       };
@@ -134,7 +135,7 @@ function createCellDraftScope(
         ...visible,
         [field]: recordOverride[field],
         $slot: {
-          ...((visible.$slot as Record<string, unknown> | undefined) ?? {}),
+          ...readRowSlotFrame(rowScope),
           record: recordOverride,
         },
       };
@@ -145,7 +146,7 @@ function createCellDraftScope(
         ...visible,
         [field]: recordOverride[field],
         $slot: {
-          ...((visible.$slot as Record<string, unknown> | undefined) ?? {}),
+          ...readRowSlotFrame(rowScope),
           record: recordOverride,
         },
       };
@@ -304,14 +305,7 @@ export function TableEditableCell(props: TableEditableCellProps) {
         throw result.error ?? new Error('Save action returned ok=false');
       }
       const existingSlot = rowScope.get('$slot') as { record: unknown; index: number } | undefined;
-      rowScope.merge({
-        ...recordSnapshot,
-        $slot: {
-          ...(existingSlot ?? {}),
-          record: recordSnapshot,
-          index: existingSlot?.index ?? 0,
-        },
-      });
+      commitRowRecord(rowScope, recordSnapshot, existingSlot);
       setCommittedValue(nextValue);
       setEditing(false);
       focusNavigationState();

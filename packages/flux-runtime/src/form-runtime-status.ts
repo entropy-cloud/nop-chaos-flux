@@ -6,6 +6,7 @@ import type {
 } from '@nop-chaos/flux-core';
 import { validationErrorsEqual } from '@nop-chaos/flux-core';
 import { summarizeFieldStates, type FormStoreSummaryState } from './form-store.js';
+import { registerDeclaredLocals } from './state-kernel/locals.js';
 import { createProjectedScope } from './state-kernel/projected-scope.js';
 
 type FormStoreStateWithSummary = FormStoreState & {
@@ -66,6 +67,24 @@ export function createFormScopeWithBinding(input: {
   getStoreState: () => FormStoreState;
   getPendingValidationDebounceCount?: () => number;
 }) {
+  // WI5 (design §2.4): `$form` publishes through the unified locals channel
+  // as a readonly computed view on the form scope itself (D-2: the WI3
+  // ReadonlyBindingOptions flavor remains only as the host adapter for the
+  // 22-04 identity-stable queryForm binding).
+  // Declaration-driven registration (§2.3 rule 3): `$form` is the
+  // form-definition's `injectedLocals` declared name; the runtime channel
+  // publishes exactly the declared names.
+  registerDeclaredLocals(input.scope, ['$form'], (name) =>
+    name === '$form'
+      ? () =>
+          buildFormStatusSummary(
+            input.getStoreState(),
+            input.formId,
+            input.formName,
+            input.getPendingValidationDebounceCount?.() ?? 0,
+          )
+      : undefined,
+  );
   const formScopeWithBinding = createProjectedScope({
     base: input.scope,
     spreadParent: true,
@@ -80,7 +99,6 @@ export function createFormScopeWithBinding(input: {
         ),
     },
   });
-
   Object.defineProperty(formScopeWithBinding, 'value', {
     get() {
       return this.readVisible();
@@ -88,7 +106,6 @@ export function createFormScopeWithBinding(input: {
     configurable: true,
     enumerable: false,
   });
-
   return formScopeWithBinding;
 }
 

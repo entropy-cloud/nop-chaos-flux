@@ -3,14 +3,18 @@
  *
  * One factory keyed-caches and reuses real child scopes per
  * (owner identity, collectionPath, itemKey); the payload is `{ ...record }`
- * plus the `$slot` locals frame `{ record, index, ...locals }`; updates go
- * through `mergeChangedRoots` (changed-roots merge, table-row standard);
- * structural changes (dispose / prune) rebuild the cache. INTERNAL to
- * `@nop-chaos/flux-runtime`: must not be exported from the package barrel;
- * cross-package callers reach it through the internal extension attached to
- * runtime scopes (same attachment mechanism as `project()`).
+ * and the `$slot` locals frame `{ record, index, ...locals }` lives in the
+ * WI5 locals channel (design §2.3, §6 risk 2 — `readOwn()` contains pure
+ * business fields); updates go through `mergeChangedRoots` (changed-roots
+ * merge, table-row standard); structural changes (dispose / prune) rebuild
+ * the cache. INTERNAL to `@nop-chaos/flux-runtime`: must not be exported
+ * from the package barrel; cross-package callers reach it through the
+ * internal extension attached to runtime scopes (same attachment mechanism
+ * as `project()`).
  */
 import type { ScopeRef } from '@nop-chaos/flux-core';
+import { attachLocalsChannel, getLocalsChannel, type LocalsEntry } from './locals.js';
+import { setIn } from '@nop-chaos/flux-core';
 
 type DisposableScope = ScopeRef & { dispose?: () => void };
 
@@ -55,10 +59,8 @@ interface CreateItemScopeRuntimeOptions extends CreateItemScopeOptions {
   disposeScope?: (scopeId: string) => void;
 }
 
-interface ItemScopePayload {
-  $slot: { record: Record<string, unknown>; index: number; [key: string]: unknown };
-  [field: string]: unknown;
-}
+/** WI5: payload is pure business fields; `$slot` rides the locals channel. */
+type ItemScopePayload = Record<string, unknown>;
 
 const itemScopeCaches = new Map<string, ItemScope>();
 const itemScopeReleaseInfo = new WeakMap<
@@ -74,13 +76,86 @@ export function __resetItemScopeCachesForTests(): void {
   itemScopeCaches.clear();
 }
 
-/** Unified payload construction: shallow `{ ...record }` copy + `$slot` locals frame. */
-function buildItemScopePayload(
-  record: Record<string, unknown>,
-  index: number,
-  locals?: Record<string, unknown>,
-): ItemScopePayload {
-  return { ...record, $slot: { record, index, ...(locals ?? {}) } };
+/** Unified payload construction: shallow `{ ...record }` business copy. */
+function buildItemScopePayload(record: Record<string, unknown>): ItemScopePayload {
+  return { ...record };
+}
+
+/**
+ * Register the `$slot` locals entry (§2.3 rules 1/4): `get('$slot')` resolves
+ * the `{ record, index, ...locals }` frame through the channel; frame identity
+ * is cached per channel version (stable while no merge touched the scope);
+ * inner-wins shadowing stays per-scope (§6 invariant 7).
+ */
+/**
+ * Per-scope `$slot` frame state. `override` holds schema-field writes drilled
+ * into the frame (`name: '$slot.record.x'` cell bindings write there — legacy
+ * payload writes also shadowed only the frame copy, never the business
+ * record); a changed-roots record swap clears it.
+ */
+interface SlotFrameState {
+  override?: Record<string, unknown>;
+}
+
+function registerSlotLocalsEntry(
+  scope: ScopeRef,
+  getRecord: () => Record<string, unknown>,
+  getIndex: () => number,
+  locals: Record<string, unknown> | undefined,
+  state: SlotFrameState,
+): void {
+  const channel = attachLocalsChannel(scope);
+  let frameCache: Record<string, unknown> | undefined;
+  let cachedVersion = -1;
+  const entry: LocalsEntry = {
+    get() {
+      const version = channel.version;
+      if (frameCache && cachedVersion === version) {
+        return frameCache;
+      }
+      frameCache = {
+        record: state.override ?? getRecord(),
+        index: getIndex(),
+        ...(locals ?? {}),
+      };
+      cachedVersion = version;
+      return frameCache;
+    },
+    subscribe(_listener: () => void) {
+      return () => undefined;
+    },
+    write(rest: string, value: unknown) {
+      if (rest === 'record') {
+        state.override =
+          value !== null && typeof value === 'object'
+            ? ({ ...(value as Record<string, unknown>) } as Record<string, unknown>)
+            : undefined;
+        return;
+      }
+      if (rest.startsWith('record.')) {
+        state.override = setIn(state.override ?? getRecord(), rest.slice('record.'.length), value) as Record<string, unknown>;
+        return;
+      }
+      throw new Error(
+        `Cannot write readonly locals "$slot.${rest}" (design §2.3 rule 1 / §6 risk 4).`,
+      );
+    },
+  };
+  channel.register('$slot', entry);
+}
+
+/**
+ * WI5 channel notify: emit a same-snapshot store change so path
+ * subscriptions on `$slot`-style paths keep firing with the legacy shape.
+ */
+function notifySlotWrite(scope: ScopeRef, paths: string[]): void {
+  const store = scope.store;
+  store?.setSnapshot(store.getSnapshot(), {
+    paths,
+    sourceScopeId: scope.id,
+    kind: 'merge',
+    origin: 'native-edit',
+  });
 }
 
 function cacheKeyOf(ownerScope: ScopeRef, options: CreateItemScopeRuntimeOptions): string {
@@ -102,7 +177,7 @@ function acquireItemScope(
     return { scope: cached, created: false };
   }
 
-  const payload = buildItemScopePayload(options.record, options.index, options.locals);
+  const payload = buildItemScopePayload(options.record);
   const scopeKey = options.scopeKey ?? `${ownerScope.id}:${options.collectionPath}:${options.itemKey}`;
   const runtimeId = (
     ownerScope.store as (ScopeRef['store'] & { __runtimeId__?: string }) | undefined
@@ -133,8 +208,29 @@ function acquireItemScope(
     enumerable: true,
     configurable: true,
   });
+  let frameRecord = options.record;
+  let frameIndex = options.index;
+  const slotState: SlotFrameState = { override: undefined };
+  registerSlotLocalsEntry(
+    itemScope,
+    () => frameRecord,
+    () => frameIndex,
+    options.locals,
+    slotState,
+  );
   itemScope.mergeChangedRoots = (roots: Record<string, unknown>) => {
+    // Diff against the PREVIOUS frame, then commit the incoming frame state.
     mergeChangedRootsInto(itemScope, roots);
+    const slot = roots.$slot as { record?: Record<string, unknown>; index?: number } | undefined;
+    if (slot?.record !== undefined) {
+      frameRecord = slot.record;
+      // A container-published record swap supersedes frame-local overrides.
+      slotState.override = undefined;
+    }
+    if (typeof slot?.index === 'number') {
+      frameIndex = slot.index;
+    }
+    getLocalsChannel(itemScope)?.touch();
   };
 
   const rawDispose = base.dispose?.bind(base);
@@ -185,39 +281,60 @@ function releaseItemScope(scope: ItemScope): void {
 }
 
 /**
- * Changed-roots merge (table-row standard): diff the incoming full payload
- * against the previous own snapshot and merge only the changed roots.
- * Record swap → business fields fully re-emitted + `$slot` re-emitted;
- * index-only change → only `$slot` re-emitted; no change → zero write.
+ * Changed-roots merge (table-row standard), WI5 channel form: the incoming
+ * roots may carry the legacy `$slot` marker (`{ record, index }`) — it moves
+ * the channel frame instead of the snapshot. Record swap → business fields
+ * fully re-emitted + `$slot` change; index-only change → only a `$slot`
+ * change (same-snapshot store change keeps path subscriptions alive);
+ * no change → zero write.
  */
-function mergeChangedRootsInto(scope: ItemScope, roots: Record<string, unknown>): void {
-  const payload = roots as ItemScopePayload;
-  const previous = scope.readOwn() as ItemScopePayload | undefined;
-  const changedRoots: Record<string, unknown> = {};
-
-  if (!previous || previous.$slot?.record !== payload.$slot.record) {
-    for (const key of Object.keys(payload)) {
-      if (key !== '$slot') {
-        changedRoots[key] = payload[key];
-      }
-    }
-    changedRoots.$slot = payload.$slot;
-  }
-
-  if (!previous || previous.$slot?.index !== payload.$slot.index) {
-    if (!changedRoots.$slot) {
-      changedRoots.$slot = {
-        ...payload.$slot,
-        record: previous?.$slot?.record ?? payload.$slot.record,
-      };
+function mergeChangedRootsInto(
+  scope: ItemScope,
+  roots: Record<string, unknown>,
+  _unused?: () => void,
+): boolean {
+  void _unused;
+  const slot = roots.$slot as
+    | { record: Record<string, unknown>; index: number; [key: string]: unknown }
+    | undefined;
+  const businessRoots: Record<string, unknown> = {};
+  for (const key of Object.keys(roots)) {
+    if (key !== '$slot') {
+      businessRoots[key] = roots[key];
     }
   }
 
-  if (Object.keys(changedRoots).length === 0) {
-    return;
+  const channel = getLocalsChannel(scope);
+  const resolved = channel?.resolve('$slot');
+  const frame = resolved?.hit
+    ? (resolved.value as { record?: unknown; index?: number } | undefined)
+    : undefined;
+  const frameRecord = (frame?.record as Record<string, unknown> | undefined) ?? undefined;
+  const frameIndex = typeof frame?.index === 'number' ? frame.index : undefined;
+
+  if (!slot) {
+    // Pure business merge (no frame change).
+    scope.merge(businessRoots);
+    return Object.keys(businessRoots).length > 0;
   }
 
-  scope.merge(changedRoots);
+  const recordChanged = !frame || slot.record !== frameRecord;
+  const indexChanged = !frame || slot.index !== frameIndex;
+
+  if (!recordChanged && !indexChanged) {
+    return false;
+  }
+
+  // Legacy change shape preserved: record swap → business roots re-emitted
+  // through the scope merge + a `$slot` channel change; index-only → `$slot`
+  // channel change only.
+  if (recordChanged) {
+    scope.merge(businessRoots);
+  }
+  notifySlotWrite(scope, ['$slot']);
+
+  channel?.touch();
+  return true;
 }
 
 type ItemScopeHost = ScopeView & {
