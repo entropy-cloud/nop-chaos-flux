@@ -52,7 +52,9 @@ describe('FormRenderer lifecycle wiring — scope publication and runtime reuse'
     const businessScope = makeScope({ id: 'business', visible: { businessValue: 'root' } });
     const shellScope = makeScope({
       id: 'shell',
-      visible: { dialogId: 'dialog-1' },
+      // WI6 revision: the surface shell publishes its lifecycle id through the
+      // `$surface` locals channel — the legacy flat `dialogId` field is gone.
+      visible: { $surface: { params: {}, dialogId: 'dialog-1' } },
       parent: businessScope,
     });
     const ownedScope = makeScope({ id: 'owned', visible: { localValue: 'owned' } });

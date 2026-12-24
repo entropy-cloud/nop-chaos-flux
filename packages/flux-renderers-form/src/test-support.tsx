@@ -296,6 +296,29 @@ export const scopeStateProbeRenderer: RendererBindingInput = {
   component: ScopeStateProbeRenderer,
 };
 
+/**
+ * WI6 test fixture: a surface shell that publishes the `$surface` locals
+ * entry on its scope (the legacy fixture pattern was a fragment with a flat
+ * `dialogId` business field — that field no longer exists, design §2.6).
+ */
+function SurfaceShellRenderer(props: RendererComponentProps) {
+  const scope = useRenderScope();
+  const [registeredScope] = React.useState(scope);
+  if (registeredScope === scope) {
+    (
+      scope as unknown as {
+        __registerLocals__?: (locals: Record<string, unknown>) => void;
+      }
+    ).__registerLocals__?.({ $surface: { params: {}, dialogId: 'dialog-1' } });
+  }
+  return <>{props.regions.body?.render()}</>;
+}
+
+export const surfaceShellRenderer: RendererBindingInput = {
+  type: 'surface-shell',
+  component: SurfaceShellRenderer,
+};
+
 function HandlerIdentityProbeRenderer(props: RendererComponentProps) {
   const scope = useRenderScope();
   const form = useCurrentForm();

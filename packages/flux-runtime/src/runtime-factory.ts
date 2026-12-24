@@ -46,6 +46,7 @@ import { wireRuntimeOwnedFactories } from './runtime-owned-factories-wiring.js';
 import { sortRendererPlugins } from './runtime-plugins.js';
 import { createModuleCache } from './module-cache.js';
 import { createScopeRef, createScopeStore, toRecord } from './scope.js';
+import { __registerSurfaceChildScopeFactory } from './state-kernel/surface.js';
 import { createRuntimeDebugInstrumentation } from './debug-instrumentation.js';
 import type { CreateRendererRuntimeInput } from './runtime-factory-input.js';
 import type { ActionDispatcherRef, ExecuteSourceRef } from './runtime-owned-factories-wiring.js';
@@ -56,6 +57,17 @@ import { createBuiltInValidationRegistry } from './validation/index.js';
 export function createRendererRuntime(input: CreateRendererRuntimeInput): RendererRuntime {
     // Deliberately not flux-core genId: no timestamp, prefixed 8-char random.
   const runtimeId = `runtime-${Math.random().toString(36).slice(2, 10)}`;
+  // WI6 (design §2.6): surface child scopes are created through this
+  // runtime's `createChildScope` (owned-scope dispose bookkeeping + debug
+  // scope-store registry stay intact), keyed by the runtime id.
+  __registerSurfaceChildScopeFactory(runtimeId, (request) =>
+    runtime.createChildScope(request.parent, request.patch, {
+      scopeKey: request.scopeKey,
+      pathSuffix: request.pathSuffix,
+      isolate: request.isolate,
+      source: request.source,
+    }),
+  );
   const plugins = sortRendererPlugins(input.plugins);
   const expressionCompiler =
     input.expressionCompiler ?? createExpressionCompiler(createFormulaCompiler(input.formulaRegistry));
@@ -589,31 +601,23 @@ export function createRendererRuntime(input: CreateRendererRuntimeInput): Render
       const ownerId = ownerInstanceKey
         ? `${ctx.nodeInstance?.templateNode.id ?? ctx.scope.id}:${ownerInstanceKey}`
         : (ctx.nodeInstance?.templateNode.id ?? ctx.scope.id);
-      const pendingId = `${ownerId}-pending`;
-      const openingScope = runtime.createChildScope(ctx.scope, {}, {
-        pathSuffix: `${kind}.opening`,
-        scopeKey: `${ownerId}:${kind}-opening-scope`,
-      });
-      const scope = runtime.createChildScope(openingScope, patch ?? {}, {
-        pathSuffix: kind,
-        scopeKey: `${ownerId}:${kind}-scope`,
+
+      // WI6 (design §2.6): one `scope.surface()` call creates the single
+      // child scope (the legacy opening+real double `createChildScope` and
+      // its double-dispose compensation are gone); the lifecycle id is
+      // published through the `$surface` locals channel by the action
+      // adapter after `surfaceRuntime.open` returns — never as a business
+      // field.
+      return (ctx.scope as ScopeRef & {
+        surface?: (
+          kind: 'dialog' | 'drawer' | 'sheet',
+          options?: { data?: Record<string, unknown>; isolate?: boolean; scopeKey?: string },
+        ) => ScopeRef;
+      }).surface!(kind, {
+        data: patch ?? {},
         isolate,
-        source: kind === 'drawer' ? 'drawer' : 'dialog',
+        scopeKey: `${ownerId}:${kind}-scope`,
       });
-
-      // The opening scope id is not `${scope.id}:`-prefixed, so tree-dispose
-      // prefix matching can never reach it; dispose both scope stores together
-      // when the surface scope is closed.
-      ownedScopeDisposers.set(scope.id, () => {
-        (scope as ScopeRef & { dispose?: () => void }).dispose?.();
-        (openingScope as ScopeRef & { dispose?: () => void }).dispose?.();
-      });
-
-      scope.update('dialogId', pendingId);
-      if (kind === 'drawer') {
-        scope.update('drawerId', pendingId);
-      }
-      return scope;
     },
   });
 

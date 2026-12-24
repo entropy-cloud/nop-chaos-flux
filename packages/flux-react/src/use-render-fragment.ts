@@ -31,7 +31,11 @@ export function useRenderFragment() {
         page,
         surfaceRuntime,
         nodeInstance: nodeMeta?.node ?? undefined,
-        dialogId: scope.get('dialogId') as string | undefined,
+        // WI6 (design §2.6): lifecycle ids read through the `$surface` locals
+        // channel — the legacy flat business fields are gone.
+        dialogId:
+          (scope.get('$surface.dialogId') as string | undefined) ??
+          (scope.get('$surface.drawerId') as string | undefined),
       }).render,
     [runtime, scope, actionScope, componentRegistry, form, page, surfaceRuntime, nodeMeta],
   );

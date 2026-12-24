@@ -6,7 +6,7 @@ import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { basicRendererBindings } from '@nop-chaos/flux-renderers-basic';
 import { formRendererBindings } from '../index.js';
 import { toRendererBindings } from '@nop-chaos/flux-react';
-import { env, scopeStateProbeRenderer } from './form-test-support.js';
+import { env, scopeStateProbeRenderer, surfaceShellRenderer } from './form-test-support.js';
 
 describe('formRendererDefinitions - parent scope publication', () => {
   it('runs submit success in parent scope without exposing form-name value aliases', async () => {
@@ -15,6 +15,7 @@ describe('formRendererDefinitions - parent scope publication', () => {
       ...basicRendererBindings,
       ...formRendererBindings,
       scopeStateProbeRenderer,
+      surfaceShellRenderer,
     ]));
 
     render(
@@ -87,6 +88,7 @@ describe('formRendererDefinitions - parent scope publication', () => {
       ...basicRendererBindings,
       ...formRendererBindings,
       scopeStateProbeRenderer,
+      surfaceShellRenderer,
     ]));
 
     render(
@@ -96,10 +98,9 @@ describe('formRendererDefinitions - parent scope publication', () => {
           type: 'page',
           body: [
             {
-              type: 'fragment',
-              data: {
-                dialogId: 'dialog-1',
-              },
+              // WI6 revision: the surface shell publishes `$surface` locals
+              // (the legacy flat `dialogId` field fixture is gone).
+              type: 'surface-shell',
               body: [
                 {
                   type: 'form',
@@ -148,6 +149,7 @@ describe('formRendererDefinitions - parent scope publication', () => {
       ...basicRendererBindings,
       ...formRendererBindings,
       scopeStateProbeRenderer,
+      surfaceShellRenderer,
     ]));
 
     render(
@@ -157,10 +159,9 @@ describe('formRendererDefinitions - parent scope publication', () => {
           type: 'page',
           body: [
             {
-              type: 'fragment',
-              data: {
-                dialogId: 'dialog-1',
-              },
+              // WI6 revision: the surface shell publishes `$surface` locals
+              // (the legacy flat `dialogId` field fixture is gone).
+              type: 'surface-shell',
               body: [
                 {
                   type: 'form',

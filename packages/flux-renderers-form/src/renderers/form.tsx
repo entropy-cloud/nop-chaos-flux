@@ -73,6 +73,10 @@ function seedInitialValuesFromSurfaceScope(
     visible && typeof visible === 'object' && !Array.isArray(visible)
       ? { ...(visible as Record<string, unknown>) }
       : {};
+  delete seeded.$surface;
+  // WI6 (design §2.6): lifecycle ids live in the `$surface` locals channel —
+  // the legacy flat business fields no longer exist; the deletes stay as
+  // belt-and-braces for equivalence with any ancestor-published keys.
   delete seeded.dialogId;
   delete seeded.drawerId;
   return Object.keys(seeded).length > 0 ? seeded : undefined;
@@ -191,11 +195,17 @@ export function FormRenderer(props: RendererComponentProps<FormSchema>) {
     const submitScope = (props.props as FormSchema).submitScope;
     const surfaceRuntimeForHook = submitScope === 'surface' ? currentSurfaceRuntime : undefined;
     const visibleScope = lifecycleScope.readVisible();
+    // WI6 (design §2.6): surface form resolution reads the `$surface`
+    // lifecycle ids from the locals channel — the legacy flat
+    // `visibleScope.dialogId/.drawerId` business fields are gone.
+    const surfaceLocals = visibleScope?.$surface as
+      | { dialogId?: unknown; drawerId?: unknown }
+      | undefined;
     const surfaceId =
-      typeof visibleScope.dialogId === 'string'
-        ? visibleScope.dialogId
-        : typeof visibleScope.drawerId === 'string'
-          ? visibleScope.drawerId
+      typeof surfaceLocals?.dialogId === 'string'
+        ? surfaceLocals.dialogId
+        : typeof surfaceLocals?.drawerId === 'string'
+          ? surfaceLocals.drawerId
           : undefined;
 
     // Register this form as the surface's submittable form so that action
@@ -217,11 +227,15 @@ export function FormRenderer(props: RendererComponentProps<FormSchema>) {
     ) => {
       if ((props.props as FormSchema).submitScope !== 'surface' || !currentSurfaceRuntime?.triggerHook) return;
       const curVisible = lifecycleScope.readVisible();
+      // WI6 (design §2.6): `$surface` locals channel read (flat fields gone).
+      const curSurfaceLocals = curVisible?.$surface as
+        | { dialogId?: unknown; drawerId?: unknown }
+        | undefined;
       const curSurfaceId =
-        typeof curVisible.dialogId === 'string'
-          ? curVisible.dialogId
-          : typeof curVisible.drawerId === 'string'
-            ? curVisible.drawerId
+        typeof curSurfaceLocals?.dialogId === 'string'
+          ? curSurfaceLocals.dialogId
+          : typeof curSurfaceLocals?.drawerId === 'string'
+            ? curSurfaceLocals.drawerId
             : undefined;
       if (!curSurfaceId) return;
       const entry = currentSurfaceRuntime.store.getState().entries.find((e) => e.id === curSurfaceId);

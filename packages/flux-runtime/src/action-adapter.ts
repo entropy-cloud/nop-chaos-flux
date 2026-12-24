@@ -255,7 +255,13 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
               ownerActionCtx: ctx,
             },
           });
-          dialogScope.update('dialogId', dialogId);
+          // WI6 (design §2.6): the lifecycle id publishes through the
+          // `$surface` locals channel — never as a business field.
+          (
+            dialogScope as ScopeRef & {
+              __setSurfaceLifecycleId__?: (ids: { dialogId?: string; drawerId?: string }) => void;
+            }
+          ).__setSurfaceLifecycleId__?.({ dialogId });
           return { ok: true, data: { dialogId } };
         }
 
@@ -328,8 +334,14 @@ export function createActionRuntimeAdapter(input: ActionAdapterInput): ActionRun
             },
           });
 
-          drawerScope.update('dialogId', drawerId);
-          drawerScope.update('drawerId', drawerId);
+          // WI6 (design §2.6): the drawer's legacy double-id quirk moves to
+          // `$surface.dialogId` + `$surface.drawerId` — both business fields
+          // are gone.
+          (
+            drawerScope as ScopeRef & {
+              __setSurfaceLifecycleId__?: (ids: { dialogId?: string; drawerId?: string }) => void;
+            }
+          ).__setSurfaceLifecycleId__?.({ dialogId: drawerId, drawerId });
           return { ok: true, data: { drawerId } };
         }
 
