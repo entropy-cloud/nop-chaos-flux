@@ -10,12 +10,10 @@ import type {
   RendererComponentProps,
   ResolvedNodeMeta,
   ResolvedNodeProps,
-  ScopeChange,
   ScopeRef,
   TemplateNode,
 } from '@nop-chaos/flux-core';
-import { mergeClassAliases, resolveClassAliases } from '@nop-chaos/flux-core';
-import { scopeChangeHitsDependencies } from '@nop-chaos/flux-runtime';
+import { mergeClassAliases, resolveClassAliases, shallowEqual } from '@nop-chaos/flux-core';
 import type { RenderOutput } from '@nop-chaos/flux-react-bindings';
 import { ClassAliasesContext, ValidationContext } from './contexts.js';
 import { useCurrentPickerRuntime, usePageAmbientContexts, useRenderInstancePath } from './context-hooks.js';
@@ -26,6 +24,7 @@ import {
 import { NodeFrameWrapper } from './node-frame-wrapper.js';
 import { resolveRendererComponent } from '@nop-chaos/flux-react-bindings';
 import { createNodeInstance, createTemplateNodeRuntimeState } from './node-instance.js';
+import { createNodeResolutionFallbackSubscribe } from './node-resolution-fallback-subscribe.js';
 import { useNodeDebugData } from './use-node-debug-data.js';
 import { useNodeSourceProps } from './use-node-source-props.js';
 import { useNodeLifecycleActions } from './node-renderer-effects.js';
@@ -43,6 +42,45 @@ function isCompiledActionProgram(
   action: import('@nop-chaos/flux-core').CompiledActionProgram | undefined,
 ): action is import('@nop-chaos/flux-core').CompiledActionProgram {
   return Boolean(action);
+}
+
+/**
+ * WI7 internal structural view: the ScopeView `computed` extension attached by
+ * flux-runtime's state-kernel module (design §2.2). Not a public export —
+ * resolved structurally off the scope object; `undefined` results mean the
+ * store carries no kernel and the caller falls back.
+ */
+interface NodeResolutionComputed {
+  get(): NodeResolution;
+  subscribe(listener: () => void): () => void;
+}
+
+interface ScopeComputedView {
+  computed?(
+    fn: () => NodeResolution,
+    equals?: (a: NodeResolution, b: NodeResolution) => boolean,
+  ): NodeResolutionComputed | undefined;
+}
+
+type NodeResolution = { meta: ResolvedNodeMeta; resolvedProps: ResolvedNodeProps };
+
+// `ResolvedNodeMeta.changed` is resolveNodeMeta's internal reuse signal — the
+// reuse branch mutates it on every re-resolution (characterization: this is
+// what makes meta identity flip-flop), so it must not participate in the
+// renderer-facing stability decision.
+function metaContent(meta: ResolvedNodeMeta): Omit<ResolvedNodeMeta, 'changed'> {
+  const { changed: _changed, ...content } = meta;
+  return content;
+}
+
+function nodeResolutionEquals(prev: NodeResolution, next: NodeResolution): boolean {
+  return (
+    shallowEqual(metaContent(prev.meta), metaContent(next.meta)) &&
+    shallowEqual(
+      prev.resolvedProps.value as Record<string, unknown>,
+      next.resolvedProps.value as Record<string, unknown>,
+    )
+  );
 }
 
 const EMPTY_REACTIONS: Readonly<Record<string, import('@nop-chaos/flux-core').ReactionHandle>> = {};
@@ -100,28 +138,87 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
     [propsProgram, metaProgram],
   );
 
-  const getNodeResolution = () => ({
-    meta: runtime.resolveNodeMeta(props.node, props.scope, nodeState),
-    resolvedProps: runtime.resolveNodeProps(props.node, props.scope, nodeState),
-  });
-  const subscribe = useMemo(
+  // WI7 (design §2.4 DerivedCell): props/meta resolution moves onto the
+  // ScopeView `computed` channel with an explicit equals, replacing the
+  // hand-written dependency-hit filter over the full-store
+  // subscription. The equals merges the two legacy pruning layers
+  // (`_lastPropsResult` shallowEqual reuse + the selector eq below) into one
+  // explicit predicate: meta shallowEqual (characterization: meta identity
+  // flip-flops every other re-resolution, so reference equality would
+  // notify half the time even on content-identical re-resolutions) and
+  // resolvedProps.value shallowEqual. Scopes whose store carries no kernel
+  // (form/page adapter stores) get `undefined` here and fall back to the
+  // legacy dependency-filtered subscription (extracted module) below, so the
+  // adapter-scope hot path keeps its exact zero-recompute contract.
+  const resolutionComputed = useMemo(() => {
+    if (isStatic) {
+      return undefined;
+    }
+    const computed = (props.scope as ScopeComputedView).computed;
+    if (typeof computed !== 'function') {
+      return undefined;
+    }
+    const cell = computed.call(props.scope, () => ({
+      meta: runtime.resolveNodeMeta(props.node, props.scope, nodeState),
+      resolvedProps: runtime.resolveNodeProps(props.node, props.scope, nodeState),
+    }), nodeResolutionEquals);
+    if (!cell) {
+      return undefined;
+    }
+    // Reference-stable snapshot view: the kernel recomputes lazily (also while
+    // the computed has no active kernel entry yet, e.g. between render and
+    // subscribe), and equal recomputes produce equal-content fresh objects.
+    // Applying the same explicit equals at the snapshot boundary keeps
+    // `getSnapshot()` referentially stable — the exact `_lastPropsResult`
+    // reuse semantics this migration replaces, now carried by the explicit
+    // equals end to end.
+    let cached: NodeResolution | undefined;
+    return {
+      get() {
+        const next = cell.get();
+        if (cached !== undefined && nodeResolutionEquals(cached, next)) {
+          return cached;
+        }
+        cached = next;
+        return cached;
+      },
+      subscribe(listener: () => void) {
+        return cell.subscribe(listener);
+      },
+    };
+  }, [isStatic, props.scope, props.node, nodeState, runtime]);
+
+  const getNodeResolution = () =>
+    resolutionComputed
+      ? resolutionComputed.get()
+      : {
+          meta: runtime.resolveNodeMeta(props.node, props.scope, nodeState),
+          resolvedProps: runtime.resolveNodeProps(props.node, props.scope, nodeState),
+        };
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- WI7: the subscribe memo bridges the kernel computed channel and the legacy filtered fallback (extracted module); identity is hand-memoized via the deps below
+  const subscribe = useMemo<(listener: () => void) => () => void>(() => {
+    if (isStatic) {
+      return () => () => undefined;
+    }
+    if (resolutionComputed) {
+      return (listener: () => void) => resolutionComputed.subscribe(listener);
+    }
+    // Fallback (no kernel on the store — form/page adapter scopes): keep the
+    // legacy dependency-hit filter verbatim (extracted module) so unrelated
+    // writes still skip props/meta recomputation on this hot path.
+    return createNodeResolutionFallbackSubscribe(props.scope, nodeState);
+  }, [isStatic, resolutionComputed, props.scope, nodeState]);
+  // Snapshot token: on the computed channel it IS the resolution value; on the
+  // fallback channel it stays the lastChange token (selector output is derived
+  // in getNodeResolution, exactly as before the migration).
+  const getSnapshot = useMemo<() => NodeResolution | null>(
     () =>
       isStatic
-        ? () => () => undefined
-        : (listener: () => void) =>
-            props.scope.store?.subscribe((change: ScopeChange) => {
-              const metaHit = scopeChangeHitsDependencies(change, nodeState.metaDependencies);
-              const propsHit = scopeChangeHitsDependencies(change, nodeState.propsDependencies);
-
-              if (metaHit || propsHit) {
-                listener();
-              }
-            }) ?? (() => undefined),
-    [isStatic, props.scope, nodeState],
-  );
-  const getSnapshot = useMemo(
-    () => (isStatic ? () => null : () => props.scope.store?.getLastChange() ?? null),
-    [isStatic, props.scope],
+        ? () => null
+        : resolutionComputed
+          ? () => resolutionComputed.get()
+          : () => (props.scope.store?.getLastChange() ?? null) as NodeResolution | null,
+    [isStatic, resolutionComputed, props.scope],
   );
 
   const { meta: baseMeta, resolvedProps: baseResolvedProps } = useSyncExternalStoreWithSelector(

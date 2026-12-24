@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo } from 'react';
+import { useCallback, useContext, useLayoutEffect, useMemo, useRef } from 'react';
 import type {
   DataSourceStatusSummary,
   RendererRuntime,
@@ -81,6 +81,20 @@ export function useRendererRuntime(): RendererRuntime {
   return useRendererRuntimeContext();
 }
 
+/**
+ * WI7 internal structural view: the ScopeView `watch` extension attached by
+ * flux-runtime's state-kernel module (design §2.2). Not a public export —
+ * resolved structurally off the scope object; an `undefined` result means the
+ * store carries no kernel and the caller falls back.
+ */
+interface ScopeWatchView {
+  watch?<T>(
+    fn: () => T,
+    listener: (next: T, prev: T) => void,
+    equals?: (a: T, b: T) => boolean,
+  ): (() => void) | undefined;
+}
+
 export function useRendererRuntimeOrNull(): RendererRuntime | null {
   return useRendererRuntimeOrNullContext();
 }
@@ -98,6 +112,10 @@ export function useScopeSelector<T, S = Record<string, unknown>>(
   equalityFn: (a: T, b: T) => boolean = Object.is,
   options?: { enabled?: boolean; fallback?: T; paths?: readonly string[] },
 ): T {
+  // 'use no memo' (P0-MA5.1-003 precedent): the watch-based subscribe memo
+  // captures mutable refs and a hit-gate closure the React Compiler cannot
+  // preserve; the hook's semantics are hand-memoized and compiler-safe.
+  'use no memo';
   const scope = useRenderScope();
   const enabled = options?.enabled !== false;
   const pathsKey =
@@ -112,13 +130,77 @@ export function useScopeSelector<T, S = Record<string, unknown>>(
           .sort()
           .join('\u0000') || undefined
       : undefined;
-  const subscribe = useMemo(
-    () =>
-      enabled
-        ? createScopeSubscribe(scope, pathsKey ? pathsKey.split('\u0000') : undefined)
-        : () => emptyUnsubscribe,
-    [enabled, pathsKey, scope],
-  );
+
+  // WI7 (design §2.1 semantics 3 / §2.4): the subscription moves onto the
+  // ScopeView `watch` channel (auto dependency collection + equality pruning)
+  // while the `paths` hint stays the optional PRE-subscription channel
+  // (design D-3: stage-A kernel keying is snapshot-level, so the hint keeps
+  // the precise hit semantics — a change that misses the hint paths never
+  // notifies, exactly as before). Call-site signature and `options` are
+  // unchanged.
+  const selectorRef = useRef(selector);
+  const equalityFnRef = useRef(equalityFn);
+  useLayoutEffect(() => {
+    selectorRef.current = selector;
+    equalityFnRef.current = equalityFn;
+  });
+
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- WI7: the watch-based subscribe memo captures mutable refs and the hint hit-gate closure; semantics are hand-memoized
+  const subscribe = useMemo<(listener: () => void) => () => void>(() => {
+    if (!enabled) {
+      return () => emptyUnsubscribe;
+    }
+    const paths = pathsKey ? pathsKey.split('\u0000') : undefined;
+    const watch = (scope as ScopeWatchView).watch;
+    if (typeof watch !== 'function') {
+      // No ScopeView watch (store without kernel): legacy subscription.
+      return createScopeSubscribe(scope, paths);
+    }
+    return (listener: () => void) => {
+      const readSnapshot = () =>
+        (scope.store?.getSnapshot() ?? scope.readVisible()) as unknown as S;
+      const unsubscribeChain: (() => void)[] = [];
+      // Pre-subscription (hint): registered BEFORE the watch entry so, within
+      // one kernel flush, the hit gate is set before the watch re-runs.
+      let hitByLatestChange = !paths;
+      if (paths) {
+        unsubscribeChain.push(
+          createScopeSubscribe(scope, paths)(() => {
+            hitByLatestChange = true;
+          }),
+        );
+      }
+      const watchFn = watch as (
+        this: ScopeRef,
+        fn: () => T,
+        listener: (next: T, prev: T) => void,
+        equals?: (a: T, b: T) => boolean,
+      ) => (() => void) | undefined;
+      const stopWatch = watchFn.call(
+        scope,
+        () => selectorRef.current(readSnapshot()),
+        () => {
+          if (paths && !hitByLatestChange) {
+            return;
+          }
+          hitByLatestChange = false;
+          listener();
+        },
+        (a: T, b: T) => equalityFnRef.current(a, b),
+      );
+      if (!stopWatch) {
+        // Watch attached but the store carries no kernel (composite child
+        // scope): fall back to the legacy subscription surface.
+        unsubscribeChain.forEach((unsubscribe) => unsubscribe());
+        return createScopeSubscribe(scope, paths)(listener);
+      }
+      unsubscribeChain.push(stopWatch);
+      return () => {
+        unsubscribeChain.forEach((unsubscribe) => unsubscribe());
+      };
+    };
+  }, [enabled, pathsKey, scope]);
+
   const getSnapshot = useMemo(
     () =>
       enabled

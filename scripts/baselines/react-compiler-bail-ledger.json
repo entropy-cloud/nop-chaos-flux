@@ -28,6 +28,12 @@
       "line": 1,
       "reason": "arm3 P0-MA3.1-001：工具栏模板求值（${!canUndo} 等）依赖作用域 store 通知重渲染；React Compiler 缓存 items 映射（version 值非其追踪依赖）致 schema 驱动按钮禁用态冻结——live 浏览器取证（探针单次求值）+ StrictMode 集成测试先红后绿。",
       "registeredBy": "docs/backlog/audit-remediation-r3-roadmap.md（MR1 即时修复批）"
+    },
+    {
+      "file": "packages/flux-react/src/hooks.ts",
+      "line": 118,
+      "reason": "WI7（docs/plans/state-management-kernel/2026-12-24-0300-1-wi7-derived-cell-migration-plan.md）2026-12-24：useScopeSelector 订阅改走 ScopeView watch 通道后，subscribe useMemo 捕获 mutable refs（selector/equalityFn ref）+ paths-hint hit-gate 可变闭包，react-hooks/preserve-manual-memoization 报 Compilation Skipped（eslint 实证）；hook 语义为手工 memo 化（'use no memo' 钉住，P0-MA5.1-003 先例），四组 selector parity + 全量 flux-react 677 用例绿。",
+      "registeredBy": "docs/plans/state-management-kernel/2026-12-24-0300-1-wi7-derived-cell-migration-plan.md"
     }
   ]
 }

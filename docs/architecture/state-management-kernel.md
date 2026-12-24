@@ -142,6 +142,8 @@ interface ScopeLocals {
 
 **兼容性红线**（ERP 实测）：`$` 系统变量在 ERP schema 表达式里 0 次使用；`row.`/`record.`/`$slot.` 前缀 0 次；95% 是裸字段名。因此 locals 的引入**不影响** ERP 现有表达式；只有 `$slot.*` 的既有 schema（table 行内）需要保持同一 `$slot` 语义。
 
+**实现注记（WI5 交付口径，2026-12-24）**：locals 通道是 ScopeView 的内部扩展（`state-kernel/locals.ts` 的 `__localsChannel__`，零公开导出）：`resolveScopePath`/`hasScopePath` 在 own 快照命中检查**之前**按首段查通道（命中即帧内下钻、不向 `readOwn()`/parent 透传）；`readVisible()`/`materializeVisible()`/exposed store snapshot 为 channel-aware 聚合（readonly 项为值注入，可写 LocalCell 根为整子树注入；空 cell 不遮蔽祖先发布值）。readonly locals 键写 throw（§6 风险 4）；`$slot.record.<path>` 帧级写走帧 override（业务 record 不动，legacy payload 写语义逐字保留）。
+
 ### 2.4 DerivedCell（`scope.computed`）
 
 ```ts
@@ -155,6 +157,8 @@ total.subscribe(() => { ... }); // 依赖精确：只读它读过的 path
 - 阶段 A 语义：缓存 + 依赖集 + `equals` 剪枝（无拓扑图/无 Recursed 协议）；阶段 B 换 signal 实现时同一 `Computed<T>` 契约。
 - 循环检测：`computed` 求值中重入自身 → fail-fast（阶段 A 用 evaluating 集合；阶段 B 用 signal 的 cycle 检查）。
 - 节点 props/meta 稳定化：`_lastPropsResult`（`node-runtime.ts:405-409`）由 `computed` 的 `equals` 语义取代，不再单独保留。
+
+**实现注记（WI5 D-2 裁定，2026-12-24）**：`$form`/`$crud` 的主发布面为通道注册的只读 locals 视图（`registerDeclaredLocals`/`__registerLocals__`，声明驱动，写键 throw）；WI3 `ReadonlyBindingOptions` binding flavor 保留为 **22-04 identity-stable queryForm 绑定的宿主适配**（引用钉扎是表单草稿存活的契约面，kernel computed 不表达 per-render 身份），两者并存、由基础 scope 通道承担拒写。`$page` 走 page store 特例不变（§3）。
 
 ### 2.5 写入与通知路径
 
