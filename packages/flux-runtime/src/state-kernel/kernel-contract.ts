@@ -9,6 +9,7 @@
  * exported from the package barrel and must not be promoted into
  * `flux-core` public exports without an explicit ask-first decision.
  */
+import type { ScopeChange } from '@nop-chaos/flux-core';
 import type { ScopeRef } from '@nop-chaos/flux-core';
 
 /**
@@ -35,6 +36,41 @@ export type Equal<T> = (a: T, b: T) => boolean;
  * literal path keys without changing the contract shape.
  */
 export type KernelKey<K extends string = string> = K;
+
+/**
+ * WI12 internal registration channel (plan 2026-12-24-0500-1, Decision D-5).
+ *
+ * Exposed by the kernel implementation as a NON-ENUMERABLE
+ * `__subscribeChange__` member. INTERNAL to `@nop-chaos/flux-runtime`
+ * `state-kernel/`: never part of the public {@link StateKernel} surface, never
+ * exported from a package barrel. The frozen
+ * `StateKernel.subscribeDeps(deps, listener)` signature is untouched — it is a
+ * thin wrapper over the same internal entry factory.
+ *
+ * Entry semantics (D-5):
+ * - entries register as wildcard candidates (deps `undefined`): the channel is
+ *   consumed by scope-store-backed subscriptions whose kernel-level changes
+ *   are snapshot/lastChange-keyed, so business-path hit testing stays in the
+ *   state-kernel-internal subscriber module (`scope-subscribe-deps.ts`);
+ * - per-entry `ignoreRoots` is applied inside the flush loop AFTER candidate
+ *   collection and BEFORE the entry hit test (pre-notify candidate filtering);
+ *   it does not participate in bucket indexing and never mutates the shared
+ *   change object;
+ * - notification timing/order/synchrony are exactly the wildcard
+ *   subscription semantics the legacy `store.subscribe` consumers relied on.
+ */
+export interface KernelInternalChangeChannel {
+  /**
+   * Register a change-delivering subscriber entry. Returns an unsubscribe
+   * function that cuts only this entry.
+   */
+  (spec: {
+    /** Roots filtered out of the change for this entry before notification. */
+    ignoreRoots?: readonly string[] | Set<string>;
+    /** Called synchronously inside the flush loop with the (filtered) change. */
+    onFlush: (change: ScopeChange) => void;
+  }): () => void;
+}
 
 /**
  * Minimal state kernel contract (design §2.1).

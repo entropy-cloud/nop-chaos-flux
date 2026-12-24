@@ -1,29 +1,57 @@
-import type { NodeRuntimeState, ScopeChange, ScopeRef } from '@nop-chaos/flux-core';
-import { scopeChangeHitsDependencies } from '@nop-chaos/flux-runtime';
+import type { NodeRuntimeState, ScopeChange, ScopeDependencySet, ScopeRef } from '@nop-chaos/flux-core';
 
 /**
- * WI7 fallback subscription for NodeRendererResolved on stores that carry no
+ * WI12 fallback subscription for NodeRendererResolved on stores that carry no
  * kernel (the form/page adapter scopes — the dominant production surface
- * until WI9/WI11 unify form stores onto the kernel). This is the legacy
- * dependency-hit filter, extracted VERBATIM from node-renderer-resolved.tsx
- * by the WI7 migration (plan 2026-12-24-0300-1): the hot-path file itself is
- * filter-free (kernel-backed scopes take the `scope.computed` channel), while
- * the adapter-scope fallback keeps the exact zero-recompute-on-unrelated-write
- * contract (schema-renderer-runtime-scope regression) without weakening it.
- * Deleting this remaining use of the filter belongs to WI12's subscription
- * consumer unification (Decision D-4), not to a silent behavior regression.
+ * until WI9/WI11 unify form stores onto the kernel). The legacy per-change
+ * dependency-hit filter moved into the WI12 unified subscription entry
+ * (plan 2026-12-24-0500-1, Decision D-3): a single subscription entry rides
+ * the scope-attached `subscribeDeps` member (kernel channel on kernel-backed
+ * stores, kernel-internal hit/filter on kernel-less stores). The node's meta
+ * and props dependency sets are RE-COLLECTED on every resolution
+ * (`node-runtime` writes them back per evaluation), so the entry subscribes
+ * wildcard and the OR hit test (`metaHit || propsHit`) runs per change through
+ * the scope-attached kernel-internal `hitsDependencies` channel — fresh sets,
+ * exactly one notification per hitting change, zero recompute on unrelated
+ * writes (schema-renderer-runtime-scope regression).
  */
+interface ScopeSubscribeDepsView extends ScopeRef {
+  subscribeDeps?: (
+    options: { deps?: ScopeDependencySet },
+    listener: (change: ScopeChange) => void,
+  ) => (() => void) | undefined;
+  hitsDependencies?: (
+    change: ScopeChange | undefined,
+    deps: ScopeDependencySet | undefined,
+  ) => boolean;
+}
+
 export function createNodeResolutionFallbackSubscribe(
   scope: ScopeRef,
   nodeState: NodeRuntimeState,
 ): (listener: () => void) => () => void {
-  return (listener: () => void) =>
-    scope.store?.subscribe((change: ScopeChange) => {
-      const metaHit = scopeChangeHitsDependencies(change, nodeState.metaDependencies);
-      const propsHit = scopeChangeHitsDependencies(change, nodeState.propsDependencies);
-
+  return (listener: () => void) => {
+    const view = scope as ScopeSubscribeDepsView;
+    const hitsDependencies = view.hitsDependencies;
+    const onScopeChange = (change: ScopeChange): void => {
+      if (typeof hitsDependencies !== 'function') {
+        listener();
+        return;
+      }
+      const metaHit = hitsDependencies.call(scope, change, nodeState.metaDependencies);
+      const propsHit = hitsDependencies.call(scope, change, nodeState.propsDependencies);
       if (metaHit || propsHit) {
         listener();
       }
-    }) ?? (() => undefined);
+    };
+    const subscribeDeps = view.subscribeDeps;
+    if (typeof subscribeDeps === 'function') {
+      // Wildcard entry: the OR hit gate stays in the callback because the
+      // dependency sets are dynamic (re-collected per resolution).
+      return subscribeDeps.call(scope, {}, onScopeChange) ?? (() => undefined);
+    }
+    // Raw scope fixtures without the attached extension (kernel-less mocks):
+    // bare store subscription.
+    return scope.store?.subscribe(onScopeChange) ?? (() => undefined);
+  };
 }

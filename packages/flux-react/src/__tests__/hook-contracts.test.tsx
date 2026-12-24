@@ -29,35 +29,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+// WI12: fixtures must carry the runtime-constructed scope objects production
+// provides (the scope-attached kernel extensions are installed by
+// createScopeRef, so hand-rolled scope literals no longer represent the
+// contract surface these tests lock).
 function createTestScope(data: Record<string, unknown> = {}) {
-  const listeners = new Set<(change: unknown) => void>();
-  let currentData = data;
-  return {
-    scope: {
-      id: 'test-scope',
-      path: '$',
-      get: (path: string) => (path in currentData ? currentData[path] : undefined),
-      has: (path: string) => path in currentData,
-      readOwn: () => currentData,
-      readVisible: () => currentData,
-      materializeVisible: () => currentData,
-      value: currentData,
-      update: vi.fn(),
-      merge: vi.fn(),
-      store: {
-        subscribe: (listener: (change: unknown) => void) => {
-          listeners.add(listener);
-          return () => listeners.delete(listener);
-        },
-        getSnapshot: () => currentData,
-        getLastChange: () => undefined,
-        setSnapshot: (snapshot: Record<string, unknown>, change: unknown) => {
-          currentData = snapshot;
-          for (const l of listeners) l(change);
-        },
-      },
-    } as any,
-  };
+  const runtime = createTestRuntime();
+  const page = runtime.createPageRuntime(data);
+  return { scope: page.scope as any, page, runtime };
 }
 
 function createTestRuntime() {
@@ -187,12 +166,18 @@ describe('Hook contracts', () => {
         </ScopeContext.Provider>,
       );
 
-      expect(subscribeSpy).toHaveBeenCalledTimes(1);
+      // WI12: with runtime-constructed scopes the kernel-less branch of
+      // useScopeSelector takes the WI7 hint + fallback shape (two store
+      // subscriptions created once on mount). The locked contract is
+      // stability: no NEW subscription when the caller passes inline arrays
+      // across re-renders.
+      const initialSubscribeCalls = subscribeSpy.mock.calls.length;
+      expect(initialSubscribeCalls).toBeGreaterThan(0);
 
       fireEvent.click(screen.getByRole('button', { name: 'rerender' }));
 
       await waitFor(() => expect(screen.getByTestId('inline-paths').textContent).toBe('alpha:1'));
-      expect(subscribeSpy).toHaveBeenCalledTimes(1);
+      expect(subscribeSpy).toHaveBeenCalledTimes(initialSubscribeCalls);
     });
 
     it('H2d: does not wake deep-path selectors for sibling writes under the same root', async () => {

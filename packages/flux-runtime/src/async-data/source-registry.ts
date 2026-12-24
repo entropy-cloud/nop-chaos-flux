@@ -20,11 +20,8 @@ import {
   createDataSourceController,
   createFormulaDataSourceController,
 } from './data-source-runtime.js';
-import {
-  createRootDependencySet,
-  filterScopeChangeByIgnoredRoots,
-  scopeChangeHitsDependencies,
-} from '../scope-change.js';
+import { createRootDependencySet } from '../scope-change.js';
+import { scopeChangeHits, subscribeScopeDeps } from '../state-kernel/scope-subscribe-deps.js';
 
 interface RuntimeSourceEntry {
   id: string;
@@ -234,6 +231,8 @@ export function createRuntimeSourceRegistry(input: {
 
     const abortController = new AbortController();
 
+
+
     function reportRefreshFailure(error: unknown) {
       reportRuntimeHostIssue({
         env: input.runtime.env,
@@ -250,7 +249,12 @@ export function createRuntimeSourceRegistry(input: {
       });
     }
 
-    const unsubscribe = args.scope.store?.subscribe((change) => {
+    // WI12: unified subscription entry (state-kernel internal channel). The
+    // ignore-roots (targetPath/statusPath) filter now rides the entry; the
+    // `!dependencies` early gate and the diagnostics → cascade → async
+    // refresh sequence below are untouched. The dependency set can be
+    // replaced at runtime via onDependenciesChange (D-4 re-subscription).
+    const observedChangeHandler = (observedChange: ScopeChange) => {
       if (abortController.signal.aborted) {
         return;
       }
@@ -259,20 +263,12 @@ export function createRuntimeSourceRegistry(input: {
         return;
       }
 
-      const observedChange = ignoredRootsSet
-        ? filterScopeChangeByIgnoredRoots(change, ignoredRootsSet)
-        : change;
-
-      if (!observedChange) {
-        return;
-      }
-
       // dashboard-filter key mismatch diagnosis runs before the dependency hit
       // test: a mismatched key never hits the dependency set, so the linkage
       // break would otherwise be silent (stale all-data render, no warn).
       reportDashboardFilterKeyMismatch(args.id, entry.filterKeys, args.scope, observedChange);
 
-      if (!scopeChangeHitsDependencies(observedChange, dependencies)) {
+      if (!scopeChangeHits(observedChange, dependencies)) {
         return;
       }
 
@@ -306,7 +302,20 @@ export function createRuntimeSourceRegistry(input: {
         cascadeState.leave();
         reportRefreshFailure(error);
       }
-    });
+    };
+
+    // WI12: unified subscription entry (state-kernel internal channel). The
+    // ignore-roots (targetPath/statusPath) filter now rides the entry. The
+    // entry stays a wildcard candidate because the dashboard-filter
+    // diagnostics must run BEFORE the dependency hit test — the hit gate
+    // stays inside the callback via the kernel-internal hit channel, and the
+    // dependency set is read fresh on every change (onDependenciesChange
+    // replacement semantics preserved without re-registration).
+    const unsubscribe = subscribeScopeDeps(
+      args.scope,
+      { ...(ignoredRootsSet ? { ignoreRoots: ignoredRootsSet } : {}) },
+      observedChangeHandler,
+    );
 
     const sourceName = compiled.targetPath?.isStatic ? compiled.targetPath.value : undefined;
 

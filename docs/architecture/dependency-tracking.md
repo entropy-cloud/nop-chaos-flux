@@ -191,6 +191,8 @@ const unsubscribe = scope.store?.subscribe((change) => {
 });
 ```
 
+> WI12 update (2026-12-24): the handwritten block above moved into the state-kernel internal subscription entry (`state-kernel/scope-subscribe-deps.ts` — entry-level `ignoreRoots` filtering before the hit test, wildcard candidate channel). The ignore-roots → dashboard diagnostics → dependency hit → async refresh ordering is unchanged.
+
 For formula sources, `collectRuntimeDependencies(runtimeState)` is called after each evaluation and replaces the stored dependency set only when the schema does not declare explicit `dependsOn` roots.
 
 For action-backed remote sources, each request re-evaluates the ajax request config in a dedicated request child scope, and the standard evaluation pipeline collects the read roots: `api-data-source-controller-runtime.ts` aggregates them with `collectRuntimeDependencies()` (:164) and pushes the set to the registry via `onDependenciesChange` (:278). The stored dependency set updates only when the schema does not declare explicit `dependsOn` roots (`source-registry.ts:223-227`).
@@ -207,6 +209,8 @@ const unsubscribe = scope.store?.subscribe((change) => {
   scheduleReaction(change.paths);
 });
 ```
+
+> WI12 update (2026-12-24): the handwritten hit gate above moved into the state-kernel internal subscription entry (`state-kernel/scope-subscribe-deps.ts`); the dependency set is re-collected per evaluation and the entry re-registers on identity change (D-4). Microtask batching/debounce semantics below are unchanged.
 
 `scheduleReaction` uses microtask batching:
 

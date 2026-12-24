@@ -17,7 +17,8 @@ import { isAbortError } from '@nop-chaos/flux-core';
 
 const MAX_GLOBAL_CASCADE_DEPTH = 200;
 import { createCascadeGuard, type CascadeGuard } from './cascade-guard.js';
-import { createRootDependencySet, scopeChangeHitsDependencies } from '../scope-change.js';
+import { createRootDependencySet } from '../scope-change.js';
+import { subscribeScopeDeps } from '../state-kernel/scope-subscribe-deps.js';
 import {
   createReactionOwnerId,
   createRunHandle,
@@ -120,6 +121,32 @@ export function registerReaction(input: {
   let pendingForce = false;
   let pendingChangedPaths = new Set<string>();
   let pendingRun: AsyncRunHandle | undefined;
+  // WI12: the subscription entry lives in the state-kernel internal channel;
+  // the dependency set can be replaced per evaluation (D-4), so the entry is
+  // re-registered when the set identity changes.
+  let activeDepsSubscription: ScopeDependencySet | undefined;
+  let scopeDepsUnsubscribe: (() => void) | undefined;
+
+  function ensureScopeSubscription(): void {
+    if (scopeDepsUnsubscribe && activeDepsSubscription === dependencies) {
+      return;
+    }
+    scopeDepsUnsubscribe?.();
+    activeDepsSubscription = dependencies;
+    scopeDepsUnsubscribe = subscribeScopeDeps(
+      input.scope,
+      { deps: dependencies },
+      (change) => {
+        if (abortController.signal.aborted) {
+          return;
+        }
+        if (!subscribed) {
+          return;
+        }
+        scheduleReaction(change.paths);
+      },
+    );
+  }
 
   function emitDebug() {
     input.onDebugUpdate?.({
@@ -143,6 +170,9 @@ export function registerReaction(input: {
       dependencies,
     });
     dependencies = result.dependencies;
+    if (subscribed) {
+      ensureScopeSubscription();
+    }
     return result.value;
   }
 
@@ -406,14 +436,15 @@ export function registerReaction(input: {
     }
 
     abortController.abort();
-    // H34: `unsubscribe` is declared below (line ~442) as a const after this
-    // function declaration. This forward reference is safe because `dispose`
-    // is only callable after `createReaction` returns synchronously — by then
-    // `unsubscribe` is initialized. The internal `dispose()` calls inside
-    // `runReaction` (lines ~189/294/309) all run via microtask
+    // H34: `scopeDepsUnsubscribe` is assigned during the synchronous
+    // initialization tail of `createReaction` (ensureScopeSubscription). This
+    // forward reference is safe because `dispose` is only callable after
+    // `createReaction` returns synchronously. The internal `dispose()` calls
+    // inside `runReaction` (lines ~189/294/309) all run via microtask
     // (`Promise.resolve().then(invoke)` at line ~411), which also settles
-    // after the synchronous initialization of `unsubscribe`.
-    unsubscribe?.();
+    // after the synchronous initialization of `scopeDepsUnsubscribe`.
+    scopeDepsUnsubscribe?.();
+    scopeDepsUnsubscribe = undefined;
     pendingChangedPaths.clear();
     pendingForce = false;
     if (pendingRun && input.asyncGovernance) {
@@ -431,25 +462,17 @@ export function registerReaction(input: {
   }
 
   let subscribed = false;
-  const unsubscribe = input.scope.store?.subscribe((change) => {
-    if (abortController.signal.aborted) {
-      return;
-    }
-    if (!subscribed) {
-      return;
-    }
-
-    if (!scopeChangeHitsDependencies(change, dependencies)) {
-      return;
-    }
-
-    scheduleReaction(change.paths);
-  });
+  // WI12: unified subscription entry (state-kernel internal channel). The
+  // scheduling below (scheduleReaction microtask batching + debounce) is
+  // untouched; only the subscription entry and its dependency-hit filtering
+  // moved into the entry.
+  ensureScopeSubscription();
 
   const initialValue = evaluateWatchValue();
   previousValue = initialValue;
   initialized = true;
   subscribed = true;
+  ensureScopeSubscription();
   emitDebug();
 
   if (immediateSource) {

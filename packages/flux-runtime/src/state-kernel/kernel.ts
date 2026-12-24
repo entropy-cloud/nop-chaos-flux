@@ -2,11 +2,18 @@ import { createStore } from 'zustand/vanilla';
 import type { RendererEnv, ScopeChange, ScopeDependencySet } from '@nop-chaos/flux-core';
 import { isPlainObject, normalizeRootPaths, reportRuntimeHostIssue } from '@nop-chaos/flux-core';
 import { createScopeDependencyCollector } from '@nop-chaos/flux-formula';
-import { scopeChangeHitsDependencies } from '../scope-change.js';
+import { filterScopeChangeByIgnoredRoots, scopeChangeHitsDependencies } from '../scope-change.js';
 import type { Computed, Equal, LocalCell, StateKernel } from './kernel-contract.js';
 
 interface SubscriberEntry {
   deps: ScopeDependencySet | undefined;
+  /**
+   * WI12 internal channel (D-5): per-entry ignore-roots, applied inside the
+   * flush loop AFTER candidate collection and BEFORE the entry hit test.
+   * Filtering never mutates the shared change and never participates in the
+   * Z1/Z3 bucket indexing.
+   */
+  ignoreRoots?: ReadonlySet<string>;
   active: boolean;
   onFlush: (change: ScopeChange) => void;
   seq: number;
@@ -183,10 +190,20 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
             continue;
           }
           kernelFlushStats.recheckCalls += 1;
-          if (!scopeChangeHitsDependencies(change, entry.deps)) {
+          // D-5: per-entry pre-notify candidate filtering. Applied after
+          // candidate collection, before the hit test; the shared change is
+          // never mutated (the filter produces a local copy when it trims).
+          const entryChange: ScopeChange | undefined = entry.ignoreRoots
+            ? filterScopeChangeByIgnoredRoots(change, [...entry.ignoreRoots])
+            : change;
+          if (!entryChange) {
             continue;
           }
-          runGuarded(() => entry.onFlush(change));
+          if (!scopeChangeHitsDependencies(entryChange, entry.deps)) {
+            continue;
+          }
+          const notifiedChange = entryChange;
+          runGuarded(() => entry.onFlush(notifiedChange));
         }
       }
     } finally {
@@ -366,6 +383,36 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
     };
   }
 
+  // WI12 (D-5) internal registration channel. `StateKernel.subscribeDeps` is
+  // the frozen public signature; it is now a thin wrapper over this internal
+  // entry factory. The change-delivering variant (`subscribeChange`) backs the
+  // scope-attached subscription entry (`scope-subscribe-deps.ts`) for
+  // subscription consumers that need the change object and entry-level
+  // ignore-roots; its entries are wildcard candidates (deps undefined) because
+  // scope-store-mediated changes are snapshot/lastChange-keyed at kernel
+  // level, so business-path hit testing stays in the state-kernel-internal
+  // subscriber module.
+  function registerEntry(spec: {
+    deps: ScopeDependencySet | undefined;
+    ignoreRoots?: ReadonlySet<string>;
+    onFlush: (change: ScopeChange) => void;
+  }): () => void {
+    const entry: SubscriberEntry = {
+      deps: spec.deps,
+      ...(spec.ignoreRoots ? { ignoreRoots: spec.ignoreRoots } : {}),
+      active: true,
+      onFlush: spec.onFlush,
+      seq: ++entrySeq,
+      indexMode: 'none',
+      roots: [],
+    };
+    indexEntry(entry);
+    subscribers.push(entry);
+    return () => {
+      removeEntry(entry);
+    };
+  }
+
   const kernel: StateKernel = {
     get<T>(key: string): T {
       recordRead(key);
@@ -394,19 +441,12 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
       }
     },
     subscribeDeps(deps: readonly string[] | undefined, listener: () => void): () => void {
-      const entry: SubscriberEntry = {
+      // Frozen WI1 signature; thin wrapper over the internal entry channel
+      // (D-5). `onFlush: () => listener()` wiring is preserved verbatim.
+      return registerEntry({
         deps: buildDependencySet(deps),
-        active: true,
         onFlush: () => listener(),
-        seq: ++entrySeq,
-        indexMode: 'none',
-        roots: [],
-      };
-      indexEntry(entry);
-      subscribers.push(entry);
-      return () => {
-        removeEntry(entry);
-      };
+      });
     },
     watch<T>(fn: () => T, listener: (next: T, prev: T) => void, equals: Equal<T> = Object.is): () => void {
       let hasPrev = false;
@@ -494,6 +534,28 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
       };
     },
   };
+
+  // WI12 internal change-delivering channel (kernel-contract
+  // KernelInternalChangeChannel). Non-enumerable: never part of the public
+  // StateKernel surface, reached only by the state-kernel-internal subscriber
+  // module via `store.__kernel__`.
+  Object.defineProperty(kernel, '__subscribeChange__', {
+    value: (spec: {
+      ignoreRoots?: readonly string[] | Set<string>;
+      onFlush: (change: ScopeChange) => void;
+    }): (() => void) =>
+      registerEntry({
+        deps: undefined,
+        ignoreRoots:
+          spec.ignoreRoots instanceof Set
+            ? spec.ignoreRoots
+            : spec.ignoreRoots && spec.ignoreRoots.length > 0
+              ? new Set(normalizeRootPaths(spec.ignoreRoots))
+              : undefined,
+        onFlush: (change) => spec.onFlush(change),
+      }),
+    enumerable: false,
+  });
 
   return kernel;
 }
