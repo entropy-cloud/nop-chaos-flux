@@ -386,9 +386,9 @@ describe('dataRendererDefinitions table behavior', () => {
       expect(
         cids.map(
           (cid) =>
-            registry?.getHandleDebugData?.(cid)?.scope?.readOwn()?.$slot as
+            (registry?.getHandleDebugData?.(cid)?.scope?.get('$slot') as
               | { record?: { name?: string } }
-              | undefined,
+              | undefined) ?? undefined,
         ),
       ).toEqual([
         expect.objectContaining({ record: expect.objectContaining({ name: 'Alice' }) }),

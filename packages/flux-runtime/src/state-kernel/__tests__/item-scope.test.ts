@@ -74,11 +74,13 @@ describe('createItemScope — semantic core (design §2.2 ItemScope row)', () =>
     expect(scope.get('$slot')).toEqual({ record: { price: 10, name: 'a' }, index: 3 });
     expect(scope.readOwn().price).toBe(10);
 
-    // Record swap → business fields fully re-emitted + $slot re-emitted.
+    // Record swap → business fields fully re-emitted + `$slot` channel change
+    // (WI5: the frame rides the channel, so the swap emits the business merge
+    // plus one same-snapshot `$slot` change).
     writes.length = 0;
     const swapped = { price: 99, name: 'b' };
     scope.mergeChangedRoots(buildItemScopePayload(swapped, 3));
-    expect(writes).toHaveLength(1);
+    expect(writes).toHaveLength(2);
     expect(scope.readOwn()).toMatchObject({ price: 99, name: 'b' });
     expect(scope.get('$slot')).toEqual({ record: swapped, index: 3 });
 
@@ -115,9 +117,9 @@ describe('createItemScope — semantic core (design §2.2 ItemScope row)', () =>
     const owner = createOwner();
     const scope = createItemScope(owner, makeOptions({ locals: { kind: 'row', extra: 1 } }));
     expect(scope.get('$slot')).toEqual({ record: { price: 10, name: 'a' }, index: 0, kind: 'row', extra: 1 });
-    // $slot rides in the own snapshot exactly like the table-row baseline
-    // (differential-locked); locals-only extras never appear anywhere.
-    expect(Object.keys(scope.readOwn() as Record<string, unknown>).sort()).toEqual(['$slot', 'name', 'price']);
+    // WI5: $slot moved to the locals channel — readOwn() keeps pure business
+    // fields (design §6 risk 2); locals-only extras ride the frame only.
+    expect(Object.keys(scope.readOwn() as Record<string, unknown>).sort()).toEqual(['name', 'price']);
     releaseItemScope(scope);
   });
 

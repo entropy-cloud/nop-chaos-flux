@@ -29,6 +29,12 @@ function createFakeFactory() {
   const factory = (payload: Record<string, unknown>, options?: { scopeKey?: string }) => {
     const key = String(options?.scopeKey ?? `scope-${events.length}`);
     events.push({ kind: 'create', key });
+    // WI5: strip a legacy `$slot` marker from merge patches — the frame lives
+    // in the locals channel, never in the own snapshot.
+    const stripSlot = (patch: Record<string, unknown>) => {
+      const { $slot: _omit, ...rest } = patch;
+      return rest;
+    };
     const scope: FakeScope = {
       id: key,
       path: `$rows.${key}`,
@@ -37,6 +43,12 @@ function createFakeFactory() {
       value: payload,
       get(path: string) {
         const head = path.split('.')[0]!;
+        // WI5 channel interception (mirrors runtime resolveScopePath): a
+        // registered locals head answers first, no parent fallthrough.
+        const channel = (scope as { __localsChannel__?: { hasKey(k: string): boolean; resolve(p: string): { hit: boolean; value: unknown } } | undefined }).__localsChannel__;
+        if (channel?.hasKey(head)) {
+          return channel.resolve(path).value;
+        }
         const rest = path.slice(head.length + 1);
         let current: unknown = (scope.own as Record<string, unknown>)[head];
         for (const segment of rest.split('.')) {
@@ -46,6 +58,10 @@ function createFakeFactory() {
         return current;
       },
       has(path: string) {
+        const channel = (scope as { __localsChannel__?: { hasKey(k: string): boolean; exists(p: string): boolean } | undefined }).__localsChannel__;
+        if (channel?.hasKey(path.split('.')[0]!)) {
+          return channel.exists(path);
+        }
         return path in scope.own;
       },
       readOwn: () => scope.own,
@@ -53,7 +69,9 @@ function createFakeFactory() {
       materializeVisible: () => scope.own,
       update() {},
       merge: vi.fn((patch: Record<string, unknown>) => {
-        scope.own = { ...scope.own, ...patch };
+        const channelAttached = !!(scope as { __localsChannel__?: unknown }).__localsChannel__;
+        const clean = channelAttached ? stripSlot(patch) : patch;
+        scope.own = { ...scope.own, ...clean };
       }),
       replace() {},
       store: undefined,
@@ -76,6 +94,34 @@ interface TraceStep {
   evicted: string[];
   structuralBumps: number;
   readBack: { key: string; slot: unknown; own: Record<string, unknown> }[];
+}
+
+/**
+ * WI5: read the `$slot` frame through the locals channel when one is
+ * attached (unified chain), else through the legacy payload-embedded field
+ * (legacy reference).
+ */
+function readSlotOf(scope: FakeScope): unknown {
+  const channel = (
+    scope as unknown as {
+      __localsChannel__?: { resolve(path: string): { hit: boolean; value: unknown } };
+    }
+  ).__localsChannel__;
+  if (channel) {
+    return channel.resolve('$slot').value;
+  }
+  return (scope.own as Record<string, unknown>).$slot;
+}
+
+/** WI5: business merge roots only — `$slot` rides the channel, not merges. */
+function stripSlotRoots(merge: { key: string; roots: string[]; values: Record<string, unknown> }) {
+  return {
+    key: merge.key,
+    roots: merge.roots.filter((root) => root !== '$slot'),
+    values: Object.fromEntries(
+      Object.entries(merge.values).filter(([root]) => root !== '$slot'),
+    ),
+  };
 }
 
 function runLegacyReference(passes: Entry[][], ownerKey: string, path: string): TraceStep[] {
@@ -187,7 +233,7 @@ function runLegacyReference(passes: Entry[][], ownerKey: string, path: string): 
       );
       step.readBack.push({
         key,
-        slot: (scope.own as Record<string, unknown>).$slot,
+        slot: readSlotOf(scope),
         own: { ...scope.own },
       });
     }
@@ -319,7 +365,7 @@ async function runCurrentChain(
         })),
       );
       const own = { ...scope.readOwn() };
-      step.readBack.push({ key, slot: own.$slot, own });
+      step.readBack.push({ key, slot: readSlotOf(scope as unknown as FakeScope), own });
     }
     for (const event of events) {
       if (event.kind === 'create') {
@@ -357,11 +403,23 @@ async function runCurrentChain(
 
 function normalizeSteps(steps: TraceStep[]) {
   return steps.map((step) => ({
-    merges: step.merges,
+    // WI5: `$slot` no longer rides merge payloads — compare business roots
+    // and channel frames separately (the frame read-back below). A stripped
+    // `$slot`-only merge leaves an empty business shell; drop it (the channel
+    // change is asserted via the frame read-back instead).
+    merges: step.merges
+      .map(stripSlotRoots)
+      .filter((merge) => merge.roots.length > 0),
     created: step.created.sort(),
     evicted: [...step.evicted].sort(),
     structuralBumps: step.structuralBumps,
-    readBack: step.readBack,
+    readBack: step.readBack.map((read) => ({
+      key: read.key,
+      slot: read.slot,
+      own: Object.fromEntries(
+        Object.entries(read.own).filter(([root]) => root !== '$slot'),
+      ),
+    })),
   }));
 }
 
@@ -534,6 +592,38 @@ describe('table row scope differential — legacy reference vs unified createIte
     expect((createScope as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBe(disposedTotal + 1);
   }, 30000);
 
+  it('WI5 contract: readOwn() excludes $slot while get("$slot")/get("$slot.record")/expressions keep frame parity', async () => {
+    const wi5Sequence = [
+      { data: [{ rowKey: 'r1', sourceIndex: 2, record: A }] },
+      { data: [{ rowKey: 'r1', sourceIndex: 5, record: { name: 'Alice2', age: 9 } }] },
+    ];
+    const legacy = runLegacyReference(
+      wi5Sequence.map((p) => p.data),
+      'table-wi5',
+      '$page.table',
+    );
+    const current = await runCurrentChain(wi5Sequence, 'table-wi5', '$page.table');
+    for (let i = 0; i < legacy.length; i += 1) {
+      const legacyScope = legacy[i].readBack[0]!;
+      const currentScope = current[i].readBack[0]!;
+      // Frame parity through the channel.
+      expect(currentScope.slot).toEqual(legacyScope.slot);
+      // Business bare fields identical (legacy own still embeds $slot; strip
+      // it on the legacy side — the new contract keeps it out).
+      const legacyBusiness = Object.fromEntries(
+        Object.entries(legacyScope.own).filter(([root]) => root !== '$slot'),
+      );
+      expect(currentScope.own).toEqual(legacyBusiness);
+      // New contract: readOwn() never carries $slot.
+      expect(Object.keys(currentScope.own)).not.toContain('$slot');
+    }
+    // Frame contents after the swap (index move + record swap in one pass).
+    expect(current[1]!.readBack[0]!.slot).toEqual({
+      record: { name: 'Alice2', age: 9 },
+      index: 5,
+    });
+  }, 30000);
+
   it('checkableWhen temp-scope payload parity (use-table-selection.ts:169) — pinned to the unified locals frame', async () => {
     const { factory } = createFakeFactory();
     const ownerScope = withItemScopeExtension({
@@ -561,15 +651,18 @@ describe('table row scope differential — legacy reference vs unified createIte
         onPass={(cache) => {
           const rowScope = cache.get('r1') as unknown as ItemScopeRef | undefined;
           if (!rowScope) return; // first commit snapshot precedes scope population
-          // The hand-written temp payload at use-table-selection.ts:169:
+          // The hand-written temp payload at use-table-selection.ts:169 (now
+          // the unified locals frame — WI5 channel registration):
           const tempPayload = { ...A, $slot: { record: A, index: 3 } };
-          // Parity: business fields identical; $slot frames identical.
-          const { $slot, ...businessFields } = rowScope.readOwn() as Record<string, unknown>;
-          expect(businessFields).toEqual(((): Record<string, unknown> => {
+          // Parity: business fields identical; $slot frames identical; the
+          // own snapshot carries pure business fields (new WI5 contract).
+          const ownKeys = Object.keys(rowScope.readOwn() as Record<string, unknown>);
+          expect(ownKeys).not.toContain('$slot');
+          expect(rowScope.readOwn()).toEqual(((): Record<string, unknown> => {
             const { $slot: _omit, ...rest } = tempPayload;
             return rest;
           })());
-          expect($slot).toEqual(tempPayload.$slot);
+          expect(rowScope.get('$slot')).toEqual(tempPayload.$slot);
         }}
       />,
     );

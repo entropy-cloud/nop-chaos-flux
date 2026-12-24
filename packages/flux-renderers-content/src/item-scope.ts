@@ -1,13 +1,16 @@
 import type { ScopeRef } from '@nop-chaos/flux-core';
 
 /**
- * WI4: the unified ItemScope implementation lives inside
- * `@nop-chaos/flux-runtime`'s state-kernel module and is reached through the
- * internal `__createItemScope__` extension attached to runtime scopes (design
- * §2.2 attachment mechanism, same channel as WI3's `project()`). This adapter
- * mirrors that internal contract structurally for cross-package callers; there
- * is no public export for the factory itself.
+ * WI5 dedup (duplicates-baseline 2026-12-24 +3 debt): content no longer
+ * mirrors the data package's item-scope adapter. Both containers reach the
+ * same runtime channel — the internal `__createItemScope__` extension
+ * attached to runtime scopes by `@nop-chaos/flux-runtime`'s state-kernel
+ * (WI4/WI5) — so this file collapses to a local option mapping plus one
+ * factory call (WI3 thin-shell precedent). No public export for the factory
+ * itself.
  */
+
+/** Local option mapping over the runtime internal extension contract. */
 export interface ItemScopeCreateOptions {
   segmentKey?: string;
   collectionPath: string;
@@ -34,24 +37,21 @@ export interface ItemScopeCreateOptions {
 export type ItemScopeRef = ScopeRef & {
   readonly options: ItemScopeCreateOptions;
   mergeChangedRoots(roots: Record<string, unknown>): void;
-  /** Unified eviction: delegate-preserving dispose + unified-cache drop. */
   __releaseItemScope__?: () => void;
   dispose?: () => void;
 };
-
-interface ItemScopeHost extends ScopeRef {
-  __createItemScope__?: (options: ItemScopeCreateOptions) => ItemScopeRef;
-}
 
 export function createItemScopeOn(
   ownerScope: ScopeRef,
   options: ItemScopeCreateOptions,
 ): ItemScopeRef {
-  const factory = (ownerScope as ItemScopeHost).__createItemScope__;
+  const factory = (
+    ownerScope as ScopeRef & {
+      __createItemScope__?: (o: ItemScopeCreateOptions) => ItemScopeRef;
+    }
+  ).__createItemScope__;
   if (!factory) {
-    throw new Error(
-      '[item-scope] owner scope lacks the internal __createItemScope__ extension (WI4)',
-    );
+    throw new Error('[cards:item-scope] owner scope lacks the internal __createItemScope__ extension');
   }
   return factory.call(ownerScope, options);
 }

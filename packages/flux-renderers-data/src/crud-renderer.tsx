@@ -12,6 +12,7 @@ import { t } from '@nop-chaos/flux-i18n';
 import { cn, useIsMobile } from '@nop-chaos/ui';
 import type { CrudSchema, CrudStatusSummary } from './crud-schema.js';
 import { projectBinding } from './projected-scope.js';
+import type { LocalsHost } from './item-scope.js';
 import type { TableSchema } from './schemas.js';
 import { normalizeCrudSchema } from './crud-schema.js';
 import { TableRenderer } from './table-renderer.js';
@@ -238,6 +239,20 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
     rows: filteredRows,
   };
   const selectionField = normalizedSchema.selectionField ?? 'ids';
+  // WI5 (design §2.4): `$crud` publishes through the unified locals channel as
+  // a readonly computed view on the crud node scope (write rejection per §6
+  // risk 4). The 22-04 identity-stable queryForm binding below keeps the WI3
+  // binding flavor (D-2 host adapter).
+  (scope as LocalsHost).__registerLocals__?.({
+    // Declaration-driven names (§2.3 rule 3): `$crud` is the crud-definition
+    // core's `injectedLocals` declared name; the runtime channel publishes it.
+    $crud: () => summary,
+    // AMIS 兼容：批量操作 URL 模板 ${ids}（或 selectionField 自定义名）解析到选中行键
+    [selectionField]: () => selectedRowKeys,
+  });
+  // Per-render published scope: identity churn keeps the slot/region render
+  // cache honest (downstream consumers memoize on scope identity), while the
+  // `$crud` data itself lives in the base-scope locals channel above.
   const crudScope = projectBinding(scope, {
     key: '$crud',
     getSummary: () => summary,

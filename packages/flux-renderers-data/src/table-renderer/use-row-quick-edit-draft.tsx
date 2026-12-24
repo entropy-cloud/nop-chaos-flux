@@ -4,6 +4,7 @@ import { t } from '@nop-chaos/flux-i18n';
 import { projectScope, type ProjectedScopeRef } from '../projected-scope.js';
 import { Button, Spinner } from '@nop-chaos/ui';
 import type { TableSchema } from '../schemas.js';
+import { readRowSlotFrame , commitRowRecord } from '../item-scope.js';
 
 function isExplicitActionFailure(result: unknown): result is { ok: false; error?: unknown } {
   return (
@@ -68,7 +69,7 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
           ...rowScope.readVisible(),
           ...draftRecordRef.current,
           $slot: {
-            ...(rowScope.readVisible().$slot as Record<string, unknown> || {}),
+            ...readRowSlotFrame(rowScope),
             record: draftRecordRef.current,
           },
         }),
@@ -96,7 +97,7 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
             ...own,
             ...draftRecordRef.current,
             $slot: {
-              ...(own.$slot as Record<string, unknown> || {}),
+              ...readRowSlotFrame(rowScope),
               record: draftRecordRef.current,
             },
           };
@@ -107,7 +108,7 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
             ...visible,
             ...draftRecordRef.current,
             $slot: {
-              ...(visible.$slot as Record<string, unknown> || {}),
+              ...readRowSlotFrame(rowScope),
               record: draftRecordRef.current,
             },
           };
@@ -118,7 +119,7 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
             ...visible,
             ...draftRecordRef.current,
             $slot: {
-              ...(visible.$slot as Record<string, unknown> || {}),
+              ...readRowSlotFrame(rowScope),
               record: draftRecordRef.current,
             },
           };
@@ -219,10 +220,7 @@ export function useRowQuickEditDraft(input: UseRowQuickEditDraftInput): RowQuick
       }
       const committedRecord = recordSnapshot;
       const existingSlot = rowScope.get('$slot') as { record: unknown; index: number } | undefined;
-      rowScope.merge({
-        ...committedRecord,
-        $slot: { ...(existingSlot ?? {}), record: committedRecord, index: existingSlot?.index ?? 0 },
-      });
+      commitRowRecord(rowScope, committedRecord, existingSlot);
       savedRecordRef.current = { ...committedRecord };
       draftRecordRef.current = { ...committedRecord };
       draftRowScope.notifyChange?.({ paths: ['$slot.record'], kind: 'update' });

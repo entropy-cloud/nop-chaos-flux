@@ -5,27 +5,31 @@ import { useTableQuickEditController } from '../table-renderer/table-quick-edit-
 import { withProjectExtension } from './projected-scope-fixture.js';
 
 function createRowScope(record: Record<string, unknown>) {
-  let data: Record<string, unknown> = {
-    ...record,
-    $slot: { record: { ...record }, index: 0 },
-  };
+  // WI5 contract: own data is pure business fields; the `$slot` frame lives
+  // in the locals channel (emulated here by the fake's slot state).
+  let data: Record<string, unknown> = { ...record };
+  let slot: Record<string, unknown> = { record: { ...record }, index: 0 };
   return withProjectExtension({
     get(path: string) {
-      if (path === '$slot.record') return data.$slot ? (data.$slot as Record<string, unknown>).record : undefined;
-      if (path === '$slot') return data.$slot;
+      if (path === '$slot.record') return slot.record;
+      if (path === '$slot') return slot;
       if (path in data) return data[path];
       return undefined;
     },
     merge(patch: Record<string, unknown>) {
-      data = { ...data, ...patch };
-      if (patch.$slot) {
-        data.$slot = { ...(data.$slot as Record<string, unknown>), ...(patch.$slot as Record<string, unknown>) };
+      const { $slot: _omit, ...rest } = patch;
+      data = { ...data, ...rest };
+    },
+    mergeChangedRoots(roots: Record<string, unknown>) {
+      const { $slot, ...rest } = roots;
+      data = { ...data, ...rest };
+      if ($slot) {
+        slot = { ...slot, ...($slot as Record<string, unknown>) };
       }
     },
     update(path: string, value: unknown) {
       if (path === '$slot.record' && value && typeof value === 'object') {
-        const slot = (data.$slot as Record<string, unknown>) || {};
-        data.$slot = { ...slot, record: { ...(value as Record<string, unknown>) } };
+        slot = { ...slot, record: { ...(value as Record<string, unknown>) } };
         return;
       }
     },

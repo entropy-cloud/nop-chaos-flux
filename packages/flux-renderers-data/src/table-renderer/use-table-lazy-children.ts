@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ActionSchema, RendererHelpers } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
+import type { LocalsHost } from '../item-scope.js';
 
 export interface LazyChildrenState {
   loading: boolean;
@@ -64,7 +65,10 @@ export function useTableLazyChildren(input: {
       inFlightRef.current.add(rowKey);
       setNodeState(rowKey, { loading: true, error: undefined, children: undefined });
 
+      // WI4-reopen (WI5): the one-shot action-input scope uses the unified
+      // locals frame (`record` bare name kept + `$slot` channel frame).
       const scope = helpers.createScope({ record, itemKey: rowKey });
+      (scope as LocalsHost).__registerLocals__?.({ $slot: { record } });
       const actionInput = childrenSource as ActionSchema;
       void helpers
         .dispatch(actionInput, { scope })

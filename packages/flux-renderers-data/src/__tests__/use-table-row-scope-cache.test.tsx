@@ -25,17 +25,28 @@ function createTestScope(initial: Record<string, unknown>, id: string): TestScop
     lastChange = { paths: Object.keys(patch).sort() };
   });
 
-  return {
+  const scope = {
     id,
     path: `$rows.${id}`,
     value: own,
     get(path: string) {
+      // WI5 channel interception (mirrors runtime resolveScopePath).
+      const channel = (scope as { __localsChannel__?: { hasKey(k: string): boolean; resolve(p: string): { hit: boolean; value: unknown } } | undefined }).__localsChannel__;
+      const head = path.split('.')[0]!;
+      if (channel?.hasKey(head)) {
+        return channel.resolve(path).value;
+      }
       if (path === '$slot.record') return (own.$slot as { record: unknown })?.record;
       if (path === '$slot.index') return (own.$slot as { index: unknown })?.index;
       if (path in own) return own[path];
       return undefined;
     },
     has(path: string) {
+      const channel = (scope as { __localsChannel__?: { hasKey(k: string): boolean; exists(p: string): boolean } | undefined }).__localsChannel__;
+      const head = path.split('.')[0]!;
+      if (channel?.hasKey(head)) {
+        return channel.exists(path);
+      }
       if (path === '$slot.record') return !!own.$slot;
       if (path === '$slot.index') return !!own.$slot;
       return path in own;
@@ -51,14 +62,14 @@ function createTestScope(initial: Record<string, unknown>, id: string): TestScop
     },
     update() {},
     merge,
-    replace(data) {
+    replace(data: Record<string, unknown>) {
       own = data as typeof own;
       lastChange = { paths: Object.keys(data).sort() };
     },
     store: {
       getSnapshot: () => own,
       getLastChange: () => lastChange,
-      setSnapshot(next, change) {
+      setSnapshot(next: Record<string, unknown>, change?: { paths: readonly string[] }) {
         own = next as typeof own;
         lastChange = change ? { paths: change.paths } : undefined;
       },
@@ -67,6 +78,7 @@ function createTestScope(initial: Record<string, unknown>, id: string): TestScop
       },
     },
   };
+  return scope;
 }
 
 function HookHarness(props: {
@@ -160,11 +172,11 @@ describe('useTableRowScopeCache', () => {
     );
 
     await waitFor(() => expect(scope.merge).toHaveBeenCalledTimes(1));
-    expect(scope.merge).toHaveBeenCalledWith({
-      $slot: { index: 1, record: { name: 'Alice updated' } },
-      name: 'Alice updated',
-    });
-    expect(scope.store.getLastChange()).toEqual({ paths: ['$slot', 'name'] });
+    // WI5: the merge payload is business roots only; the frame rides the
+    // locals channel (same-snapshot store change with the `$slot` path).
+    expect(scope.merge).toHaveBeenCalledWith({ name: 'Alice updated' });
+    expect(scope.get('$slot')).toEqual({ index: 1, record: { name: 'Alice updated' } });
+    expect(scope.readOwn()).toEqual({ name: 'Alice updated' });
   });
 
   it('does not republish unchanged rows', async () => {

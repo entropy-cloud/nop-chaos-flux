@@ -43,6 +43,11 @@ interface ItemScopeHost extends ScopeRef {
   __createItemScope__?: (options: ItemScopeCreateOptions) => ItemScopeRef;
 }
 
+/** WI5: internal locals-registration channel (runtime scopes attach it). */
+export interface LocalsHost extends ScopeRef {
+  __registerLocals__?: (locals: Record<string, unknown>) => void;
+}
+
 export function createItemScopeOn(
   ownerScope: ScopeRef,
   options: ItemScopeCreateOptions,
@@ -54,4 +59,36 @@ export function createItemScopeOn(
     );
   }
   return factory.call(ownerScope, options);
+}
+
+/**
+ * WI5 (D-1a reroute): read the row's `$slot` frame through the locals channel
+ * (`get('$slot')`) instead of spreading it out of `readOwn()`/`readVisible()`
+ * snapshots — the payload no longer embeds `$slot`, so snapshot spreads would
+ * silently drop it (index loss).
+ */
+export function readRowSlotFrame(scope: ScopeRef): Record<string, unknown> {
+  const frame = scope.get('$slot');
+  return frame !== null && typeof frame === 'object'
+    ? { ...(frame as Record<string, unknown>) }
+    : {};
+}
+
+export function commitRowRecord(
+  rowScope: ScopeRef,
+  committedRecord: Record<string, unknown>,
+  slotFrame: Record<string, unknown> | undefined,
+): void {
+  const record = committedRecord;
+  const slot = { ...(slotFrame ?? {}), record, index: (slotFrame?.index as number | undefined) ?? 0 };
+  const merger = rowScope as ScopeRef & {
+    mergeChangedRoots?: (roots: Record<string, unknown>) => void;
+  };
+  if (typeof merger.mergeChangedRoots === 'function') {
+    // WI5: frame + business roots move together through the ItemScope
+    // changed-roots merge (the `$slot` frame rides the locals channel).
+    merger.mergeChangedRoots({ ...record, $slot: slot });
+    return;
+  }
+  rowScope.merge(record);
 }
