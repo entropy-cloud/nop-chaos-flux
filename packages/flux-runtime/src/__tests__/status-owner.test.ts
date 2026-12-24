@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { publishOwnerStatus, createReadonlyScopeBinding } from '../status-owner.js';
+import { publishOwnerStatus } from '../status-owner.js';
+import { createProjectedScope } from '../state-kernel/projected-scope.js';
 import { createScopeRef } from '../scope.js';
 
 describe('publishOwnerStatus', () => {
@@ -24,14 +25,21 @@ describe('publishOwnerStatus', () => {
   });
 });
 
-describe('createReadonlyScopeBinding', () => {
+describe('readonly binding flavor (createProjectedScope binding option)', () => {
   function createBinding(
     bindingKey: string,
     initialData: Record<string, any>,
     getSummary: () => any,
   ) {
     const scope = createScopeRef({ id: 'parent', path: '$parent', initialData });
-    return { scope, binding: createReadonlyScopeBinding(scope, bindingKey, getSummary) };
+    return {
+      scope,
+      binding: createProjectedScope({
+        base: scope,
+        spreadParent: true,
+        binding: { key: bindingKey, getSummary },
+      }),
+    };
   }
 
   describe('get', () => {
@@ -126,7 +134,11 @@ describe('createReadonlyScopeBinding', () => {
         path: '$parent',
         initialData: { summary: { name: 'Original', status: 'draft' } },
       });
-      const binding = createReadonlyScopeBinding(scope, '$form', () => ({ valid: true }));
+      const binding = createProjectedScope({
+        base: scope,
+        spreadParent: true,
+        binding: { key: '$form', getSummary: () => ({ valid: true }) },
+      });
 
       scope.update('summary.name', 'Changed Name');
       scope.update('summary.status', 'published');
@@ -211,12 +223,15 @@ describe('createReadonlyScopeBinding', () => {
   describe('getExtraBindings', () => {
     it('exposes extra top-level bindings through get/has', () => {
       const scope = createScopeRef({ id: 'parent', path: '$parent', initialData: {} });
-      const binding = createReadonlyScopeBinding(
-        scope,
-        '$crud',
-        () => ({ selection: ['1'] }),
-        () => ({ ids: ['1', '2'] }),
-      );
+      const binding = createProjectedScope({
+        base: scope,
+        spreadParent: true,
+        binding: {
+          key: '$crud',
+          getSummary: () => ({ selection: ['1'] }),
+          getExtraBindings: () => ({ ids: ['1', '2'] }),
+        },
+      });
       expect(binding.get('ids')).toEqual(['1', '2']);
       expect(binding.has('ids')).toBe(true);
       expect(binding.has('missing')).toBe(false);
@@ -224,12 +239,15 @@ describe('createReadonlyScopeBinding', () => {
 
     it('includes extra bindings in readOwn and readVisible overlays', () => {
       const scope = createScopeRef({ id: 'parent', path: '$parent', initialData: { x: 1 } });
-      const binding = createReadonlyScopeBinding(
-        scope,
-        '$crud',
-        () => ({ selection: ['1'] }),
-        () => ({ ids: ['1', '2'] }),
-      );
+      const binding = createProjectedScope({
+        base: scope,
+        spreadParent: true,
+        binding: {
+          key: '$crud',
+          getSummary: () => ({ selection: ['1'] }),
+          getExtraBindings: () => ({ ids: ['1', '2'] }),
+        },
+      });
       expect(binding.readOwn()).toMatchObject({ x: 1, ids: ['1', '2'], $crud: { selection: ['1'] } });
       expect(binding.readVisible()).toMatchObject({ ids: ['1', '2'] });
       expect(binding.materializeVisible()).toMatchObject({ ids: ['1', '2'] });
@@ -238,12 +256,15 @@ describe('createReadonlyScopeBinding', () => {
     it('reuses cached overlay when extra bindings are shallow-equal but new references', () => {
       let currentIds: string[] = ['1', '2'];
       const scope = createScopeRef({ id: 'parent', path: '$parent', initialData: {} });
-      const binding = createReadonlyScopeBinding(
-        scope,
-        '$crud',
-        () => ({ selectionCount: 2 }),
-        () => ({ ids: currentIds.join(',') }),
-      );
+      const binding = createProjectedScope({
+        base: scope,
+        spreadParent: true,
+        binding: {
+          key: '$crud',
+          getSummary: () => ({ selectionCount: 2 }),
+          getExtraBindings: () => ({ ids: currentIds.join(',') }),
+        },
+      });
       const vis1 = binding.readVisible();
       currentIds = ['1', '2'];
       const vis2 = binding.readVisible();
@@ -253,12 +274,15 @@ describe('createReadonlyScopeBinding', () => {
     it('produces new overlay when extra binding values change', () => {
       let currentIds: string[] = ['1', '2'];
       const scope = createScopeRef({ id: 'parent', path: '$parent', initialData: {} });
-      const binding = createReadonlyScopeBinding(
-        scope,
-        '$crud',
-        () => ({ selection: currentIds }),
-        () => ({ ids: currentIds }),
-      );
+      const binding = createProjectedScope({
+        base: scope,
+        spreadParent: true,
+        binding: {
+          key: '$crud',
+          getSummary: () => ({ selection: currentIds }),
+          getExtraBindings: () => ({ ids: currentIds }),
+        },
+      });
       const vis1 = binding.readVisible();
       currentIds = ['1', '2', '3'];
       const vis2 = binding.readVisible();

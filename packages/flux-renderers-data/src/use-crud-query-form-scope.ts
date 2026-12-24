@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import type { ScopeRef } from '@nop-chaos/flux-core';
-import { createReadonlyScopeBinding } from '@nop-chaos/flux-react';
+import { projectBinding } from './projected-scope.js';
 import type { CrudStatusSummary } from './crud-schema.js';
 
 /**
@@ -25,14 +25,13 @@ export function useCrudQueryFormScope(
   });
   return useMemo(
     () =>
-      createReadonlyScopeBinding(
-        scope,
-        '$crud',
-        // eslint-disable-next-line react-hooks/refs -- getters run at expression-evaluation time, not render time; the binding must keep reading the latest committed summary (form-runtime parentScope is captured once)
-        () => summaryRef.current,
-        // eslint-disable-next-line react-hooks/refs -- same evaluation-time read as above
-        () => ({ [selectionField]: selectionRef.current }),
-      ),
+      // eslint-disable-next-line react-hooks/refs -- same evaluation-time reads as below; the binding getters keep reading the latest committed refs
+      projectBinding(scope, {
+        key: '$crud',
+        // getters run at expression-evaluation time, not render time; the binding must keep reading the latest committed summary (form-runtime parentScope is captured once)
+        getSummary: () => summaryRef.current,
+        getExtraBindings: () => ({ [selectionField]: selectionRef.current }),
+      }),
     [scope, selectionField],
   );
 }

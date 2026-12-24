@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createItemScope, createItemFormProxy } from './array-field-runtime.js';
+import { withProjectExtension } from '../__tests__/projected-scope-fixture.js';
 import type {
   FieldRegistrationHandle,
   FormRuntime,
@@ -26,7 +27,7 @@ function createMockScope(data: Record<string, unknown>): ScopeRef {
     return current;
   };
 
-  return {
+  return withProjectExtension({
     id: 'test-scope',
     path: '',
     parent: undefined,
@@ -53,7 +54,7 @@ function createMockScope(data: Record<string, unknown>): ScopeRef {
     update: vi.fn(),
     merge: vi.fn(),
     replace: vi.fn(),
-  };
+  });
 }
 
 describe('createItemScope (scalar)', () => {

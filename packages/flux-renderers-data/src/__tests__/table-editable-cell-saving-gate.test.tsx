@@ -5,10 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { initFluxI18n, resetFluxI18n } from '@nop-chaos/flux-i18n';
 import { RuntimeContext, ScopeContext } from '@nop-chaos/flux-react';
 import { TableEditableCell } from '../table-renderer/table-editable-cell.js';
+import { withProjectExtension } from './projected-scope-fixture.js';
 
 function createRowScope(record: Record<string, unknown>, index = 0) {
   const state: Record<string, unknown> = { ...record, $slot: { record: { ...record }, index } };
-  return {
+  return withProjectExtension({
     get(path: string) {
       if (path === '$slot.record') return (state.$slot as { record: unknown }).record;
       if (path === '$slot') return state.$slot;
@@ -36,7 +37,7 @@ function createRowScope(record: Record<string, unknown>, index = 0) {
     materializeVisible() {
       return { ...state };
     },
-  };
+  });
 }
 
 function renderCheckboxCell(helpers: { dispatch: ReturnType<typeof vi.fn> }) {

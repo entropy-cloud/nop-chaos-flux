@@ -7,8 +7,9 @@ import {
 } from '../table-renderer/use-row-quick-edit-draft.js';
 import type { TableSchema } from '../schemas.js';
 import type { ActionSchema, RendererComponentProps, ScopeRef } from '@nop-chaos/flux-core';
+import { withProjectExtension } from './projected-scope-fixture.js';
 
-const rowScopeStub = {
+const rowScopeStub = withProjectExtension({
   id: 'row',
   path: 'rows.0',
   get: (path: string) => (path === '$slot' ? { record: undefined, index: 0 } : undefined),
@@ -17,7 +18,7 @@ const rowScopeStub = {
   readVisible: () => ({ $slot: {} }),
   materializeVisible: () => ({ $slot: {} }),
   update: () => {},
-} as unknown as ScopeRef;
+}) as unknown as ScopeRef;
 
 function Probe({
   record,

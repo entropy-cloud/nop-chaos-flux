@@ -10,4 +10,4 @@ export {
   StructuralLoopContext,
   useRequiredContext,
 } from './contexts.js';
-export { publishOwnerStatus, createProjectedScopeStore } from '@nop-chaos/flux-runtime';
+export { publishOwnerStatus } from '@nop-chaos/flux-runtime';

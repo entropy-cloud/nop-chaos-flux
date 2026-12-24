@@ -32,8 +32,8 @@ import {
   useFieldPresentation,
 } from '@nop-chaos/flux-renderers-form';
 import { cn } from '@nop-chaos/ui';
-import { createProjectedInlineForm } from './projected-inline-form.js';
-import { createProjectedOwnerScope } from '../projected-owner-scope.js';
+import { createProjectedFormStore, createProjectedFormRuntime } from '../detail-view/projected-form-runtime.js';
+import { projectOwnerScope } from '../projected-scope.js';
 import { createProjectedValidationRuntime } from '../detail-view/projected-validation-runtime.js';
 
 type BaseNodeInstance = RendererComponentProps['node'];
@@ -100,10 +100,9 @@ function createObjectFieldChildScope(
   resolvedValue: unknown,
   writeValue: (path: string, value: unknown) => void,
 ): ScopeRef {
-  return createProjectedOwnerScope({
-    parentScope,
-    scopeId: `${parentScope.id}:obj:${name}`,
-    scopePath: `${parentScope.path}.${name}`,
+  return projectOwnerScope(parentScope, {
+    id: `${parentScope.id}:obj:${name}`,
+    path: `${parentScope.path}.${name}`,
     readOnly,
     getValue: () => resolvedValue,
     setValue: (value) => writeValue('', value),
@@ -435,18 +434,20 @@ export function ObjectFieldRenderer(props: RendererComponentProps<ObjectFieldSch
       return parentForm;
     }
 
-    return createProjectedInlineForm({
-      parentForm,
+    return createProjectedFormRuntime(parentForm, {
       ownerRootPath: name,
+      store: createProjectedFormStore(parentForm.store, {
+        ownerRootPath: name,
+        projectValues() {
+          return (projectedValue ?? {}) as Record<string, unknown>;
+        },
+      }),
       prefixPath(path) {
         if (!path || !name) {
           return path;
         }
 
         return `${name}.${path}`;
-      },
-      projectValues() {
-        return (projectedValue ?? {}) as Record<string, unknown>;
       },
       setValue(path, value) {
         writeProjectedValue(path, value);

@@ -6,7 +6,7 @@ import type {
 } from '@nop-chaos/flux-core';
 import { validationErrorsEqual } from '@nop-chaos/flux-core';
 import { summarizeFieldStates, type FormStoreSummaryState } from './form-store.js';
-import { createReadonlyScopeBinding } from './status-owner.js';
+import { createProjectedScope } from './state-kernel/projected-scope.js';
 
 type FormStoreStateWithSummary = FormStoreState & {
   summary?: FormStoreSummaryState;
@@ -66,14 +66,20 @@ export function createFormScopeWithBinding(input: {
   getStoreState: () => FormStoreState;
   getPendingValidationDebounceCount?: () => number;
 }) {
-  const formScopeWithBinding = createReadonlyScopeBinding(input.scope, '$form', () =>
-    buildFormStatusSummary(
-      input.getStoreState(),
-      input.formId,
-      input.formName,
-      input.getPendingValidationDebounceCount?.() ?? 0,
-    ),
-  );
+  const formScopeWithBinding = createProjectedScope({
+    base: input.scope,
+    spreadParent: true,
+    binding: {
+      key: '$form',
+      getSummary: () =>
+        buildFormStatusSummary(
+          input.getStoreState(),
+          input.formId,
+          input.formName,
+          input.getPendingValidationDebounceCount?.() ?? 0,
+        ),
+    },
+  });
 
   Object.defineProperty(formScopeWithBinding, 'value', {
     get() {

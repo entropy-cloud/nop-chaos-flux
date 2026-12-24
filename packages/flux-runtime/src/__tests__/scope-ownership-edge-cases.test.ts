@@ -5,8 +5,8 @@ import {
   filterScopeChangeByIgnoredRoots,
   scopeChangeHitsDependencies,
 } from '../scope-change.js';
-import { publishOwnerStatus, createReadonlyScopeBinding } from '../status-owner.js';
-import { createProjectedScopeStore } from '../projected-scope-store.js';
+import { publishOwnerStatus } from '../status-owner.js';
+import { createProjectedScope } from '../state-kernel/projected-scope.js';
 
 function createTestScope(data: Record<string, any>): ReturnType<typeof createScopeRef> {
   return createScopeRef({
@@ -300,20 +300,22 @@ describe('H5: publishOwnerStatus edge cases', () => {
   });
 });
 
-describe('H6: createProjectedScopeStore', () => {
+describe('H6: projected scope store view (createProjectedScope)', () => {
   it('returns readSnapshot that applies projection', () => {
     const scope = createScopeRef({ id: 's', path: 'p', initialData: { a: 1, b: 2, c: 3 } });
-    const { readSnapshot } = createProjectedScopeStore(scope, () => ({ a: 1, b: 2 }));
+    const projected = createProjectedScope({ base: scope, projection: () => ({ a: 1, b: 2 }) });
+    const readSnapshot = () => projected.projection();
     expect(readSnapshot()).toEqual({ a: 1, b: 2 });
   });
 
   it('caches when base snapshot has not changed', () => {
     const scope = createScopeRef({ id: 's', path: 'p', initialData: { x: 1 } });
     let callCount = 0;
-    const { readSnapshot } = createProjectedScopeStore(scope, () => {
+    const projected = createProjectedScope({ base: scope, projection: () => {
       callCount++;
       return { projected: true };
-    });
+    } });
+    const readSnapshot = () => projected.projection();
     readSnapshot();
     readSnapshot();
     expect(callCount).toBe(1);
@@ -322,10 +324,11 @@ describe('H6: createProjectedScopeStore', () => {
   it('re-projects when base snapshot changes', () => {
     const scope = createScopeRef({ id: 's', path: 'p', initialData: { x: 1 } });
     let callCount = 0;
-    const { readSnapshot } = createProjectedScopeStore(scope, () => {
+    const projected = createProjectedScope({ base: scope, projection: () => {
       callCount++;
       return { v: callCount };
-    });
+    } });
+    const readSnapshot = () => projected.projection();
     readSnapshot();
     scope.update('x', 2);
     readSnapshot();
@@ -336,20 +339,22 @@ describe('H6: createProjectedScopeStore', () => {
     const scope = createScopeRef({ id: 's', path: 'p', initialData: { x: 1 } });
     const _originalStore = scope.store;
     const scopeNoStore = { ...scope, store: undefined } as any;
-    const { readSnapshot, store } = createProjectedScopeStore(scopeNoStore, () => ({ p: 1 }));
+    const projectedNoStore = createProjectedScope({ base: scopeNoStore, projection: () => ({ p: 1 }) });
+    const readSnapshot = () => projectedNoStore.projection();
+    const { store } = { store: projectedNoStore.store };
     expect(readSnapshot()).toEqual({ p: 1 });
     expect(store).toBeUndefined();
   });
 
   it('store.setSnapshot throws', () => {
     const scope = createScopeRef({ id: 's', path: 'p', initialData: {} });
-    const { store } = createProjectedScopeStore(scope, () => ({}));
+    const { store } = { store: createProjectedScope({ base: scope, projection: () => ({}) }).store };
     expect(() => store?.setSnapshot({})).toThrow('Cannot set snapshot on projected scope store');
   });
 
   it('store.getLastChange delegates to parent store', () => {
     const scope = createScopeRef({ id: 's', path: 'p', initialData: {} });
-    const { store } = createProjectedScopeStore(scope, () => ({}));
+    const { store } = { store: createProjectedScope({ base: scope, projection: () => ({}) }).store };
     scope.update('x', 1);
     const change = store?.getLastChange();
     expect(change?.paths).toEqual(['x']);
@@ -357,7 +362,7 @@ describe('H6: createProjectedScopeStore', () => {
 
   it('store.subscribe delegates to parent store', () => {
     const scope = createScopeRef({ id: 's', path: 'p', initialData: {} });
-    const { store } = createProjectedScopeStore(scope, () => ({}));
+    const { store } = { store: createProjectedScope({ base: scope, projection: () => ({}) }).store };
     const listener = vi.fn();
     const unsub = store?.subscribe(listener);
     scope.update('x', 1);
@@ -561,37 +566,37 @@ describe('H7c: createRootDependencySet edge cases', () => {
   });
 });
 
-describe('H8: createReadonlyScopeBinding edge cases', () => {
+describe('H8: readonly binding flavor edge cases', () => {
   it('get returns undefined for bindingKey subpath that does not exist', () => {
     const scope = createScopeRef({ id: 's', path: 'p', initialData: {} });
-    const binding = createReadonlyScopeBinding(scope, 'status', () => ({ ok: true }));
+    const binding = createProjectedScope({ base: scope, spreadParent: true, binding: { key: 'status', getSummary: () => ({ ok: true }) } });
     expect(binding.get('status.missing')).toBeUndefined();
   });
 
   it('readOwn snapshot includes binding even when parent has same key', () => {
     const scope = createScopeRef({ id: 's', path: 'p', initialData: { status: 'old' } });
-    const binding = createReadonlyScopeBinding(scope, 'status', () => 'new');
+    const binding = createProjectedScope({ base: scope, spreadParent: true, binding: { key: 'status', getSummary: () => 'new' } });
     const own = binding.readOwn();
     expect(own.status).toBe('new');
   });
 
   it('materializeVisible includes parent data plus binding', () => {
     const scope = createScopeRef({ id: 's', path: 'p', initialData: { x: 1 } });
-    const binding = createReadonlyScopeBinding(scope, 'summary', () => ({ count: 5 }));
+    const binding = createProjectedScope({ base: scope, spreadParent: true, binding: { key: 'summary', getSummary: () => ({ count: 5 }) } });
     const mat = binding.materializeVisible();
     expect(mat).toEqual({ x: 1, summary: { count: 5 } });
   });
 
   it('readVisible overlay shadows parent key with binding summary', () => {
     const scope = createScopeRef({ id: 's', path: 'p', initialData: { bind: 'parent' } });
-    const binding = createReadonlyScopeBinding(scope, 'bind', () => 'child');
+    const binding = createProjectedScope({ base: scope, spreadParent: true, binding: { key: 'bind', getSummary: () => 'child' } });
     const vis = binding.readVisible();
     expect(vis.bind).toBe('child');
   });
 
   it('has returns false for summary subpath with undefined value', () => {
     const scope = createScopeRef({ id: 's', path: 'p', initialData: {} });
-    const binding = createReadonlyScopeBinding(scope, 'status', () => ({ a: 1 }));
+    const binding = createProjectedScope({ base: scope, spreadParent: true, binding: { key: 'status', getSummary: () => ({ a: 1 }) } });
     expect(binding.has('status.b')).toBe(false);
     expect(binding.has('status.a')).toBe(true);
   });
@@ -599,7 +604,7 @@ describe('H8: createReadonlyScopeBinding edge cases', () => {
   it('materializeVisible cache invalidates when summary object changes identity', () => {
     let summary: any = { v: 1 };
     const scope = createScopeRef({ id: 's', path: 'p', initialData: {} });
-    const binding = createReadonlyScopeBinding(scope, 's', () => summary);
+    const binding = createProjectedScope({ base: scope, spreadParent: true, binding: { key: 's', getSummary: () => summary } });
 
     const mat1 = binding.materializeVisible();
     summary = { v: 2 };

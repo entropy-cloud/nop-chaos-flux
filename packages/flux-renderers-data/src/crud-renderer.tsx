@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toRecord } from '@nop-chaos/flux-core';
 import type { BaseSchema, RendererComponentProps } from '@nop-chaos/flux-core';
 import {
-  createReadonlyScopeBinding,
   hasRendererSlotContent,
   useCurrentComponentRegistry,
   useRenderScope,
@@ -12,6 +11,7 @@ import {
 import { t } from '@nop-chaos/flux-i18n';
 import { cn, useIsMobile } from '@nop-chaos/ui';
 import type { CrudSchema, CrudStatusSummary } from './crud-schema.js';
+import { projectBinding } from './projected-scope.js';
 import type { TableSchema } from './schemas.js';
 import { normalizeCrudSchema } from './crud-schema.js';
 import { TableRenderer } from './table-renderer.js';
@@ -238,15 +238,14 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
     rows: filteredRows,
   };
   const selectionField = normalizedSchema.selectionField ?? 'ids';
-  const crudScope = createReadonlyScopeBinding(
-    scope,
-    '$crud',
-    () => summary,
-    () => ({
+  const crudScope = projectBinding(scope, {
+    key: '$crud',
+    getSummary: () => summary,
+    getExtraBindings: () => ({
       // AMIS 兼容：批量操作 URL 模板 ${ids}（或 selectionField 自定义名）解析到选中行键
       [selectionField]: selectedRowKeys,
     }),
-  );
+  });
   // 22-04: identity-stable $crud binding for the embedded query form (keeps the draft alive across crud re-renders).
   const queryFormScope = useCrudQueryFormScope(scope, selectionField, summary, selectedRowKeys);
 

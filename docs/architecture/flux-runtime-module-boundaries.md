@@ -391,8 +391,8 @@ Important boundary note:
   - page store creation and state updates (data, refresh tick)
 - `packages/flux-runtime/src/surface-store.ts`
   - surface store creation and state updates (entry stack, uncontrolled-open tracking)
-- `packages/flux-runtime/src/projected-scope-store.ts`
-  - projected scope store creation for reactive scope projections (`createProjectedScopeStore`)
+- `packages/flux-runtime/src/state-kernel/projected-scope.ts`
+  - parameterized ProjectedScope implementation for scope projections (WI3 merged wrapper; reached via the internal `project()` scope extension)
 - `packages/flux-runtime/src/form-runtime-state.ts`
   - initial form field-state derivation
 - `packages/flux-runtime/src/form-runtime-array.ts`
@@ -471,7 +471,7 @@ Shared field chrome lives in `packages/flux-renderers-form/src/renderers/shared/
 
 `resolveGap` is part of the shared renderer/runtime surface through `@nop-chaos/flux-react`; `flux-renderers-basic` no longer keeps a local duplicate copy.
 
-`crud-renderer.tsx` imports `createReadonlyScopeBinding` from `@nop-chaos/flux-react` root; the implementation owner remains `@nop-chaos/flux-runtime` and is also still exported from `@nop-chaos/flux-runtime` root.
+`crud-renderer.tsx` builds its `$crud` binding through the internal `project()` scope extension of the merged WI3 ProjectedScope (`packages/flux-runtime/src/state-kernel/projected-scope.ts`); the former `createReadonlyScopeBinding` public exports (flux-runtime/flux-react roots) were removed in WI3 (plan `2026-12-23-2300-1-wi3-scopeview-normalization-plan.md`, Decision D3).
 
 `schema-compiler-registry.test.ts` no longer imports `@nop-chaos/flux-renderers-data`.
 
@@ -537,9 +537,9 @@ Current unstable-only examples (live `@nop-chaos/flux-react/unstable` re-export 
 
 - internal helper surfaces such as `createHelpers`, `mergeActionContext`, `EMPTY_SCOPE_DATA`, and `rendererHooks`
 - raw context exports that are not yet part of the stable barrel, such as `RenderInstancePathContext` / `StructuralLoopContext` / `useRequiredContext`
-- runtime-owned internals re-exported for bridge use, such as `publishOwnerStatus`, `executeApiObject`, and `createProjectedScopeStore`
+- runtime-owned internals re-exported for bridge use, such as `publishOwnerStatus` and `executeApiObject` (the `createProjectedScopeStore` slot was removed in WI3)
 
-`createReadonlyScopeBinding` remains runtime-owned (`packages/flux-runtime/src/status-owner.ts`) and is currently reachable from `@nop-chaos/flux-runtime` root and the `@nop-chaos/flux-react` root (the path `crud-renderer.tsx` actually imports); treat the `flux-react` export as a renderer-facing convenience surface rather than proof that ownership moved into `flux-react`.
+The WI3 merged ProjectedScope remains runtime-owned (`packages/flux-runtime/src/state-kernel/projected-scope.ts`) and is reachable only through the internal `project()` extension attached to runtime scopes — deliberately not on any package barrel (no new public exports, plan `2026-12-23-2300-1-wi3-scopeview-normalization-plan.md`).
 
 `useSyncExternalStoreWithSelector` is exported from the `@nop-chaos/flux-react` root (2026-08-07, plan `2026-08-07-1023-2` 18-01 方案 B): the flux-react-internal fork was promoted to the stable barrel so the `@nop-chaos/flux` facade's ESM shim (`flux-bundle/src/use-sync-external-store-shim.ts`) can consume it through the bare specifier `@nop-chaos/flux-react` instead of a cross-package `../../flux-react/src/...` relative import. The npm `use-sync-external-store` shim stays out of flux-react (its dependency was removed as unused); the flux-bundle vite alias that redirects `use-sync-external-store/*` to the facade shim remains load-bearing for @tiptap/react's CJS shim imports in the browser bundle.
 

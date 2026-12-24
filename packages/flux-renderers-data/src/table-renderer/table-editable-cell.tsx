@@ -10,7 +10,8 @@ import type {
   TableColumnSchema,
   TableSchema,
 } from '../schemas.js';
-import { createDraftScopeStore, isExplicitActionFailure } from './table-quick-edit-controller.js';
+import { isExplicitActionFailure } from './table-quick-edit-controller.js';
+import { projectScope, type ProjectedScopeRef } from '../projected-scope.js';
 import { warnOnce } from './warn-once.js';
 
 const EDITABLE_EDITORS = new Set(['text', 'number', 'select', 'date', 'checkbox']);
@@ -79,19 +80,19 @@ function createCellDraftScope(
   rowScope: ScopeRef,
   field: string,
   recordOverride: Record<string, unknown>,
-): ScopeRef {
-  const draftScopeStore = createDraftScopeStore(() => ({
-    ...rowScope.readVisible(),
-    ...recordOverride,
-    $slot: {
-      ...((rowScope.readVisible().$slot as Record<string, unknown> | undefined) ?? {}),
-      record: recordOverride,
-    },
-  }));
-
-  return {
-    ...rowScope,
-    store: draftScopeStore.store,
+): ProjectedScopeRef {
+  const cellDraftScope = projectScope(rowScope, {
+    spreadParent: true,
+    cache: false,
+    localStore: true,
+    projection: () => ({
+      ...rowScope.readVisible(),
+      ...recordOverride,
+      $slot: {
+        ...((rowScope.readVisible().$slot as Record<string, unknown> | undefined) ?? {}),
+        record: recordOverride,
+      },
+    }),
     get(path: string) {
       if (path === field || path === `$slot.record.${field}`) {
         return recordOverride[field];
@@ -152,12 +153,13 @@ function createCellDraftScope(
     update(path: string, value: unknown) {
       if (path === field || path === `$slot.record.${field}`) {
         recordOverride[field] = value;
-        draftScopeStore.publish({ paths: [field, '$slot.record'], kind: 'update' });
+        cellDraftScope.notifyChange?.({ paths: [field, '$slot.record'], kind: 'update' });
         return;
       }
       rowScope.update(path, value);
     },
-  };
+  });
+  return cellDraftScope;
 }
 
 export interface TableEditableCellProps {

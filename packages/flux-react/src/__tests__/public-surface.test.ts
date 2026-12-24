@@ -21,7 +21,12 @@ describe('flux-react public surface', () => {
     expect(typeof fluxReact.usePublishedFormStatus).toBe('function');
     expect(typeof fluxReact.usePublishedFormValues).toBe('function');
     expect(typeof fluxReact.createFormComponentHandle).toBe('function');
-    expect(typeof fluxReact.createReadonlyScopeBinding).toBe('function');
+  });
+
+  it('drops the WI3-deleted projected-scope wrapper exports', () => {
+    expect('createReadonlyScopeBinding' in fluxReact).toBe(false);
+    expect('createProjectedScopeStore' in fluxReact).toBe(false);
+    expect('createProjectedScopeStore' in fluxReactUnstable).toBe(false);
   });
 
   it('exposes internal orchestration exports through the unstable entry', () => {

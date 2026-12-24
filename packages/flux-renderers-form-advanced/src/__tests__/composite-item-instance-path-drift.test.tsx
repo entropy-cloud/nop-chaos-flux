@@ -26,12 +26,14 @@ afterEach(() => {
 // with every prop referentially identical except `itemInstancePath`, and assert
 // the descendant region (`itemRegion.render`) is re-invoked with the new path.
 
-const fakeParentScope = {
+import { withProjectExtension } from './projected-scope-fixture.js';
+
+const fakeParentScope = withProjectExtension({
   id: 'parent-scope',
   path: 'root',
   parent: undefined,
   store: undefined,
-} as unknown as ScopeRef;
+}) as unknown as ScopeRef;
 
 const PATH_A: readonly InstanceFrame[] = [{ repeatedTemplateId: 'outer', instanceKey: 'ancestor-A' }];
 const PATH_B: readonly InstanceFrame[] = [{ repeatedTemplateId: 'outer', instanceKey: 'ancestor-B' }];
