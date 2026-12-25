@@ -135,7 +135,7 @@ Final verdict tag for this mission: `<AI_STEP_RESULT>issues</AI_STEP_RESULT>`
 
 ### [AUDIT-08] `quick-reference.md` Package Directory Map omits 3 active renderer packages
 
-- **File**: `docs/references/quick-reference.md:14-40`
+- **File**: `docs/handbook/quick-reference.md:14-40`
 - **Severity**: P2
 - **Status**: The map lists only `flux-renderers-basic/form/form-advanced/data`. `flux-renderers-content`, `flux-renderers-layout`, `flux-renderers-mobile` are absent — yet `AGENTS.md` lists all 7 as active. `quick-reference.md` is the doc AGENTS.md directs agents to read FIRST for package/types lookup.
 - **Risk**: Misdirects downstream agents/host integration; misses an entire renderer family.
@@ -144,7 +144,7 @@ Final verdict tag for this mission: `<AI_STEP_RESULT>issues</AI_STEP_RESULT>`
 
 ### [AUDIT-09] `quick-reference.md` documents `useCurrentFormError` / `useFieldError` return type as array — source returns single value
 
-- **Files**: `docs/references/quick-reference.md:481,483` vs `packages/flux-react/src/hooks/use-form-hooks.ts:233,272`
+- **Files**: `docs/handbook/quick-reference.md:481,483` vs `packages/flux-react/src/hooks/use-form-hooks.ts:233,272`
 - **Evidence**: doc says `ValidationError[] | undefined`; source returns `ValidationError | undefined` (singular, via `[0]`). `useCurrentFormErrors` (plural) correctly stays an array.
 - **Severity**: P2
 - **Risk**: Renderer authors copying this table may `.map` / `.length` a single value → runtime TypeError.
@@ -225,12 +225,12 @@ Final verdict tag for this mission: `<AI_STEP_RESULT>issues</AI_STEP_RESULT>`
 
 ### [AUDIT-21] `quick-reference.md` documents `useRenderInstancePath` return as `string`
 
-- **Files**: `docs/references/quick-reference.md:501` vs `packages/flux-react/src/context-hooks.ts:36` (`readonly InstanceFrame[] | undefined`)
+- **Files**: `docs/handbook/quick-reference.md:501` vs `packages/flux-react/src/context-hooks.ts:36` (`readonly InstanceFrame[] | undefined`)
 - **Recommendation**: Fix to `readonly InstanceFrame[] | undefined` (matches source and `renderer-runtime.md`).
 
 ### [AUDIT-22] `quick-reference.md` records the bundle npm name as `@nop-chaos/flux-bundle`
 
-- **Files**: `docs/references/quick-reference.md:30` vs `packages/flux-bundle/package.json:2` (`@nop-chaos/flux`)
+- **Files**: `docs/handbook/quick-reference.md:30` vs `packages/flux-bundle/package.json:2` (`@nop-chaos/flux`)
 - **Status**: Contradicts sibling `audit-tooling.md` which correctly says `@nop-chaos/flux`. Would mislead host integration (`@nop-chaos/flux-bundle` resolves to nothing).
 - **Recommendation**: Change to `@nop-chaos/flux`; annotate "dir `flux-bundle`, published name `@nop-chaos/flux`".
 
@@ -263,7 +263,7 @@ These were reported in first-round deep-dive but **rejected** by independent rev
 | File                                                 | Dimensions                                                     |
 | ---------------------------------------------------- | -------------------------------------------------------------- |
 | `packages/flux-renderers-data/src/crud-renderer.tsx` | 03, 09, 13 (compile-once + cast synthesis — single root cause) |
-| `docs/references/quick-reference.md`                 | 03, 16 (4 separate doc drifts — single doc fell behind source) |
+| `docs/handbook/quick-reference.md`                   | 03, 16 (4 separate doc drifts — single doc fell behind source) |
 | `packages/flux-runtime/src/form-runtime-owner.ts`    | 02, 08, 14 (size + validation gating + gate-red)               |
 
 ## Cross-dimension pattern

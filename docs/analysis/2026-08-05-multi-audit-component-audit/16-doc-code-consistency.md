@@ -36,7 +36,7 @@
 
 ### [维度16-3] quick-reference.md Package Directory Map 遗漏 flux-renderers-graph（及既有 flux-renderers-ai）
 
-- **文件**: `docs/references/quick-reference.md:14-44` vs `packages/flux-renderers-graph/package.json`（G1 落地 2026-08-04）
+- **文件**: `docs/handbook/quick-reference.md:14-44` vs `packages/flux-renderers-graph/package.json`（G1 落地 2026-08-04）
 - **严重程度**: P2
 - **证据片段**: 表内 renderers 层列 basic/form/form-advanced/data/mobile/content/layout/scheduling + ui/code-editor/i18n/nop-debugger，无 flux-renderers-graph 也无 flux-renderers-ai。
 - **现状**: quick-reference 自我定位为"单文件压缩参考，替代读 10+ 源文件"，新包缺失。

@@ -28,10 +28,10 @@ verify: [anchors, guide-audit, docs-garbled]
 - `docs/components/crud/design.md:43,259` 的 `syncLocation` 顶层已落地语义正确，但两处均称“`queryForm.syncLocation` 子键已移除（未消费）”与 live 不符：`CrudQueryFormConfig`（`crud-schema.ts:55`）仍声明 `syncLocation?: boolean`，运行时不消费该子键（只读顶层 `CrudSchema.syncLocation`），是 schema-only dead subkey；本 WI 仅修正文档表述，不删代码声明。
 - `packages/flux-renderers-data/src/crud-definition/slots-b.ts:134` 的 CRUD `columnSettings` authoring description 仍写“drag reorder is still deferred”，属代码内元数据字符串过期；本 WI 按 docs-only 范围不修改代码，登记为 Deferred 并指向后续 metadata 触碰。
 - `docs/references/naming-conventions.md:83` 仍把 `syncLocation`/`parsePrimitiveQuery` 放进“路由/持久化 → 宿主职责，不在组件”的整体拒绝清单，与 live 的 crud 顶层 `syncLocation` 冲突；`syncLocation` 是 plan 512 L3.5 已推翻旧“不采纳”的合法 crud 顶层例外。
-- `docs/references/quick-reference.md:301` 已记载 `location` 用于 crud `syncLocation: true` 深链（与 live 一致），但未说明它是 naming §3 的已采纳例外以及 `parsePrimitiveQuery` 仍为 schema-only；`:1077` 已正确记载 `columnSettings.draggable` 接线。
+- `docs/handbook/quick-reference.md:301` 已记载 `location` 用于 crud `syncLocation: true` 深链（与 live 一致），但未说明它是 naming §3 的已采纳例外以及 `parsePrimitiveQuery` 仍为 schema-only；`:1077` 已正确记载 `columnSettings.draggable` 接线。
 - `flux-guide/design-patterns/crud.md`：`:170` 把 `parsePrimitiveQuery` 列为 `queryForm` 子键与 live `CrudQueryFormConfig` 声明一致（需补注“schema-only deferred，无运行时消费”）；`:186` 的 `columnSettings` 写“（拖序未接线）”；`:372` 写“$crud.visibleColumnNames 同步；拖序未接线”，与 `flux-guide/design-patterns/table.md:202` 及 live 冲突。
 - `docs/references/renderer-interfaces.md` 尚无一处汇总 table/crud 交互轴所有权（列显隐/顺序/拖拽、行拖拽、列宽、分页/选择/sort/filter 的 state path 与 CRUD 只读 summary 边界）；文件当前 55,052 字节（已超 50 KB 文档体量指引），只应补**最小指针节**，不复制既有详细契约（table/crud design 已拥有细节；现有 option-row、batch-bar、table grouping/editable 等节保持不动）。`docs/architecture/data-domain-owner.md:39` 的 `table`/`crud` owner 陈述缺少到该节与 design 文档的指针。
-- 本 WI 明确**不新增** `columnOrder`/隐藏列/`density` 等任何 schema 属性：`packages/flux-renderers-data/src/schemas.ts:42-66,164,186,197` 已存在 `columnSettings.{toggledColumnsStatePath,orderedColumnsStatePath,draggable,overlay,align}`、`density`、`draggable`+`orderField`、`columnWidthsOwnership`+`columnWidthsStatePath`；`docs/references/quick-reference.md:1073-1077` 已登记这些交互轴。
+- 本 WI 明确**不新增** `columnOrder`/隐藏列/`density` 等任何 schema 属性：`packages/flux-renderers-data/src/schemas.ts:42-66,164,186,197` 已存在 `columnSettings.{toggledColumnsStatePath,orderedColumnsStatePath,draggable,overlay,align}`、`density`、`draggable`+`orderField`、`columnWidthsOwnership`+`columnWidthsStatePath`；`docs/handbook/quick-reference.md:1073-1077` 已登记这些交互轴。
 
 ## Goals
 
@@ -104,11 +104,11 @@ Exit Criteria:
 
 ## Phase 3 — naming/quick-reference/guide 对齐、日志与验证
 
-Targets: `docs/references/naming-conventions.md`、`docs/references/quick-reference.md`、`flux-guide/design-patterns/crud.md`、`docs/logs/2026/12-21.md`
+Targets: `docs/references/naming-conventions.md`、`docs/handbook/quick-reference.md`、`flux-guide/design-patterns/crud.md`、`docs/logs/2026/12-21.md`
 Skill: none
 
 - [x] Fix: `docs/references/naming-conventions.md` §3 “路由/持久化”行改为不再整体拒绝 `syncLocation`/`parsePrimitiveQuery`：保留 `promptPageLeave`/`persistData`/`redirect`/`reload`/`target` 拒绝；另列 `syncLocation` 为已采纳的 crud 顶层例外（需宿主 `env.location`，指针到 crud design §6.4），并注明 `parsePrimitiveQuery` 仅为 `queryForm` 子配置的 schema-only 遗留声明、无运行时消费、不作为新字段命名先例。
-- [x] Fix: `docs/references/quick-reference.md:301` 补充 `syncLocation` 为 naming §3 已采纳的 crud 顶层例外、`parsePrimitiveQuery` 为 queryForm 子键 schema-only deferred；不放宽 `env.location` 可选前提。
+- [x] Fix: `docs/handbook/quick-reference.md:301` 补充 `syncLocation` 为 naming §3 已采纳的 crud 顶层例外、`parsePrimitiveQuery` 为 queryForm 子键 schema-only deferred；不放宽 `env.location` 可选前提。
 - [x] Fix: `flux-guide/design-patterns/crud.md:170` 的 `queryForm` 清单保留 `parsePrimitiveQuery`（live 为 `CrudQueryFormConfig` 字段）但标注“schema-only deferred，无运行时消费”；`:186` 的 `columnSettings` 补 `draggable` 并删除“（拖序未接线）”；`:372` 列显隐能力说明更新为拖序已接线（`columnSettings.draggable` → `orderedColumnsStatePath`）。
 - [x] Add: 在 `docs/logs/2026/12-21.md` 顶部追加 WI2 聚合收口记录（决策要点、owner 文档、验证结论；不重复计划细节）。
 - [x] Proof: 运行 `node scripts/check-active-doc-code-anchors.mjs`、`pnpm --dir flux-guide run audit`、`node scripts/check-docs-garbled.mjs`，均 exit 0；记录 pass 行。
@@ -128,7 +128,7 @@ Exit Criteria:
 - `docs/components/table/design.md`
 - `docs/components/crud/design.md`
 - `docs/references/naming-conventions.md`
-- `docs/references/quick-reference.md`
+- `docs/handbook/quick-reference.md`
 - `flux-guide/design-patterns/crud.md`
 - `docs/logs/2026/12-21.md`
 - `docs/roadmaps/control-contracts-roadmap.md`（仅 WI2 复选框 tick；由协调者在 closure audit 通过后写入，tick 不参与 payload digest）
@@ -151,7 +151,7 @@ Exit Criteria:
 
 ## Verification
 
-- payload 6c6bf3c7d3ef37db9dfb62fede82457b04685b3c3cbcf4c7913515bcc217b8cf base=11c318baf7a1588046f6ae30343cdbc5ea1a18f2 paths=["docs/architecture/data-domain-owner.md","docs/components/crud/design.md","docs/components/table/design.md","docs/logs/2026/12-21.md","docs/plans/control-contracts/2026-12-21-1300-1-wi2-table-interaction-state-reconciliation-plan.md","docs/references/naming-conventions.md","docs/references/quick-reference.md","docs/references/renderer-interfaces.md","docs/roadmaps/control-contracts-roadmap.md","flux-guide/design-patterns/crud.md"]
+- payload 6c6bf3c7d3ef37db9dfb62fede82457b04685b3c3cbcf4c7913515bcc217b8cf base=11c318baf7a1588046f6ae30343cdbc5ea1a18f2 paths=["docs/architecture/data-domain-owner.md","docs/components/crud/design.md","docs/components/table/design.md","docs/logs/2026/12-21.md","docs/plans/control-contracts/2026-12-21-1300-1-wi2-table-interaction-state-reconciliation-plan.md","docs/references/naming-conventions.md","docs/handbook/quick-reference.md","docs/references/renderer-interfaces.md","docs/roadmaps/control-contracts-roadmap.md","flux-guide/design-patterns/crud.md"]
 - pass anchors ccwi2-20261221-anchors exit=0 payload=6c6bf3c7d3ef37db9dfb62fede82457b04685b3c3cbcf4c7913515bcc217b8cf
 - pass guide-audit ccwi2-20261221-guide-audit exit=0 payload=6c6bf3c7d3ef37db9dfb62fede82457b04685b3c3cbcf4c7913515bcc217b8cf
 - pass docs-garbled ccwi2-20261221-docs-garbled exit=0 payload=6c6bf3c7d3ef37db9dfb62fede82457b04685b3c3cbcf4c7913515bcc217b8cf

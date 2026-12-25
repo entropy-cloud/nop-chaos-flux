@@ -34,7 +34,7 @@ verify: [flux-dir, full-check]
 ## Task Route
 
 - Type: `bug investigation` → `implementation-only change`（内核契约缺陷修复）
-- Owner Docs: docs/research/2026-11-17-flux-debugger-roadmap.md（E5 勘误）、docs/plans/2026-11-26-e5-t4-semantic-zero-plan.md（Phase 1 注记）、docs/references/quick-reference.md、docs/logs/
+- Owner Docs: docs/research/2026-11-17-flux-debugger-roadmap.md（E5 勘误）、docs/plans/2026-11-26-e5-t4-semantic-zero-plan.md（Phase 1 注记）、docs/handbook/quick-reference.md、docs/logs/
 - Skill Selection Basis: Skill none
 
 ## Infrastructure And Config Prereqs

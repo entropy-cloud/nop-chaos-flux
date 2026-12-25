@@ -1,6 +1,6 @@
 # 自定义扩展
 
-> 三种最小可用的宿主扩展：自定义渲染器、自定义表单项、自定义动作（命名空间）。类型与 Hooks 全量速查见 `../10-react-integration.md`；渲染器契约面（slots/unknownPropPolicy/validation）见 `docs/references/quick-reference.md` §RendererDefinition。
+> 三种最小可用的宿主扩展：自定义渲染器、自定义表单项、自定义动作（命名空间）。类型与 Hooks 全量速查见 `../10-react-integration.md`；渲染器契约面（slots/unknownPropPolicy/validation）见 `docs/handbook/quick-reference.md` §RendererDefinition。
 
 ## 注册自定义渲染器
 

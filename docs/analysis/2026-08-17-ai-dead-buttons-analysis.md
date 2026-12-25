@@ -256,5 +256,5 @@ onClick={() => onSelect?.(item, index)}
 
 - 把 4 个 P1 dead-click 修复合并入下一轮 demo 收口计划（与 §3.1 hotfix 同行）
 - 给 `ai-prompts` / `ai-suggestions` / `ai-citations` / `ai-voice-input` 加 component-lab 视觉回归测试（点 → 断言 DOM 变化）
-- 文档 `docs/references/quick-reference.md` 加表格列每个 widget 的 schema event 字段，方便 host 接线时一眼看清
+- 文档 `docs/handbook/quick-reference.md` 加表格列每个 widget 的 schema event 字段，方便 host 接线时一眼看清
 - Component Lab C8.2 路由的 `data-c8-2-host.ts` 已正确 wire 所有 event，可作为示范

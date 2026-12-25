@@ -1959,5 +1959,5 @@ nop-entropy 中的 `XuiHelper.getRelationPickerUrl()` 在 flux 中可以用更�
 | 作用域 store 创建        | `scope-store.ts`                         | —       |
 | 架构设计文档             | `docs/architecture/api-data-source.md`   | 201-223 |
 | 架构设计文档             | `docs/architecture/data-domain-owner.md` | 全篇    |
-| 快速参考类型             | `docs/references/quick-reference.md`     | 600-635 |
+| 快速参考类型             | `docs/handbook/quick-reference.md`       | 600-635 |
 | CRUD 设计文档            | `docs/components/crud/design.md`         | 全篇    |

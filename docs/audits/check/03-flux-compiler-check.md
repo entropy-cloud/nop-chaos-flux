@@ -147,7 +147,7 @@ function collectDependencies(_node: TemplateNode): readonly string[] {
 
 ### F-08 quick-reference 的 `CompiledTemplate` 形状与实际产物漂移；`repeatedTemplates` 恒为空 Map
 
-`docs/references/quick-reference.md`（Compilation Types Summary）声明：
+`docs/handbook/quick-reference.md`（Compilation Types Summary）声明：
 
 ```ts
 interface CompiledTemplate {
@@ -265,7 +265,7 @@ compileNode(schema, options) {
 
 ## 检查过程记录
 
-1. **前置阅读**：`docs/architecture/flux-core.md`（编译产物契约：SchemaInput → TemplateNode → CompiledTemplate、cid/templateNodeId 基线、declarative lowering、boolean-like 契约）、`docs/references/quick-reference.md`（RendererComponentProps/字段三分层/SchemaFieldKind）；`packages/flux-compiler/package.json`（依赖仅 flux-core/flux-formula）。
+1. **前置阅读**：`docs/architecture/flux-core.md`（编译产物契约：SchemaInput → TemplateNode → CompiledTemplate、cid/templateNodeId 基线、declarative lowering、boolean-like 契约）、`docs/handbook/quick-reference.md`（RendererComponentProps/字段三分层/SchemaFieldKind）；`packages/flux-compiler/package.json`（依赖仅 flux-core/flux-formula）。
 2. **文件枚举**：`find packages/flux-compiler/src -name '*.ts' ! -name '*.test.*' ! -path '*__tests__'` → 41 文件 / 7734 行，与任务基线一致。
 3. **全文精读**（24 个核心文件）：schema-compiler.ts、schema-compiler-helpers.ts、action-compiler.ts、source-compiler.ts、reaction-compiler.ts、validation-lowering.ts、compile-symbol-table.ts、index.ts、schema-compiler/{node-compiler, node-compiler-helpers, runtime-value-compilation, fields, diagnostics, authoring-transform, target-enrichment, static-analysis, validation-collection, validation-compiler, symbol-helpers, shape-validation-analyze, shape-validation-traversal, shape-validation-node-fields, flux-value-shape-validation, shape-validation-utils, shape-validation-predicates, shape-validation-rules-\*, host-action-validation, action-selector-validation, shape-validation, index}。
 4. **契约核对**（flux-core 侧）：`createTemplateRegion`（确认为急切编译，regions 无 lazy 缺口）、`createNodeId`（schema.id 优先 + path 净化，duplicate 由 enrich 检测）、`shallowEqual`（数组/对象逐槽 Object.is）、`attachCompiledCidState`（Symbol 非枚举）、`CompiledTemplate`/`DataSourceSchema`/`ReactionSchema`/`META_FIELDS`/`COMMON_EVENT_FIELDS` 类型与常量、`MAX_COMPILE_DEPTH` 语义（compile 抛错 vs canonicalize 静默截断）。

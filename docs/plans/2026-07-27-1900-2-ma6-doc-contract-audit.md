@@ -91,7 +91,7 @@ Skills: `doc-evaluation.md`, `diff-standards-and-spec-review-prompt.md`
 
 - Item Types: `Proof`
 
-- [x] 核查 `docs/references/quick-reference.md` 中类型/接口引用是否与源码最新导出面一致
+- [x] 核查 `docs/handbook/quick-reference.md` 中类型/接口引用是否与源码最新导出面一致
 - [x] 核查 `docs/references/terminology.md` 术语定义是否与代码行为一致
 - [x] 核查 `docs/components/` 下组件文档的 schema props 列表是否与实现匹配
 - [x] 核查 `docs/context/project-context.md` 的技术基线描述是否匹配当前 `package.json` 依赖和 `tsconfig.json` 配置

@@ -115,7 +115,7 @@ refactor that "cleans up" the undo function will silently introduce an undo bug.
 if (resolved.loading || meta.disabled === undefined) {
 ```
 
-In Flux's renderer contract (`docs/references/quick-reference.md`), `meta.disabled` is an
+In Flux's renderer contract (`docs/handbook/quick-reference.md`), `meta.disabled` is an
 optional boolean — when not explicitly set by the runtime, it defaults to `undefined`. This
 means any Kanban board that has:
 

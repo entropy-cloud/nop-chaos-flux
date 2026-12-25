@@ -251,7 +251,7 @@
 
 ## 检查过程记录
 
-1. 预读：`docs/references/quick-reference.md`、`docs/architecture/renderer-runtime.md`（渲染契约/事件转发/生命周期纪律/error boundary 基线）、`docs/components/dashboard-editor/design.md`（坐标模型与裁定）、`docs/audits/check/12-flux-renderers-form-check.md`（对齐报告格式）。
+1. 预读：`docs/handbook/quick-reference.md`、`docs/architecture/renderer-runtime.md`（渲染契约/事件转发/生命周期纪律/error boundary 基线）、`docs/components/dashboard-editor/design.md`（坐标模型与裁定）、`docs/audits/check/12-flux-renderers-form-check.md`（对齐报告格式）。
 2. 包结构核实：`package.json` 依赖确认无图表库（任务假设与实际不符，按实际面审计）；`wc -l` 核对实现体量（14 文件约 1970 行，与任务给的 2135/14 口径基本一致——差异为排除 test-support）。
 3. 全部 14 个实现文件精读；3 个测试文件（layout-math.test.ts / dashboard-renderer.test.tsx / dashboard-editor-renderer.test.tsx）通读以核对断言语义（F-01 的"测试固化错误方向"、F-13 的"跳变不可见"、F-02 的"1200 假设 baked-in"均由此核实）。
 4. 交叉验证依赖契约：`packages/editor-core/src/editor-core.ts`（update/事务/undo/commit/dispose 语义——确认空事务不入栈、非事务 update 一步一栈、runCommit 回调 onCommitted）；`packages/flux-react/src/render-nodes.tsx`（fragment 编译 memo 依赖 input 引用 → F-07；pathSuffix 语义 → F-15）；`node-renderer.tsx:231`（NodeErrorBoundary 包裹每个节点 → 面板内容崩溃有 containment，D5 由框架层覆盖，未列为缺陷）；`flux-core/src/types/renderer-core.ts:174`（RendererEventHandler 签名与 `action(normalized, { scope })` 调用匹配，合规）；`workbench-shell.tsx`（leftLabel 为 aria-label）。

@@ -107,7 +107,7 @@ Exit Criteria:
 ### Phase 3 - docs 同步 + 收口验证
 
 Status: completed
-Targets: `docs/architecture/renderer-runtime.md`、`docs/references/renderer-interfaces.md`、`docs/references/quick-reference.md`
+Targets: `docs/architecture/renderer-runtime.md`、`docs/references/renderer-interfaces.md`、`docs/handbook/quick-reference.md`
 
 - Item Types: `Fix`、`Proof`
 

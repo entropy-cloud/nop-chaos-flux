@@ -118,7 +118,7 @@
 - **P3.x**：宿主可见契约变更允许 breaking，但 payload 键迁移须留一个版本的兼容读 + dev log 声明。
 - **P4.x**：允许分档（先共享件，后逐家族采纳）；每项必须消灭至少一处已登记的重复实现。
 - **P5.1**：守卫只做"契约存在性与一致性"断言，不做视觉断言；豁免家族按豁免档检查；守卫入 CI（随 `pnpm check` / `pnpm test` 链执行，归宿由该 plan 裁定）。
-- **Owner doc 归属**（§6 表不设列，此处统一）：P0.1 产出 `docs/architecture/editor-designer-standard.md` 并为后续各项目 owner；P1.x → `editor-core.md`；P2.x → `designer-workbench-shell.md`；P3.x → `capability-projection-manifest.md`；P4.x → `editor-designer-standard.md`；P5.1 → `editor-designer-standard.md` + `docs/references/quick-reference.md` 登记。
+- **Owner doc 归属**（§6 表不设列，此处统一）：P0.1 产出 `docs/architecture/editor-designer-standard.md` 并为后续各项目 owner；P1.x → `editor-core.md`；P2.x → `designer-workbench-shell.md`；P3.x → `capability-projection-manifest.md`；P4.x → `editor-designer-standard.md`；P5.1 → `editor-designer-standard.md` + `docs/handbook/quick-reference.md` 登记。
 - **粒度注记**：P1.1 为最重单项（会话内核 + 18 句柄 + ~1400 测试回归面），其 plan 内可预授权"会话内核先行、句柄次之"两个内部工作流（仍属同一 plan，不拆 roadmap 项）；P3.2 跨 ≥6 包，其 plan 按"payload 键迁移先行（scada→dashboard→其余）+ 逐家族事件集对齐"声明内部工作流。
 
 ## 8. 依赖图
@@ -168,5 +168,5 @@ graph TD
 1. 本文件是编排层：契约细节看 §2 各 owner doc，产品功能线看 `missing-components-and-designer-roadmap.md` 等既有 roadmap；本文件不重述业务规则。
 2. 状态只更新 §6 表（Phases 总表内联状态列）；冲突以本表为准。
 3. 豁免（负面清单新增/裁决改判）属结构变更，需人确认后修订 §5。
-4. 完成的 work item 须同步受影响 owner doc（editor-core/designer-workbench-shell/capability-projection-manifest）与 `docs/references/quick-reference.md`。
+4. 完成的 work item 须同步受影响 owner doc（editor-core/designer-workbench-shell/capability-projection-manifest）与 `docs/handbook/quick-reference.md`。
 5. **closure audit 由独立 fresh 子 agent 执行**（输入仅「work item 清单 + diff 摘要 + 验证输出」三件套），执行 session 不得自审、不得自行勾签 audit gate；审计未通过不得回写 §6 `done`；本文件或 mission 的任何修订同样须过独立共识审查（见文件头）。

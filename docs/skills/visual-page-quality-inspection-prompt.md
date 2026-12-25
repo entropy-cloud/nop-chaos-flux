@@ -42,7 +42,7 @@
 2. docs/architecture/styling-system.md（Renderer Styling Contract、stack-*/hstack-* 间隔别名）
 3. docs/architecture/renderer-markers-and-selectors.md（marker 类 / data-slot 契约）
 4. docs/architecture/theme-compatibility.md（CSS 变量主题化、dark 规约）
-5. docs/references/e2e-test-diagnostic-guide.md（Playwright 用法、V0 视觉断言 helper）
+5. docs/handbook/e2e-test-diagnostic-guide.md（Playwright 用法、V0 视觉断言 helper）
 6. packages/theme-tokens/src/styles.css（令牌清单：classic/glass × light/dark 四块对称）
 ```
 

@@ -30,7 +30,7 @@
   - `CompiledFormValidationModel`（validation.ts:107-115）含 `{ order, behavior, dependents, nodes?, rootPath?, ownerId?, defaultHiddenFieldPolicy? }`。
   - 字段级 rule 收集：`createFieldValidation()`（`input.tsx:302`）+ `collectRules(schema)`（`input.tsx:312`）为各 input renderer 产生 field-kind validation。**form 级 rule 收集：无**——formRendererDefinition 无 `validation.collectRules`。
   - 依赖收集：`collectValidationDependencyPaths`（`packages/flux-runtime/src/validation/rules.ts`）处理 `equalsField`/`notEqualsField`/`requiredWhen`/`requiredUnless`。
-- **FormLayoutContext**：`useFormLayout()`（`docs/references/quick-reference.md:453`）已存在，传播 `mode`/`labelAlign`/`labelWidth`/`gap`。是 `columnCount`/`inline` 传播的天然通道。
+- **FormLayoutContext**：`useFormLayout()`（`docs/handbook/quick-reference.md:453`）已存在，传播 `mode`/`labelAlign`/`labelWidth`/`gap`。是 `columnCount`/`inline` 传播的天然通道。
 - **FormFieldPresentationSnapshot**：已含 `readOnly`（`quick-reference.md:332-338`）——`static` 预览模式可复用此字段。
 - **测试**：`form-renderer-lifecycle.test.tsx`（586 行，mock factory L7-47）、`form-validation-rules.test.tsx`（336 行，relational validation 集成测试）、`form-validation-ui.test.tsx`、`form-submit-actions.*.test.tsx`（多份）、`form-markers-contract.test.tsx`。无 columnCount/inline/submitOnChange/preventEnterSubmit/autoFocus/scrollToFirstError/static/rules 覆盖。
 

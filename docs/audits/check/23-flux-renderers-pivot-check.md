@@ -1,7 +1,7 @@
 # 23 flux-renderers-pivot 实现代码检查报告
 
 - 检查日期：2026-08-20
-- 范围：`packages/flux-renderers-pivot/src/` 排除 `*.test.*` 后 6 个实现文件共 1144 行（index.ts 25 / schemas.ts 83 / pivot-option.ts 395 / pivot-renderer.tsx 259 / pivot-renderer-definitions.ts 316 / pivot-events.ts 66）+ styles.css 12 行。**精读覆盖率 100%**。另核对了 `docs/references/quick-reference.md`（契约基线）、`package.json`/`tsconfig.json`、flux-i18n zh-CN/en-US locale（key 存在性）、同层 `flux-renderers-data/src/sparkline-path.ts`（devWarn 惯例对照），并扫读 3 个测试文件佐证反误报。
+- 范围：`packages/flux-renderers-pivot/src/` 排除 `*.test.*` 后 6 个实现文件共 1144 行（index.ts 25 / schemas.ts 83 / pivot-option.ts 395 / pivot-renderer.tsx 259 / pivot-renderer-definitions.ts 316 / pivot-events.ts 66）+ styles.css 12 行。**精读覆盖率 100%**。另核对了 `docs/handbook/quick-reference.md`（契约基线）、`package.json`/`tsconfig.json`、flux-i18n zh-CN/en-US locale（key 存在性）、同层 `flux-renderers-data/src/sparkline-path.ts`（devWarn 惯例对照），并扫读 3 个测试文件佐证反误报。
 - 结论概览：**P0 x1 / P1 x3 / P2 x4 / P3 x6**。总评：包体量小、结构清晰，契约面合规（数据一律走 `props.props`/`props.meta`/`props.regions`/`props.events`，无 store 直连，i18n 用 `t()` 且 key 双语齐全，loading 用 ui 包 `Spinner`，className 无 BEM）。聚合/分组/行列展开主体委托 `@visactor/vtable`，包内自研计算面只有 filter 谓词与配置归一化——除零、浮点累计、分组 key 拼接碰撞等经典缺陷面因此不在本包实现内，但类型归一责任随之落在 filter 谓词上（F-03）。**核心风险集中在"实例更新通道单一依赖 JSON.stringify 签名"这一设计**：签名序列化静默丢弃函数属性，直接导致 filterRules 任何语义修改永远不生效（P0 F-01）；签名、错误态、实例生命周期三者交织又衍生出错误态死锁（F-02）与交互状态丢失（F-04）。
 
 ## P0 缺陷
@@ -193,7 +193,7 @@
 
 ## 检查过程记录
 
-1. 读 `docs/references/quick-reference.md` 全文，确认 RendererComponentProps 契约、标准 hooks、禁 BEM/裸 HTML 规则、i18n 惯例。
+1. 读 `docs/handbook/quick-reference.md` 全文，确认 RendererComponentProps 契约、标准 hooks、禁 BEM/裸 HTML 规则、i18n 惯例。
 2. `find`/`wc -l` 枚举 `packages/flux-renderers-pivot/src/`：6 实现文件共 1144 行（与任务描述一致），3 个测试文件 excluded。
 3. 精读全部 6 个实现文件 + styles.css + package.json + tsconfig.json（noEmit 确认、无 src 内产物）。
 4. grep 扫描：`as any`（0 处）；空 catch（仅 `pivot-option.ts:347` 的 `catch { return fallback }` 合法回退模式）；`.reduce(`（0 处——聚合完全委托 VTable）；`console.*`（全部带 `typeof` 守卫，合规）；硬编码中文（仅 devWarn 日志，见 F-12，无 JSX UI 文案）。

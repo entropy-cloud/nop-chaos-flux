@@ -2,11 +2,11 @@
 
 ## 第 1 轮（初审）
 
-硬门禁 `pnpm check:active-doc-code-anchors` PASS（259 docs verified）。所有发现均为内容/语义漂移，非路径锚点失效。漂移集中在一个高流量文档 `docs/references/quick-reference.md`。
+硬门禁 `pnpm check:active-doc-code-anchors` PASS（259 docs verified）。所有发现均为内容/语义漂移，非路径锚点失效。漂移集中在一个高流量文档 `docs/handbook/quick-reference.md`。
 
 ### [维度16-01] quick-reference.md 把 flux-bundle npm 名误记为 @nop-chaos/flux-bundle
 
-- **文档**: `docs/references/quick-reference.md:30`
+- **文档**: `docs/handbook/quick-reference.md:30`
 - **代码**: `packages/flux-bundle/package.json:2`（`@nop-chaos/flux`）
 - **严重程度**: P2（与 03-05 合并去重后保留 P3 → AUDIT-22）
 - **漂移类型**: 文档-代码事实性漂移（npm 包名错误）
@@ -18,7 +18,7 @@
 
 ### [维度16-02] quick-reference.md Package Directory Map 缺 3 个活跃渲染器包
 
-- **文档**: `docs/references/quick-reference.md:14-40`
+- **文档**: `docs/handbook/quick-reference.md:14-40`
 - **代码**: `packages/flux-renderers-{content,layout,mobile}/` 均存在
 - **严重程度**: P2
 - **漂移类型**: 文档-代码完整性漂移
@@ -30,7 +30,7 @@
 
 ### [维度16-03] quick-reference.md 把 useRenderInstancePath 返回类型标为 string
 
-- **文档**: `docs/references/quick-reference.md:501`
+- **文档**: `docs/handbook/quick-reference.md:501`
 - **代码**: `packages/flux-react/src/context-hooks.ts:36`（`readonly InstanceFrame[] | undefined`）
 - **严重程度**: P3
 - **漂移类型**: 类型签名漂移 + 文档间不一致
@@ -42,7 +42,7 @@
 
 ### [维度16-04] quick-reference.md 把 useCurrentFormError/useFieldError 返回标为数组
 
-- **文档**: `docs/references/quick-reference.md:481,483`
+- **文档**: `docs/handbook/quick-reference.md:481,483`
 - **代码**: `packages/flux-react/src/hooks/use-form-hooks.ts:233,272`（单值 `ValidationError | undefined`）
 - **严重程度**: P2
 - **漂移类型**: 类型签名漂移（数组 vs 单值，语义性）

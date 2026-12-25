@@ -44,7 +44,7 @@
 
 - `packages/flux-core/src/utils/`（object.ts、path.ts 均已存在，`id.ts` 新增）、`packages/flux-core/src/`（provider 工厂与 builder 落点）、`packages/flux-react/src/`（三个 hook）
 - 消费者迁移：A 组 3 处 + B 组 2 处 + 裸 JSON 6 处 + genId 9 调用点、report/spreadsheet 两 provider 全模板迁移、word/flow 两 provider 原语级吸收、kanban/diff-view/editor-canvas 三处防抖、table 旁路一处 + 5 个部分 mock 测试适配、builder 试点 `flux-renderers-content`
-- `docs/architecture/flux-core.md`、`docs/references/quick-reference.md`（新 hook 条目）、`docs/references/renderer-interfaces.md`（builder 与 definition 书写方式对齐说明）
+- `docs/architecture/flux-core.md`、`docs/handbook/quick-reference.md`（新 hook 条目）、`docs/references/renderer-interfaces.md`（builder 与 definition 书写方式对齐说明）
 
 ### Out Of Scope
 

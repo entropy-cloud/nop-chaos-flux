@@ -105,7 +105,7 @@ installBindings(registry, toRendererBindings([bindComponent(definition, MyRender
 | `resolveRendererComponent` | `(definition, snapshotId?) => RendererComponent \| undefined`                               | 按 snapshot 解析可渲染组件                       |
 | `createRendererRegistry`   | `(initialDefinitions?) => RendererRegistry`                                                 | 创建注册表（`@nop-chaos/flux-core`）             |
 
-`RendererDefinition` 的契约面（`slots`/`genericSlots`/`unknownPropPolicy`/`validation`…）见 `docs/references/quick-reference.md` §RendererDefinition；重组件懒加载用 `createLazyRendererComponent`。
+`RendererDefinition` 的契约面（`slots`/`genericSlots`/`unknownPropPolicy`/`validation`…）见 `docs/handbook/quick-reference.md` §RendererDefinition；重组件懒加载用 `createLazyRendererComponent`。
 
 ---
 

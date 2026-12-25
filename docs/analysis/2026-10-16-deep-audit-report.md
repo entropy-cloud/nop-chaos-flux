@@ -205,13 +205,13 @@ docs/index.md 12 处抽样链接零断链；注册红清单体系（scanner/knip
 
 ## 7. 派生工作项 → owner plan 分组（Rule 22/25/26 合并裁定）
 
-| Plan                                                   | 结果面                                                                            | 吸收 findings                      | 性质                                   |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------- |
-| **P1 owner-doc 漂移收敛**                              | `docs/architecture/` + `docs/references/quick-reference.md` 与 live baseline 一致 | A1-A12                             | 纯文档（Test Strategy: 不适用）        |
-| **P2 e2e 搁置测试治理**                                | tests/e2e skip 全部"恢复或登记"，watch-only config 强制                           | C1-C4（C5 deferred、C6 follow-up） | 测试代码（必须自动化）                 |
-| **P3 包清单与基线卫生**                                | peer/devDev 对齐、版本漂移、knip/scanner 基线收缩、死依赖裁决                     | D2-D5 + B5                         | 配置/工具（建议有测：typecheck+check） |
-| **P4 plan 状态机维护**                                 | 状态头与完成事实对齐、479 裁决、closure 证据勘误                                  | F2-F4（F1 记录、F6 顺手）          | 纯文档（不适用）                       |
-| **P5 advisory 扫描器 ratchet + 热路径 stringify 残留** | async/react19 两扫描器冻结基线；B3/B4 修复                                        | B1-B4（B5 归 P3）                  | 代码（建议有测）                       |
+| Plan                                                   | 结果面                                                                          | 吸收 findings                      | 性质                                   |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------- |
+| **P1 owner-doc 漂移收敛**                              | `docs/architecture/` + `docs/handbook/quick-reference.md` 与 live baseline 一致 | A1-A12                             | 纯文档（Test Strategy: 不适用）        |
+| **P2 e2e 搁置测试治理**                                | tests/e2e skip 全部"恢复或登记"，watch-only config 强制                         | C1-C4（C5 deferred、C6 follow-up） | 测试代码（必须自动化）                 |
+| **P3 包清单与基线卫生**                                | peer/devDev 对齐、版本漂移、knip/scanner 基线收缩、死依赖裁决                   | D2-D5 + B5                         | 配置/工具（建议有测：typecheck+check） |
+| **P4 plan 状态机维护**                                 | 状态头与完成事实对齐、479 裁决、closure 证据勘误                                | F2-F4（F1 记录、F6 顺手）          | 纯文档（不适用）                       |
+| **P5 advisory 扫描器 ratchet + 热路径 stringify 残留** | async/react19 两扫描器冻结基线；B3/B4 修复                                      | B1-B4（B5 归 P3）                  | 代码（建议有测）                       |
 
 执行顺序依据：P1/P2 与并发会话零冲突且影响最高；P3 需要在并发会话静默后重扫基线（其 xlang 提交会改变计数）；P4 的 xlang 轨道条目（F2 部分、F3）须等 plan 621 收口后处理；P5 同 P3 时序。
 

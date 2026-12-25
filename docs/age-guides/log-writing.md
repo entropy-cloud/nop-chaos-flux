@@ -1,6 +1,6 @@
 # Development Log Writing Guide
 
-Development log entries are organized by date, with one file per day on the mainline.
+Development log entries are organized by date. Decide the file FIRST: work delivered under a roadmap (worktree or branch) writes the slug-suffixed file `docs/logs/{year}/{month}-{day}-{roadmap-slug}.md`; only mainline work writes the daily `docs/logs/{year}/{month}-{day}.md` (see Path Convention).
 
 ## Purpose
 
@@ -18,7 +18,7 @@ Rule of thumb: a log entry answers _"what was decided, adjusted, or repeatedly f
 
 ## Rules
 
-- **One file per day on the mainline** — append new `### YYYY-MM-DD` sections at the top (reverse chronological)
+- **One file per day, scoped by where the work happened** — roadmap-scoped work appends to its slug-suffixed file, mainline work to the daily file; append new `### YYYY-MM-DD` sections at the top (reverse chronological). When in doubt, use the slug file - it is conflict-free by construction
 - **Append-only** — never rewrite an old day's file to change what happened
 - **Keep entries short** — bullets; link to the owning doc (`docs/architecture/...`, `docs/plans/<slug>/...`) instead of restating it
 - **Not source of truth** — lightweight decision memory, not normative architecture
@@ -42,7 +42,7 @@ docs/logs/{year}/{month}-{day}-{roadmap-slug}.md         # roadmap-scoped (paral
 
 - User decision: <what was ruled, and the anchor it changes> (overrides/updates: `docs/design/xxx.md`)
 - AI decision: <approach chosen> over <alternative> — <one-line why>
-- Repeat: <error/oscillation observed> — <action taken: lesson per `docs/age-guides/lesson-note.md`, then skill/check-script promotion when it recurs>
+- Repeat: <error/oscillation observed> — <action taken: lesson/skill/check-script promotion per AGENTS.md Hard Rule 9>
 - Verification: <suite> full-green (recorded in plan `docs/plans/<slug>/...` — details there)
 ```
 

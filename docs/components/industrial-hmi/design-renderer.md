@@ -54,7 +54,7 @@
 ## 3. Flux 中的 renderer/type 定义
 
 - `type: "scada-canvas"`
-- `sourcePackage: "@nop-chaos/flux-renderers-industrial"`（I4 创建，`docs/references/quick-reference.md` 包目录图）
+- `sourcePackage: "@nop-chaos/flux-renderers-industrial"`（I4 创建，`docs/handbook/quick-reference.md` 包目录图）
 - 继承 `BaseSchema`；注册方式：`registerScadaRenderers(registry)`（对齐 `registerSchedulingRenderers` 模式，quick-reference.md「Scheduling Package」），I4.2 首期空壳注册（fields/events 随 I10 补全，roadmap I4.2）
 - 同步清单（roadmap「组件注册」条款）：`examples.manifest.json`、playground registry、i18n 文案（flux-i18n，I15.1）、quick-reference 组件表（I15.2）
 

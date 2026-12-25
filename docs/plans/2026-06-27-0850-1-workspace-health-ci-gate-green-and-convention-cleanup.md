@@ -24,14 +24,14 @@
 - `form-store.ts` 里 `createPageStore`/`createSurfaceStore` 与 form-store 内部 helper **零耦合**（已 grep 验证），可独立抽出。
 - `packages/flux-react/src/unstable.ts` 重新导出了稳定 barrel 里已有的符号（`RenderNodes`、11 个 context、`createFormComponentHandle` 等）；对照 `flow-designer-renderers/src/unstable.ts` 正确做法，flux-react 没应用。
 - `flux-renderers-form-advanced` 生产源码经 `flux-react/unstable` 间接消费 `flux-runtime`（`createProjectedScopeStore`），但 manifest 里 `flux-runtime` 仅是 devDep。
-- `docs/references/quick-reference.md` 有 4 处 drift：包目录漏 3 个 renderer 包（AUDIT-08）、`useCurrentFormError`/`useFieldError` 返回类型写成数组（AUDIT-09）、`useRenderInstancePath` 返回写成 `string`（AUDIT-21）、bundle 名写成 `@nop-chaos/flux-bundle`（AUDIT-22，实际 `@nop-chaos/flux`）。
+- `docs/handbook/quick-reference.md` 有 4 处 drift：包目录漏 3 个 renderer 包（AUDIT-08）、`useCurrentFormError`/`useFieldError` 返回类型写成数组（AUDIT-09）、`useRenderInstancePath` 返回写成 `string`（AUDIT-21）、bundle 名写成 `@nop-chaos/flux-bundle`（AUDIT-22，实际 `@nop-chaos/flux`）。
 - 其余为低危 hygiene / 约定项（manifest、vitest 阈值、冗余 pragma、cast、移动端 marquee/page-marker/useMemo 约定，以及两个 interesting-guess）。
 
 ## Goals
 
 - `pnpm check:oversized-code-files` 退出码变为 0（7 个 >700 文件全部降到 700 以内，或对有 justification 的文件建立显式 opt-in exemption 机制）。
 - `/unstable` 子路径只导出稳定 barrel 里**没有**的符号；`flux-renderers-form-advanced` / `flux-code-editor` 的生产 value-import 在 manifest 里落到 `dependencies`/`peerDependencies`。
-- `docs/references/quick-reference.md` 的 4 处 drift 与 live source 一致。
+- `docs/handbook/quick-reference.md` 的 4 处 drift 与 live source 一致。
 - 低危 hygiene / 约定项全部落到 `landed` 或 `adjudicated`，不残留模糊态。
 
 ## Non-Goals
@@ -109,7 +109,7 @@ Exit Criteria:
 ### Phase 3 - resync `quick-reference.md`
 
 Status: completed
-Targets: `docs/references/quick-reference.md`
+Targets: `docs/handbook/quick-reference.md`
 
 - Item Types: `Fix`
 

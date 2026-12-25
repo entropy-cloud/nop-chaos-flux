@@ -12,7 +12,7 @@
 ## Current Baseline（含评审勘误）
 
 - `AGENTS.md`「Available components」清单缺 ~23 个已导出组件族（评审抽查 8/23 确认存在：Accordion、ColorPicker、Command@command.tsx:180、JsonViewer、Menubar@menubar.tsx:258、Pagination@pagination.tsx:166、Rating、ToggleGroup；经 `packages/ui/src/index.ts` barrel `export *` 导出）；另有 ScrollMask、Toolbar controls、hooks/libs 等非组件导出未列。
-- `docs/references/quick-reference.md` 无 "Last Reviewed" 标记（评审 grep 复核 exit 1）；内容抽查 4/4 准确（useRendererEnv@hooks.ts:90、useStrictMode@hooks.ts:190、useCurrentFormErrors@use-form-hooks.ts:225、SchemaFieldKind@flux-core/types/schema.ts）；自身 65,756 B 超拆分线，拆分归 784 口径。
+- `docs/handbook/quick-reference.md` 无 "Last Reviewed" 标记（评审 grep 复核 exit 1）；内容抽查 4/4 准确（useRendererEnv@hooks.ts:90、useStrictMode@hooks.ts:190、useCurrentFormErrors@use-form-hooks.ts:225、SchemaFieldKind@flux-core/types/schema.ts）；自身 65,756 B 超拆分线，拆分归 784 口径。
 - `docs/context/project-context.md` 头部 DV 基线停在 2026-08-09（评审精确匹配）。
 - `docs/backlog/component-audit-roadmap.md`（201,652 B）48 项 done、0 未勾，无显式收口 banner；round-2 已拆分至 `component-audit-round2-roadmap.md`。
 - **docs-garbled 25 项真实构成（评审逐条读 verdicts.json 勘误，初稿"全为 façade ç 误报"不成立；round-2 audit F2 计数勘误：实测基线为 26——本枚举漏计深审报告自身的 façade ç〔其落档后被自检〕，Goals/Exit 已按 26 口径）**：
@@ -64,7 +64,7 @@
 ### Phase 1 - owner/导航文档同步
 
 Status: completed
-Targets: `AGENTS.md`、`docs/references/quick-reference.md`、`docs/context/project-context.md`、`docs/backlog/component-audit-roadmap.md`
+Targets: `AGENTS.md`、`docs/handbook/quick-reference.md`、`docs/context/project-context.md`、`docs/backlog/component-audit-roadmap.md`
 
 - Item Types: `Fix`
 

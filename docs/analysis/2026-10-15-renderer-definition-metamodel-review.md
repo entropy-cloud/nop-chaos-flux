@@ -3,7 +3,7 @@
 - 日期:2026-10-15
 - 类型:分析报告(analysis,非 plan;结论需经独立评审后方可转为改造计划)
 - 范围:`RendererDefinition` 及其配套元模型(`RendererDefinitionShape` / `RendererComponentProps` / `CompiledRendererContract` / `RendererPlugin` / `ResolvedAuthoringContract`),以及"编译期静态模板 ↔ 运行时实例"分层现状核实
-- 方法:逐字段消费方追踪(flux-core / flux-compiler / flux-runtime / flux-react / 各 renderer 包)+ 与 `docs/architecture/renderer-runtime.md`、`docs/references/quick-reference.md` 的设计意图比对
+- 方法:逐字段消费方追踪(flux-core / flux-compiler / flux-runtime / flux-react / 各 renderer 包)+ 与 `docs/architecture/renderer-runtime.md`、`docs/handbook/quick-reference.md` 的设计意图比对
 
 ## 〇、结论先行
 

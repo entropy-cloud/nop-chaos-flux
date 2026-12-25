@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-09-26
-> Source: `docs/backlog/missing-components-and-designer-roadmap.md` §10（L7 全表）+ §7（gap-analysis 引用）；`docs/components/amis-baseline-matrix.md`（:139-141 已翻行、:283-298 folded 行）；`docs/references/quick-reference.md:240-261`（stream/openSocket 陈旧措辞）；`docs/components/roadmap.md:295-298`（O1 清单）
+> Source: `docs/backlog/missing-components-and-designer-roadmap.md` §10（L7 全表）+ §7（gap-analysis 引用）；`docs/components/amis-baseline-matrix.md`（:139-141 已翻行、:283-298 folded 行）；`docs/handbook/quick-reference.md:240-261`（stream/openSocket 陈旧措辞）；`docs/components/roadmap.md:295-298`（O1 清单）
 > Related: plan 503（L1 命名决议）/512（host channels 落地——P-1 措辞过时的根源）
 
 ## Purpose
@@ -38,7 +38,7 @@
 
 ### In Scope
 
-- `docs/components/amis-baseline-matrix.md`（四行注记）、`docs/references/quick-reference.md`（三处措辞）、`docs/components/roadmap.md`（O1 清单）、roadmap §13 L7 行、dev log。
+- `docs/components/amis-baseline-matrix.md`（四行注记）、`docs/handbook/quick-reference.md`（三处措辞）、`docs/components/roadmap.md`（O1 清单）、roadmap §13 L7 行、dev log。
 
 ### Out Of Scope
 
@@ -71,7 +71,7 @@ Exit Criteria:
 ### Phase 2 - quick-reference 措辞刷新 + roadmap O1 reconcile
 
 Status: completed
-Targets: `docs/references/quick-reference.md`、`docs/components/roadmap.md`
+Targets: `docs/handbook/quick-reference.md`、`docs/components/roadmap.md`
 
 - Item Types: `Fix`（docs）
 

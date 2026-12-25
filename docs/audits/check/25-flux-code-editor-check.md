@@ -1,7 +1,7 @@
 # 25 flux-code-editor 实现代码检查报告
 
 - 检查日期：2026-08-20
-- 范围：`packages/flux-code-editor/src/` 排除 `*.test.*` 与 `__tests__/` 后 26 个 .ts/.tsx 实现文件（约 3347 行）+ `code-editor-styles.css`（306 行）。**精读覆盖率 100%**（26 文件逐行 + CSS 通读）。另核对了 `docs/references/quick-reference.md`（契约基线）、`package.json`（CodeMirror 6 全家桶 + `@codemirror/merge`，无 monaco/slate）、flux-i18n zh-CN/en-US locale（key 存在性）、`packages/flux-react/src/node-renderer-resolved.tsx`（可见性归属反误报）、`apps/playground/vite.config.ts`（React Compiler 开关）、已安装 `@codemirror/state`/`@codemirror/commands` dist 源码（重复 StateField/Compartment 行为、history 实现反误报），并扫读 `code-editor-handles.test.tsx`、`use-merge-view.test.tsx` 佐证反误报。
+- 范围：`packages/flux-code-editor/src/` 排除 `*.test.*` 与 `__tests__/` 后 26 个 .ts/.tsx 实现文件（约 3347 行）+ `code-editor-styles.css`（306 行）。**精读覆盖率 100%**（26 文件逐行 + CSS 通读）。另核对了 `docs/handbook/quick-reference.md`（契约基线）、`package.json`（CodeMirror 6 全家桶 + `@codemirror/merge`，无 monaco/slate）、flux-i18n zh-CN/en-US locale（key 存在性）、`packages/flux-react/src/node-renderer-resolved.tsx`（可见性归属反误报）、`apps/playground/vite.config.ts`（React Compiler 开关）、已安装 `@codemirror/state`/`@codemirror/commands` dist 源码（重复 StateField/Compartment 行为、history 实现反误报），并扫读 `code-editor-handles.test.tsx`、`use-merge-view.test.tsx` 佐证反误报。
 - 结论概览：**P0 x1 / P1 x4 / P2 x6 / P3 x6**。总评：包结构清晰、契约面总体合规（数据一律走 `props.props`/`props.meta`/`props.events`/`props.helpers`，无 store 直连，表单绑定用 `useCurrentForm`/`useScopeSelector` 标准链路，样式走 `data-slot` 标记 + CSS 变量，无 BEM，i18n key 双语齐全，UI 组件来自 `@nop-chaos/ui`）。**核心风险集中在"双编辑器 hook 恒定挂载 + mount-only effect + 共用 ref 槽位"这一架构**：diffValue/sqlConfig 在运行时出现或消失时，目标编辑器根本不会被创建（P0 F-01）；同一架构下 `reset` 句柄的"初始值"被持续改写为最新受控值，变成 no-op（F-02）。受控 value 同步链路（外部→编辑器）缺少事务标注/组合输入防护，撤销栈被程序化更新污染（F-03）。
 
 ## P0 缺陷
@@ -272,7 +272,7 @@
 
 ## 检查过程记录
 
-1. 基线：读 `docs/references/quick-reference.md`（RendererComponentProps/标准 hooks/契约表）、`AGENTS.md` 渲染器规约。
+1. 基线：读 `docs/handbook/quick-reference.md`（RendererComponentProps/标准 hooks/契约表）、`AGENTS.md` 渲染器规约。
 2. 结构与依赖：`package.json`（CodeMirror 6 系 + merge + sql-formatter；react/lucide 为 peer）、`index.ts`（lazy 双导出模式：`CodeEditorRenderer` 直出 + `codeEditorRendererDefinition` 用 `createLazyRendererComponent` 包装，与 scheduling 等包一致）。
 3. 精读 26 个实现文件（`code-editor-renderer.tsx` 483 行为最大文件，全部逐行；其余按模块精读），按 D1/D2/D3(React19)/D5/D6/D7/D8 记录候选问题。
 4. 交叉验证（反误报）：

@@ -15,6 +15,6 @@ Schema action 数组/`then` 链的提交语义是**异步的**：第一个 actio
 ## 决策规则
 
 - 页面级 schema-action 测试中，点击/提交后的**任何**跨 action 链状态断言必须包 `waitFor`（或轮询），不得同步断言。
-- 写 schema 文档/quick-reference 时应把"action 链异步解析"作为显式时序契约说明（候选补 `docs/references/quick-reference.md` § testing）。
+- 写 schema 文档/quick-reference 时应把"action 链异步解析"作为显式时序契约说明（候选补 `docs/handbook/quick-reference.md` § testing）。
 
 （2026-12-13，deepseek-harness-replica M1-WI3 closure audit 建议）

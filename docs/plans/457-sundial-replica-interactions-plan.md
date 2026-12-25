@@ -109,7 +109,7 @@ Targets: `packages/flux-renderers-basic/src/{flex.tsx,container.tsx,schemas.ts,b
 - [x] `FlexSchema`/`ContainerSchema` 增加 `onClick?: ActionSchema | ActionSchema[]`
 - [x] flex/container renderer 渲染 div 加 `onClick` handler（走 `props.events.onClick`，与 button 同模式）；eventCtx 带 scope
 - [x] `basic-renderer-definitions.ts`：flex/container 增加 eventContracts.onClick + fields `{ key: 'onClick', kind: 'event' }`
-- [x] `docs/references/quick-reference.md`：flex/container onClick 字段说明（新增 "Layout Interaction — flex/container onClick" 节）
+- [x] `docs/handbook/quick-reference.md`：flex/container onClick 字段说明（新增 "Layout Interaction — flex/container onClick" 节）
 
 Exit Criteria:
 

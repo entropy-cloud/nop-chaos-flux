@@ -23,7 +23,7 @@ verify: [flux-dir, full-check]
 - flux-bundle-built-dist（Node 侧 vite 构建 + http 服务 + 浏览器加载冒烟）与 xlang-debug（真实浏览器 UI 驱动 + vite dev 代理 `/ws/xlang-debugger` → mock server 控制面）两个验证面以 runner 外 harness 承接（scripts/**tests**/ 或独立 vitest 入口），旧 Playwright spec 删除 → **tests/e2e 无 Playwright spec 残留**。
 - 删除 `@playwright/test`、`@axe-core/playwright`、`playwright.config.ts` 及 Playwright 专属残留资产（fixtures/helpers/lab 目录按引用实测裁决）；`pnpm test:e2e` 脚本移除或改为 flux runner 别名。
 - DOM 断言门禁落地：静态扫描守则化（flux spec 内 DOM 白名单断言只减不增的门禁脚本入 check 链或 scripts/**tests**，与 E5 T4 衔接）。
-- 迁移 handbook 定稿（§5.1 API 映射表 + §5.2 守则 + 批次 1–14 台账指针 → docs/references/e2e-migration-handbook.md 或设计文档内定稿节）。
+- 迁移 handbook 定稿（§5.1 API 映射表 + §5.2 守则 + 批次 1–14 台账指针 → docs/handbook/e2e-migration-handbook.md 或设计文档内定稿节）。
 - **Console v2**：历史 run 持久化（本地 JSONL/SQLite-free 文件存储）+ 诊断页（失败 run 的 DevSession 诊断包入口/回放链接）+ 视觉 diff 画廊（M3 YIQ 产物复用）；Launchpad/Runner 既有面零回归。
 - 全链验证（flux-dir 三轮 + full-check 如实记录）。
 
@@ -93,7 +93,7 @@ Exit Criteria:
 
 ## Phase 4 — handbook 定稿 + 台账/roadmap/log 收口
 
-Targets: `docs/references/e2e-migration-handbook.md`（新）或设计文档定稿节、§5.5 E4 续表、roadmap E4 行勘误、ledger、daily log
+Targets: `docs/handbook/e2e-migration-handbook.md`（新）或设计文档定稿节、§5.5 E4 续表、roadmap E4 行勘误、ledger、daily log
 Skill: none
 
 - [x] handbook 定稿：§5.1 API 映射表全文 + §5.2 守则族全文 + 能力组通道表（Wave 14 五组）+ 批次 1–14 台账指针 + Node harness 承接模式。（Add）〔2026-11-26 定稿：harness 实名/门禁/`__fixtures__` 保留注记/infra finding 现状如实〕

@@ -143,7 +143,7 @@
 | 维度 | 关注点 | 方法 |
 |------|--------|------|
 | 保护区域纪律 | flux-core 编译期 / 公共导出面 / 样式契约是否有 owner doc + 测试 | 对照 `ai-autonomy-policy.md §Protected Areas` 全域核 |
-| 层间契约漂移 | core → formula → compiler → runtime → react → renderers 间的数据流 / 接口是否一致 | 对照 `docs/references/quick-reference.md` 与 `packages/*/src/index.ts` |
+| 层间契约漂移 | core → formula → compiler → runtime → react → renderers 间的数据流 / 接口是否一致 | 对照 `docs/handbook/quick-reference.md` 与 `packages/*/src/index.ts` |
 | Renderer 定义注册完整性 | 所有 renderer definition 是否在对应包的 renderer-definitions.ts 中正确注册 | 对照 `amis-baseline-matrix.md` |
 | Fragment / Region 渲染正确性 | region 渲染路径是否被绕过 | 抽 sample 审查 |
 | Action 派发链路 | action scope → import → dispatch → handler 链路 | 抽样核心 action |

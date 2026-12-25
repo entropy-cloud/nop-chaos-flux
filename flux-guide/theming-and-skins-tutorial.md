@@ -125,7 +125,7 @@ import '@nop-chaos/ui/styles.css';
 4. **需要赢过工具类的规则**：留在 `@layer skin` 块之后的未分层位置，且**必须**登记进 `scripts/baselines/style-system-residual-baseline.json`（登记之外 = 硬失败；"no new page-skin waiver will ever be accepted"——新页面应通过调整 schema 工具类来避免新的未分层规则，而不是新增）。
 5. **渲染器 inline 的属性**（如 nop-floating-panel 的 `bottom`/顶角 radius）通过其暴露的变量覆盖（`--nop-floating-panel-bottom` / `--nop-floating-panel-radius`），不要用 `!important`（登记簿锁死增长）。
 6. **import**：皮肤文件在 `apps/playground/src/styles.css` 追加 `@import './acme-replica/acme-replica.css';`。
-7. **验证**：真实 Chrome computed probe（亮/暗 + 窄视口）前后逐值对比；像素对比走 `--visual compare`（操作见 `docs/references/e2e-test-diagnostic-guide.md`）。
+7. **验证**：真实 Chrome computed probe（亮/暗 + 窄视口）前后逐值对比；像素对比走 `--visual compare`（操作见 `docs/handbook/e2e-test-diagnostic-guide.md`）。
 
 参考实现：11 个既有复刻页（airtable/notion/sundial/linear/deepseek/pih/cal/antdpro/stripe/bisheng/landing + replication 族）——迁移后全部是"一个 `@layer skin` 块 + 页面作用域 token"的形态，抽查 `apps/playground/src/linear-replica/linear-replica.css` 是最好的范本。
 

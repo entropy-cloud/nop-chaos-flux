@@ -257,7 +257,7 @@ function handleError() {
 
 ## 检查过程记录
 
-1. **基线阅读**：`docs/references/quick-reference.md`、`docs/architecture/renderer-runtime.md`（契约/事件透传/actionValue/reaction 规则）；`package.json`（peerDeps：dompurify/react-markdown 等，deps：qrcode/diff-match-patch/lowlight）。
+1. **基线阅读**：`docs/handbook/quick-reference.md`、`docs/architecture/renderer-runtime.md`（契约/事件透传/actionValue/reaction 规则）；`package.json`（peerDeps：dompurify/react-markdown 等，deps：qrcode/diff-match-patch/lowlight）。
 2. **全量精读 39 个源文件**（根目录 24 个渲染器/定义/索引/样式 + `diff-view/` 15 个：renderer、model×4、components×8、adapters×1、utils、css）。
 3. **已知线索核实**：
    - F-01 链路：`flux-core/src/utils/url.ts:23-29` 正则实测语义核对（`^` 锚定 + 无 trim/控制字符剥离）→ `sanitize.ts:4` re-export → `link.tsx:29-34,60` 消费；`link.test.tsx:104-144` 确认无空白/控制字符用例；10 号报告 button.tsx 消费点复核一致。

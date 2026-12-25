@@ -85,7 +85,7 @@
 - `apps/playground/src/pages/ai-chat-demo.tsx` / `ai-conversations-demo.tsx` / `ai-tools-demo.tsx` / `ai-persistence-demo.tsx` / `ai-attachments-demo.tsx` 各 demo 补 `createReactMessageAdapter()`
 - 新增 `apps/playground/src/component-lab/ai-clicks/` 受控 visual 断言 component-lab 路由（programmatic click → DOM 断言）
 - `packages/flux-renderers-ai/src/__tests__/ai-prompts-onSelect.test.tsx` 等 4 个 focused 单测（mock onSelect + 触发 click + 验证 dispatch）
-- `docs/references/quick-reference.md` 补 "AI demo 控件 wiring 必备事件" 节
+- `docs/handbook/quick-reference.md` 补 "AI demo 控件 wiring 必备事件" 节
 - `docs/logs/2026/08-17.md` 本 plan 收口记录
 
 ### Out Of Scope
@@ -261,7 +261,7 @@ Exit Criteria:
 - [x] G11 4 个 focused 单测 red→green
 - [x] G12 e2e 视觉回归 4 it 全绿
 - [x] 不存在被静默降级到 deferred / follow-up 的 in-scope live defect 或 contract drift
-- [x] `docs/references/quick-reference.md` 补充 "AI demo 控件 wiring 必备事件" 节
+- [x] `docs/handbook/quick-reference.md` 补充 "AI demo 控件 wiring 必备事件" 节
 - [x] 独立子 agent closure-audit （fresh session） 已完成并记录证据
 - [x] `pnpm typecheck`
 - [x] `pnpm build`
@@ -301,7 +301,7 @@ Exit Criteria:
 ## Non-Blocking Follow-ups
 
 - 把 13 demo 的 fullPage 截图接入 playwright visual regression 自动化（首现 `/tmp/screenshots/ai/`）
-- `docs/references/quick-reference.md` 增 `ai-prompts` / `ai-suggestions` / `ai-citations` / `ai-voice-input` schema event 字段表
+- `docs/handbook/quick-reference.md` 增 `ai-prompts` / `ai-suggestions` / `ai-citations` / `ai-voice-input` schema event 字段表
 
 ## Closure
 
@@ -355,6 +355,6 @@ Follow-up:
 
 ### Documentation Follow-Up
 
-- `docs/references/quick-reference.md` 补 "AI demo 控件 wiring 必备事件" 节（Phase 7 收口前）
+- `docs/handbook/quick-reference.md` 补 "AI demo 控件 wiring 必备事件" 节（Phase 7 收口前）
 - `docs/logs/2026/08-17.md` 收口记录本 plan
 - 本 plan 中的 deferred 项不再生成独立 plan 文件

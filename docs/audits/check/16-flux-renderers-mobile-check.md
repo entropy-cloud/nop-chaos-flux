@@ -1,7 +1,7 @@
 # 16 flux-renderers-mobile 实现代码检查报告
 
 - 检查日期：2026-08-20
-- 范围：`packages/flux-renderers-mobile/src/` 实现代码全量精读（排除 `*.test.*`、`__tests__`）。非测试源文件 10 个约 1981 行：`pull-refresh.tsx`(272)、`infinite-scroll.tsx`(271)、`swipe-cell.tsx`(375)、`countdown.tsx`(240)、`notice-bar.tsx`(305)、`schemas.ts`(107)、`mobile-renderer-definitions.ts`(207)、`index.ts`(24)、`hooks/use-touch.ts`(101)、`styles.css`(79)；另有测试支撑 `test-support.ts`(47)、`infinite-scroll-test-support.tsx`(98) 一并核查（未计入实现行数）。参照基线：`docs/references/quick-reference.md`、`docs/architecture/renderer-runtime.md`、`docs/architecture/mobile-responsive-baseline.md` §5、`docs/components/*/design.md`。
+- 范围：`packages/flux-renderers-mobile/src/` 实现代码全量精读（排除 `*.test.*`、`__tests__`）。非测试源文件 10 个约 1981 行：`pull-refresh.tsx`(272)、`infinite-scroll.tsx`(271)、`swipe-cell.tsx`(375)、`countdown.tsx`(240)、`notice-bar.tsx`(305)、`schemas.ts`(107)、`mobile-renderer-definitions.ts`(207)、`index.ts`(24)、`hooks/use-touch.ts`(101)、`styles.css`(79)；另有测试支撑 `test-support.ts`(47)、`infinite-scroll-test-support.tsx`(98) 一并核查（未计入实现行数）。参照基线：`docs/handbook/quick-reference.md`、`docs/architecture/renderer-runtime.md`、`docs/architecture/mobile-responsive-baseline.md` §5、`docs/components/*/design.md`。
 - 结论概览：**P0 x1 / P1 x1 / P2 x6 / P3 x7**。
 - 总评：包体量小、整体工程质量高——监听器/定时器/observer 清理配对全绿，布尔 prop 严格比较、事件 payload 携带 `event + evaluationBindings + scope` 契约、i18n key 双语言完整注册、test-support 正确排除出构建产物，代码内 bugfix 注释密度高。核心风险集中在两处交互缺陷面：(1) `pull-refresh` 根元素 `touch-action: pan-x` 契约与浏览器祖先链 touch-action 交集规则组合，导致 body 内容（典型：长列表，playground `m5-showcase-app.json` 即此用法）在真机上**无法垂直触摸滚动**，且连带使同屏 `infinite-scroll` 失去滚动驱动（F-01，P0）；(2) 拖动进行中动态切换 `disabled` 会使 `onTouchEnd/onTouchCancel` 解绑，手势状态永久卡死（F-02，P1）。D3 泄漏维度除 F-02 外未发现任何未清理的监听器/定时器/observer。
 
@@ -203,7 +203,7 @@ const onTouchMove = useCallback((e: React.TouchEvent) => {
 
 ## 检查过程记录
 
-1. 阅读基线：`docs/references/quick-reference.md`（RendererComponentProps/hooks 契约）、`docs/architecture/renderer-runtime.md`（事件透传/evaluationBindings 契约、布尔 prop 严格透传规则）。
+1. 阅读基线：`docs/handbook/quick-reference.md`（RendererComponentProps/hooks 契约）、`docs/architecture/renderer-runtime.md`（事件透传/evaluationBindings 契约、布尔 prop 严格透传规则）。
 2. 精读全部 10 个非测试源文件 + 2 个 test-support 文件 + `styles.css`；对照 `schemas.ts` 与 `mobile-renderer-definitions.ts` 的 fields/eventContracts 声明逐项核对。
 3. grep 扫描与结果：
    - `addEventListener/removeEventListener`：4 组（notice-bar matchMedia、notice-bar root hover/focus、swipe-cell window pointerdown、swipe-cell container click capture），**全部在 cleanup 中配对移除，capture 标志一致**。

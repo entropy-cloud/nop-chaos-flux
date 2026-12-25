@@ -8,7 +8,7 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
  * ft.expectVisualSnapshot (maxDiffRatio 0.0001). The single fixed-time driver
  * call freezes new Date()/Date.now() driven pages (gantt / lab calendar / scada).
  * Baselines: tests/e2e/__snapshots__/visual/style-system-baseline/<tag>.png.
- * Runbook: docs/references/e2e-test-diagnostic-guide.md §Style-system baseline suite (M1-WI1).
+ * Runbook: docs/handbook/e2e-test-diagnostic-guide.md §Style-system baseline suite (M1-WI1).
  */
 
 interface BaselineCase {

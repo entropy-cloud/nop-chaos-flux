@@ -55,7 +55,7 @@
 - flux-compiler 14 个测试面文件：propSchema 内联声明/fixture 迁移 propContracts（机械键集镜像 + `{type:X}`→`{kind:X}` 值归一化）。
 - 全仓 registry 类型化涟漪修复（typecheck 枚举，预计集中在 renderer 包注册数组声明与测试）。
 - 判别钉测试（flux-core 类型面 expectTypeOf）+ 判别变异演示（记录于 plan/日志）。
-- docs 同步四处（见 Current Baseline docs 待同步清单）+ `docs/references/quick-reference.md` 如有涉及（grep 实测无 propSchema/RendererRendererClass 命中，则不动）。
+- docs 同步四处（见 Current Baseline docs 待同步清单）+ `docs/handbook/quick-reference.md` 如有涉及（grep 实测无 propSchema/RendererRendererClass 命中，则不动）。
 - roadmap RM-1 状态流转 + daily log 条目。
 
 ### Out Of Scope

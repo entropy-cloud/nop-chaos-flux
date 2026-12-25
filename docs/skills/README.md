@@ -194,4 +194,4 @@ flux-core → flux-formula → flux-compiler → flux-action-core → flux-runti
 1. Prefer the shorter, narrower prompt when two prompts could both apply.
 2. If the task is a local straightforward fix, you often do not need a reusable prompt at all.
 3. For bug work, prefer `bug-diagnosis-prompt.md` before jumping directly to exploratory testing.
-4. For E2E failures, pair the relevant prompt with `docs/references/e2e-test-diagnostic-guide.md` and `docs/testing/e2e-standards.md`.
+4. For E2E failures, pair the relevant prompt with `docs/handbook/e2e-test-diagnostic-guide.md` and `docs/testing/e2e-standards.md`.

@@ -1,7 +1,7 @@
 # M1-WI16 全项目视觉验收与受控重基线审计快照
 
 > 计划：`docs/plans/style-system-refactor/m1-wi16-visual-acceptance-plan.md`
-> Owner docs：`docs/references/e2e-test-diagnostic-guide.md`、`docs/testing/e2e-baseline-ledger.md`
+> Owner docs：`docs/handbook/e2e-test-diagnostic-guide.md`、`docs/testing/e2e-baseline-ledger.md`
 > 快照性质：执行证据；独立 closure audit 的接受结论由计划 `## Closure` 承载，本文件不是闭环验收。
 > Executor：`wi16-executor`；执行日期 2026-12-19（Asia/Shanghai）。执行 HEAD：`d1e51fe7865d31aa968652ea725a88ed76837499`（M1-WI15 交付）。
 

@@ -40,7 +40,7 @@ verify: [test, typecheck, build, lint, check]
 ## Task Route
 
 - Type: `implementation-only change`
-- Owner Docs: `docs/components/kanban/design.md`, `docs/architecture/renderer-runtime.md`, `docs/architecture/styling-system.md`, `docs/references/quick-reference.md`
+- Owner Docs: `docs/components/kanban/design.md`, `docs/architecture/renderer-runtime.md`, `docs/architecture/styling-system.md`, `docs/handbook/quick-reference.md`
 - Skill Selection Basis: 无专用 kanban skill；follow repo React19 + styling contract + test rules；`nop-git` 仅在提交时。
 
 ## Infrastructure And Config Prereqs

@@ -43,7 +43,7 @@
 
 ### Out Of Scope
 
-- `docs/references/quick-reference.md`、`docs/index.md`、playground example（交付铁律 3/5/6 归 G1I）。
+- `docs/handbook/quick-reference.md`、`docs/index.md`、playground example（交付铁律 3/5/6 归 G1I）。
 - schema-file-validator / capability manifest 扩展评估（G1I 如触达则按其 plan 处理）。
 
 ## Failure Paths

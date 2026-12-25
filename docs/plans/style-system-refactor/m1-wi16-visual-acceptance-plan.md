@@ -8,7 +8,7 @@ verify: [plan-status, typecheck, build, lint, test, check, style-ratchet, baseli
 # M1-WI16 全项目视觉验收与受控重基线
 
 > Source: `docs/roadmaps/style-system-refactor-roadmap.md` M1-WI16；`docs/analysis/2026-12-17-complex-pages-variables-and-design-system-analysis.md` §5/§6
-> Related: WI1 视觉基线（`837fac3df`）、WI7–WI15 迁移（`55fb901b2`…`d1e51fe78`）、`docs/references/e2e-test-diagnostic-guide.md`、`docs/testing/e2e-baseline-ledger.md`
+> Related: WI1 视觉基线（`837fac3df`）、WI7–WI15 迁移（`55fb901b2`…`d1e51fe78`）、`docs/handbook/e2e-test-diagnostic-guide.md`、`docs/testing/e2e-baseline-ledger.md`
 
 ## Current Baseline
 
@@ -33,7 +33,7 @@ verify: [plan-status, typecheck, build, lint, test, check, style-ratchet, baseli
 - 逐项分类：`无变化` / `已批准提升` / `回退修复`，外加**既有红登记簿**：每项 `既有红（在册）` 或 `并发外因`，映射到 roadmap 三类并附 HEAD control 证据、owner/successor；任何红不得计入“无变化”或汇报为绿。
 - 重基线治理（只有满足全部条件才允许）：根因已定位且非未解决回退；AA 等价需显式标准（像素数、最大通道差、无结构 bbox、重复一致）；按具名 spec `--visual write`（禁止全目录写）；写后校验 sha256 + `git status` 并 revert 未批准 tag；两次连续 compare exit0；逐 tag 记录 approver/date/approval source。默认预期 0 项（若 compare 有差异，先分类再请求批准）。
 - WI16 签收项逐条 disposition（`re-verify` / `sign off` / `defer + named successor`）：上列移交项 + WI1 matrix gaps。
-- 产出：`docs/testing/e2e-baseline-ledger.md` WI16 结论（全矩阵状态表、分类计数、批准项旧/新 sha（若有）、no-snapshot 面清单、既有红登记、WI17 后继）；`docs/references/e2e-test-diagnostic-guide.md` WI16 验收流程；审计 `docs/audits/style-system-refactor/wi16-visual-acceptance.md`（含完整矩阵与逐 tag 表，不只是计数）；daily log（执行日期）；roadmap 仅 coordinator closure 后 tick（pre-tick 入 payload）。
+- 产出：`docs/testing/e2e-baseline-ledger.md` WI16 结论（全矩阵状态表、分类计数、批准项旧/新 sha（若有）、no-snapshot 面清单、既有红登记、WI17 后继）；`docs/handbook/e2e-test-diagnostic-guide.md` WI16 验收流程；审计 `docs/audits/style-system-refactor/wi16-visual-acceptance.md`（含完整矩阵与逐 tag 表，不只是计数）；daily log（执行日期）；roadmap 仅 coordinator closure 后 tick（pre-tick 入 payload）。
 - `--video` 决策：runner 支持 `--video`；WI16 显式裁决使用或不使用（Phase 3 以 Proof 行记录决策与理由）。
 - Ratchet 不增长（本 WI 预期无源码变化）。**条件路径**：若 `回退修复` 需要源码修复，则修复属本 payload，必须转移到交付树、在最终树重新验证，并按真实指标更新 ratchet note；不得只在 base worktree 修复而交付未含。若决定不修，则记为 `Decision` 并开 successor。
 
@@ -51,7 +51,7 @@ verify: [plan-status, typecheck, build, lint, test, check, style-ratchet, baseli
 ## Task Route
 
 - Type: `architecture change`（视觉验收与基线治理；预期无产品代码变化）
-- Owner Docs: `docs/references/e2e-test-diagnostic-guide.md`、`docs/testing/e2e-baseline-ledger.md`
+- Owner Docs: `docs/handbook/e2e-test-diagnostic-guide.md`、`docs/testing/e2e-baseline-ledger.md`
 - Audit snapshot: `docs/audits/style-system-refactor/wi16-visual-acceptance.md`
 - Related: WI1 matrix、WI7–WI15 审计
 - Skill Selection Basis: `Skill: none`。
@@ -98,7 +98,7 @@ Exit Criteria:
 
 Skill: none
 
-Targets: `docs/references/e2e-test-diagnostic-guide.md`、`docs/testing/e2e-baseline-ledger.md`、`docs/audits/style-system-refactor/wi16-visual-acceptance.md`、`docs/logs/<execution-date>.md`
+Targets: `docs/handbook/e2e-test-diagnostic-guide.md`、`docs/testing/e2e-baseline-ledger.md`、`docs/audits/style-system-refactor/wi16-visual-acceptance.md`、`docs/logs/<execution-date>.md`
 
 - [x] Add/Fix docs：e2e 指南 WI16 验收流程（矩阵定义、命令、证据字段、分类/重基线治理）；ledger WI16 结论；审计（完整矩阵、逐 tag 表、分类计数、批准项、既有红登记、签收项、no-snapshot 面、WI17 后继）；daily log（执行日期）。
 - [x] Proof: `pnpm typecheck`、`pnpm build`、`pnpm lint`、`pnpm test`、`pnpm check` exit0；`node scripts/check-style-system-ratchet.mjs`（+`--json`）exit0 且指标不高于 `1562/23/34/1862/2565/0/0`；`node scripts/check-e2e-dom-assertion-gate.mjs` exit0。
@@ -133,7 +133,7 @@ Exit Criteria:
 
 ## Verification
 
-- payload 9aed51a46d893532eddeef7d40b371350d95384a788a97905df31e9a303bc35d base=d1e51fe7865d31aa968652ea725a88ed76837499 paths=["docs/audits/style-system-refactor/wi16-visual-acceptance.md","docs/logs/2026/12-19.md","docs/plans/style-system-refactor/m1-wi16-visual-acceptance-plan.md","docs/references/e2e-test-diagnostic-guide.md","docs/roadmaps/style-system-refactor-roadmap.md","docs/testing/e2e-baseline-ledger.md"]
+- payload 9aed51a46d893532eddeef7d40b371350d95384a788a97905df31e9a303bc35d base=d1e51fe7865d31aa968652ea725a88ed76837499 paths=["docs/audits/style-system-refactor/wi16-visual-acceptance.md","docs/logs/2026/12-19.md","docs/plans/style-system-refactor/m1-wi16-visual-acceptance-plan.md","docs/handbook/e2e-test-diagnostic-guide.md","docs/roadmaps/style-system-refactor-roadmap.md","docs/testing/e2e-baseline-ledger.md"]
 - pass plan-status wi16-exec-20261219-plan-status exit=0 payload=9aed51a46d893532eddeef7d40b371350d95384a788a97905df31e9a303bc35d
 - pass typecheck wi16-exec-20261219-typecheck exit=0 payload=9aed51a46d893532eddeef7d40b371350d95384a788a97905df31e9a303bc35d
 - pass build wi16-exec-20261219-build exit=0 payload=9aed51a46d893532eddeef7d40b371350d95384a788a97905df31e9a303bc35d

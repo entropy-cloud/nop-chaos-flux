@@ -44,7 +44,7 @@ verify: [test, typecheck, build, lint, check]
 ## Task Route
 
 - Type: `app-layer design change`
-- Owner Docs: `docs/components/calendar/design.md`, `docs/architecture/renderer-runtime.md`, `docs/references/quick-reference.md`, `docs/references/renderer-interfaces.md`
+- Owner Docs: `docs/components/calendar/design.md`, `docs/architecture/renderer-runtime.md`, `docs/handbook/quick-reference.md`, `docs/references/renderer-interfaces.md`
 - Skill Selection Basis: 无专用 calendar skill；React19 + events contract + protected renderer fields。
 
 ## Infrastructure And Config Prereqs

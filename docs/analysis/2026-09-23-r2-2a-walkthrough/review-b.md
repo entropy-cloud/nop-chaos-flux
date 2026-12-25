@@ -4,7 +4,7 @@
 - **复核人**: plan 496 Phase 2 独立复核 agent B（与走查执行者无共享上下文）
 - **环境**: dev server `http://127.0.0.1:4175`（curl 200）；Playwright 1.63 chromium；dark 一律显式 `document.documentElement.setAttribute('data-mode','dark')`（emulateMedia 无效，沿用 R2-2a-B5-34 结论）
 - **范围**: P2 ×5 全查（B1-40、A9-42、A9-82、F4-102、A3-103）+ P3 抽样 ×8（A9-41、A2-44、A9-47、A9-60、F4-80、A4-101、E5-105、A7-84），共 13 条
-- **复核方式**: 全部 13 条均重开页面、重截同态截图、重跑探针（探针 `_tmp/r2-2a-review/rb*.mjs`，原始 JSON `rb-*.json`，截图 `_tmp/r2-2a-review/rb/<control>/`），先独立取证、再与原发现比对；根因逐条下探至源码行级（校验类三条先查 `docs/references/quick-reference.md` 的 ValidationScopeRuntime/FormRuntime 契约再读源码）。未采信任何原文数据。
+- **复核方式**: 全部 13 条均重开页面、重截同态截图、重跑探针（探针 `_tmp/r2-2a-review/rb*.mjs`，原始 JSON `rb-*.json`，截图 `_tmp/r2-2a-review/rb/<control>/`），先独立取证、再与原发现比对；根因逐条下探至源码行级（校验类三条先查 `docs/handbook/quick-reference.md` 的 ValidationScopeRuntime/FormRuntime 契约再读源码）。未采信任何原文数据。
 - **总判定**: **13 保留 / 0 降级 / 0 驳回**；其中 3 条（B1-40、A9-42、A9-60）的**根因/量化数据按本轮取证做了实质修正**（详见逐条），2 条（A9-41、F4-102）根因位置精化。另发现"走查 fixture 契约外键名静默失效"家族性结论（见 §附注 1）。
 
 ## §0 汇总表

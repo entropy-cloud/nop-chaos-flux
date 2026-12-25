@@ -33,7 +33,7 @@ verify: [flux-dir, full-check]
 ## Task Route
 
 - Type: `implementation-only change`（测试套件语义改写 + driver API 删除 + 门禁基线收口）
-- Owner Docs: docs/research/2026-11-17-flux-test-backend-design.md（§5.5 续表 E5）、docs/research/2026-11-17-flux-debugger-roadmap.md、docs/testing/e2e-baseline-ledger.md、docs/references/e2e-migration-handbook.md
+- Owner Docs: docs/research/2026-11-17-flux-test-backend-design.md（§5.5 续表 E5）、docs/research/2026-11-17-flux-debugger-roadmap.md、docs/testing/e2e-baseline-ledger.md、docs/handbook/e2e-migration-handbook.md
 - Skill Selection Basis: Skill none
 
 ## Infrastructure And Config Prereqs
@@ -96,7 +96,7 @@ Exit Criteria:
 
 > 〔2026-11-28 终态裁定注记〕**裁定**：Phase 3 原文 Fix 项"删 Locator/getByTestId/evaluate 兼容层 + grep 三模式零命中 + TODO 361→0"经 Waves 1–13 逐 site 实测证据裁定**不可达且不可执行**——真实输入句柄、条件挂载 dialog/drawer、scenario/lab/designer shell（data-cid 覆盖实测 0）、evaluate 探针面（计时/计算样式/焦点/第三方内部）均无内核语义等价物，字面删除必须违反"断言强度不降级"铁律或删除有效断言。内核语义锚扩展（缺口③ lab shell 锚、条件挂载 cid 解析、designer shell 锚）登记为 deferred kernel plan 承接，落地前诚实留白为永久白名单通道。
 
-Targets: `scripts/check-e2e-dom-assertion-gate.mjs`、`docs/references/e2e-migration-handbook.md`
+Targets: `scripts/check-e2e-dom-assertion-gate.mjs`、`docs/handbook/e2e-migration-handbook.md`
 Skill: none
 
 - [x] Fix: 门禁终态——五类目基线（visual 19/axe 5/realInput 684/crossTab 0/evaluate 1734）只减不增永久生效，脚本注释改述"永久白名单通道"（evaluate 不再表述为待清零债务）。【2026-11-28 落地】（Fix）

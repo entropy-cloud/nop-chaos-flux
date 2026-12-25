@@ -23,7 +23,7 @@
   - 15-1：`packages/flow-designer-core/src/tree-session-impl.ts:310-311` relayoutTree 用两次全文档 JSON.stringify 做变更检测。
   - 15-2：`packages/flow-designer-core/src/core/shell-controls.ts:17-24` clampShellWidth 对 NaN 无防护（`Math.max(NaN, min) === NaN`）+ `packages/flow-designer-renderers/src/designer-action-provider.ts:447-453` typeof number 放行 NaN。
   - 15-3：`packages/flux-renderers-scheduling/src/barcode-input/utils/prepare-wasm-utils.ts:3` `DEFAULT_WASM_URL = 'https://unpkg.com/...'` 硬编码第三方 CDN；fetcher 注入已强制（无注入即 throw，fail-closed），live 路径仅 schema 提供 wasmUrl 才调用。
-  - 16-3：`docs/references/quick-reference.md:14-44` Package Directory Map 缺 flux-renderers-graph 与 flux-renderers-ai 两行。
+  - 16-3：`docs/handbook/quick-reference.md:14-44` Package Directory Map 缺 flux-renderers-graph 与 flux-renderers-ai 两行。
   - 16-4：`docs/components/timeline/design.md:27-28` 决策表「受控当前事件」「点击 seek」仍标「采纳（v2 立约，待实现）」，头部 `:3-4` 已声明 v2 实现；C5.2 卡 `docs/audits/per-component/timeline.md:44` 无 data-ownership 副作用 pass 结论被 v2 恒发推翻（CR Phase 5 修 e2e 断言，本 plan 只修设计文档文本与卡注记）。
   - 16-5：`docs/architecture/flow-designer/tree-mode.md:222` 声称「projectAndLayoutTree 不是 root export」，实际 `packages/flow-designer-core/src/index.ts:9-10` 显式导出（含 validateTreeDocument/canonicalizeTreeDocument/isJsonSafeTreePayload/resolveTreeNodeFootprint）。
   - 16-6：roadmap `:63` 组件计数 113，graph 已注册（`packages/flux-renderers-graph/src/graph-definitions.ts:6` type 'graph'）后应为 114；graph 由 G1 plan（`2026-08-04-2030-1`）独立闭环（42 单测 + 8 e2e + closure audit），非 component-audit 逐卡范围。
@@ -128,7 +128,7 @@ Exit Criteria:
 ### Phase 3 - 低成本 P2 修复落地（Fix + Proof）
 
 Status: completed
-Targets: `packages/flux-renderers-data/src/__tests__/g5-g12-g17-data-lifecycle.test.tsx`、`packages/flux-action-core/src/__tests__/action-core.test.ts`、`docs/references/quick-reference.md`、`docs/components/timeline/design.md`、`docs/audits/per-component/timeline.md`、`docs/backlog/component-audit-roadmap.md`、`docs/plans/453-dingflow-single-tree-layout-unification-plan.md`、`docs/references/terminology.md`、`packages/flux-renderers-scheduling/src/barcode-input/utils/prepare-wasm-utils.ts`（按 R2 裁决）
+Targets: `packages/flux-renderers-data/src/__tests__/g5-g12-g17-data-lifecycle.test.tsx`、`packages/flux-action-core/src/__tests__/action-core.test.ts`、`docs/handbook/quick-reference.md`、`docs/components/timeline/design.md`、`docs/audits/per-component/timeline.md`、`docs/backlog/component-audit-roadmap.md`、`docs/plans/453-dingflow-single-tree-layout-unification-plan.md`、`docs/references/terminology.md`、`packages/flux-renderers-scheduling/src/barcode-input/utils/prepare-wasm-utils.ts`（按 R2 裁决）
 
 - Item Types: `Fix | Proof | Decision`
 

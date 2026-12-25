@@ -23,7 +23,7 @@ Resolve all 18 confirmed actionable findings (15 P2, 3 P3) from the 2026-07-23 m
 - Fix all 15 P2 findings across BarcodeInput, Gantt, Kanban, Calendar, CSS, and docs.
 - Fix all 3 actionable P3 findings.
 - `pnpm --filter @nop-chaos/flux-renderers-scheduling typecheck && build && lint && test` passes after remediation.
-- `docs/references/quick-reference.md` updated with scheduling package entry.
+- `docs/handbook/quick-reference.md` updated with scheduling package entry.
 
 ## Non-Goals
 
@@ -37,7 +37,7 @@ Resolve all 18 confirmed actionable findings (15 P2, 3 P3) from the 2026-07-23 m
 ### In Scope
 
 - Fix F01–F18 as defined in the audit findings.
-- Update `docs/references/quick-reference.md` with `flux-renderers-scheduling` entry.
+- Update `docs/handbook/quick-reference.md` with `flux-renderers-scheduling` entry.
 
 ### Out Of Scope
 
@@ -123,7 +123,7 @@ Exit Criteria:
 ### Phase 4 - Performance & Documentation
 
 Status: completed
-Targets: `packages/flux-renderers-scheduling/src/calendar/utils/calendar-layout-utils.ts`, `docs/references/quick-reference.md`
+Targets: `packages/flux-renderers-scheduling/src/calendar/utils/calendar-layout-utils.ts`, `docs/handbook/quick-reference.md`
 
 - Item Types: `Fix` (all items)
 
@@ -150,7 +150,7 @@ Exit Criteria:
 - [x] All Phase Exit Criteria satisfied — no in-scope item remains unchecked
 - [x] No findings silently downgraded to deferred or follow-up
 - [x] `docs/audits/2026-07-23-0714-multi-audit-scheduling.md` status updated to `closed`
-- [x] `docs/references/quick-reference.md` synced to live baseline
+- [x] `docs/handbook/quick-reference.md` synced to live baseline
 - [x] By independent sub-agent (fresh session) executed closure-audit completed and recorded
 - [x] `pnpm --filter @nop-chaos/flux-renderers-scheduling typecheck`
 - [x] `pnpm --filter @nop-chaos/flux-renderers-scheduling build`

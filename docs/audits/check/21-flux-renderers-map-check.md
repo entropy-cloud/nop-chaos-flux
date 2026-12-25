@@ -1,7 +1,7 @@
 # 21 flux-renderers-map 实现代码检查报告
 
 - 检查日期：2026-08-20
-- 范围：`packages/flux-renderers-map/src/` 排除 `*.test.*` 与 `__tests__` 后共 11 个文件约 1589 行（index.ts / schemas.ts / map-renderer.tsx / map-renderer-definitions.ts / map-layer-manager.ts / map-ol-loader.ts / map-data.ts / map-color.ts / use-map-geojson.ts / styles.css / test-support.ts；另有 `map-data/*.json` 内建边界数据与 `test-support/ol-fake.ts` 测试替身）。**精读覆盖率 100%**（按文件）。技术栈核实：包装 **OpenLayers（ol ^10.10.0）**，经 `map-ol-loader.ts` 动态 import 懒加载，非 leaflet/百度/高德。除源码外核对了 `docs/references/quick-reference.md`、`flux-core` 的 `RendererEventHandler`/`ActionResult`/`RendererDefinitionShape` 类型、`flux-react` 的 `resolveRendererSlotContent`/`createLazyRendererComponent`、`flux-runtime/node-runtime.ts` 的 props 解析缓存、`flux-i18n` zh-CN/en-US locale、`apps/playground/src/styles.css`（CSS 变量与样式接入），以及 **`node_modules/ol` 实际实现**（Map.js 的 ResizeObserver、View.fit 的空 extent 断言、GeoJSON.js 的 null geometry 处理、extent.js 的 isEmpty）——F-01/F-06 的关键证据均来自 OL 源码核实。
+- 范围：`packages/flux-renderers-map/src/` 排除 `*.test.*` 与 `__tests__` 后共 11 个文件约 1589 行（index.ts / schemas.ts / map-renderer.tsx / map-renderer-definitions.ts / map-layer-manager.ts / map-ol-loader.ts / map-data.ts / map-color.ts / use-map-geojson.ts / styles.css / test-support.ts；另有 `map-data/*.json` 内建边界数据与 `test-support/ol-fake.ts` 测试替身）。**精读覆盖率 100%**（按文件）。技术栈核实：包装 **OpenLayers（ol ^10.10.0）**，经 `map-ol-loader.ts` 动态 import 懒加载，非 leaflet/百度/高德。除源码外核对了 `docs/handbook/quick-reference.md`、`flux-core` 的 `RendererEventHandler`/`ActionResult`/`RendererDefinitionShape` 类型、`flux-react` 的 `resolveRendererSlotContent`/`createLazyRendererComponent`、`flux-runtime/node-runtime.ts` 的 props 解析缓存、`flux-i18n` zh-CN/en-US locale、`apps/playground/src/styles.css`（CSS 变量与样式接入），以及 **`node_modules/ol` 实际实现**（Map.js 的 ResizeObserver、View.fit 的空 extent 断言、GeoJSON.js 的 null geometry 处理、extent.js 的 isEmpty）——F-01/F-06 的关键证据均来自 OL 源码核实。
 - 结论概览：**P0 x0 / P1 x3 / P2 x5 / P3 x9**。总体评价：该包架构分层清晰（纯数据构建 map-data / 纯色阶 map-color / OL 装配 map-layer-manager / React 编排 map-renderer / action 加载 use-map-geojson），渲染器契约面（props.props/meta/regions/events/helpers、latestRef 事件镜像、i18n key 双语齐全、无 store 直连、无 BEM、Button/Spinner 用 ui 组件）**全部合规**；懒加载 OL + 错误占位、dev warn、in-flight 去重、LRU 缓存等防御都有意识地做了。**问题集中在三处**：(1) 自动 fit 视图对空 extent 无守卫，OL 断言直接在 effect 内抛错（P1 F-01）；(2) 底图瓦片源在每次数据/样式更新时被无条件重建，全量瓦片重载（P1 F-02）；(3) `mapVisible` 把外部 `loading` 翻转纳入门控，导致地图实例在每次刷新周期整体销毁重建，与代码自述的"无 remount 契约"相矛盾（P1 F-03）。另有一个部署面缺口：全仓未导入 `ol/ol.css`，默认 zoom 控件无定位（P2 F-06）。
 
 ## P0 缺陷
@@ -286,7 +286,7 @@
 
 1. **结构清点**：`ls packages/flux-renderers-map/src/` + `wc -l` 确认 11 个实现文件 1589 行；`package.json` 确认底图为 `ol ^10.10.0`（非 leaflet/百度/高德），lazy chunk + styles.css 子路径导出。
 2. **精读**：全部 11 文件逐行读完（含 styles.css 与 test-support.ts；test-support.ts 为测试脚手架，仅核对契约不影响结论）。
-3. **契约核对**（对照 `docs/references/quick-reference.md` 与 flux-core/flux-react 源码）：
+3. **契约核对**（对照 `docs/handbook/quick-reference.md` 与 flux-core/flux-react 源码）：
    - `RendererEventHandler = (event?: unknown, ctx?: Partial<ActionContext>) => Promise<ActionResult>`（renderer-core.ts:174-177）——map-renderer.tsx:287-291 调用形态匹配；
    - `ActionResult.ok/data/error`（actions.ts:276+）——use-map-geojson.ts 消费正确；
    - `resolveRendererSlotContent(props, 'empty', { fallback })`（render-nodes.tsx:206）签名匹配；

@@ -23,7 +23,7 @@
 - 40 条 P2 findings 全部未处理；本计划承接其中 test-quality / docs / cleanup 共约 21 条。
 - **本次起草已 live 核对的确认漂移**：
   - **#33/#34/#35** design-renderer.md §11 + design-architecture.md §11 文件树漂移（**经 live 复核，比 backlog 描述更细**）：`renderer/hooks/` 目录**真实存在**，含 `use-editor-engine.ts` + `use-editor-handles.ts`（2 个真实）；phantom 仅 `use-editor-session.ts` / `use-editor-events.ts`（2 个，其职责已折叠进 use-editor-engine.ts）。此外两处 §11 树还**遗漏/错位**：`scada-editor-canvas.tsx`（live 在 `editor/` 顶层，文档画在 `renderer/` 下）、`renderer/editor-engine.ts` + `renderer/editor-errors.ts`（live 存在但树缺）、`editor-working-helpers.ts`（#35，存在但缺登）、`runtime-factories.ts`/`connection-wiring.ts`/`test-handle-factory.ts`/`toolbox-runtime.ts`（顶层，树缺）。权威 live 树见 Phase 2。✅ live 确认漂移
-  - **#36** `docs/references/quick-reference.md:827` 经 plan {2} owner-doc 同步后已列 editor 失败码 7 项，但 drift 是**双向**的：`not-visible`/`destroyed` 不在 `editor-errors.ts` registry，而 `duplicate-id`/`invalid-patch`/`empty-selection`/`no-undo`/`no-redo` 等 registry 码缺失于文档。须复核。✅ live
+  - **#36** `docs/handbook/quick-reference.md:827` 经 plan {2} owner-doc 同步后已列 editor 失败码 7 项，但 drift 是**双向**的：`not-visible`/`destroyed` 不在 `editor-errors.ts` registry，而 `duplicate-id`/`invalid-patch`/`empty-selection`/`no-undo`/`no-redo` 等 registry 码缺失于文档。须复核。✅ live
 - **test-quality 现状**（backlog #22–#28，**经 live 复核**）：#22（editor.move 几何）+ #23（group/ungroup mutation）**已由已 closed 的 plan `2026-08-07-1835-2` Phase 5 / P1-12 重写**为断言真实几何（`toBe(321)`/`toBe(198)`）与真实 mutation（group 节点 + children 长度）——**不重复重写**，仅 Proof 复核确认仍强。**仍弱**：#24（toolbox status-message i18n 未验证文本）、#25（toolbox runtime-call 止于被调用）、#26（inspector onChange 止于 patch defined）、#27（e2e coalesce 依赖真实 Date.now）、#28（connection linkage 坐标未复核）。
 - **cleanup 现状**：#20 canvas/inspector/palette 共 12 处冗余手写 `useMemo`/`useCallback`（React Compiler 处理；`use-editor-engine.ts` 的 2 个 load-bearing 保留）；#39 ESLint `max-lines`(710) 已配但不对 `use-editor-engine.ts` 触发（`check:oversized-code-files` 已兜底）。
 
@@ -137,7 +137,7 @@ Exit Criteria:
 ### Phase 3 - 公共面错误码与文档同步
 
 Status: completed
-Targets: `docs/references/quick-reference.md`、`flux-guide/design-patterns/scada-editor.md`、`docs/components/industrial-hmi-editor/design-renderer.md`（§8.5.2）
+Targets: `docs/handbook/quick-reference.md`、`flux-guide/design-patterns/scada-editor.md`、`docs/components/industrial-hmi-editor/design-renderer.md`（§8.5.2）
 
 - Item Types: `Fix`
 

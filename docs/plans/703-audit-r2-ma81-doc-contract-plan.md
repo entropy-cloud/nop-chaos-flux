@@ -8,12 +8,12 @@
 
 ## Purpose
 
-文档契约审计：`check:active-doc-code-anchors` 扫描；`docs/architecture/` + `docs/references/quick-reference.md` + `flux-guide/` 抽样对照 live code（四问评估：准确/强契约/决策质量/时效）；漂移按 source-of-truth 裁决；产出 arm2 报告并登记 arm2-index；零入库变更（含文档——只审不改）。
+文档契约审计：`check:active-doc-code-anchors` 扫描；`docs/architecture/` + `docs/handbook/quick-reference.md` + `flux-guide/` 抽样对照 live code（四问评估：准确/强契约/决策质量/时效）；漂移按 source-of-truth 裁决；产出 arm2 报告并登记 arm2-index；零入库变更（含文档——只审不改）。
 
 ## Current Baseline（2026-10-23 live，HEAD `3a2671457`）
 
 - **扫描器**：`check:active-doc-code-anchors`（路径存在性检查器；**无 M0 在册基线**——本批实测值为首轮基线）。
-- **文档域**：`docs/architecture/`（含本批已立案的 dashboard §10 缺口/gantt §10 同步——MA7.3 P3 引用）、`docs/references/quick-reference.md`、`flux-guide/`。
+- **文档域**：`docs/architecture/`（含本批已立案的 dashboard §10 缺口/gantt §10 同步——MA7.3 P3 引用）、`docs/handbook/quick-reference.md`、`flux-guide/`。
 - **执行状态**：roadmap MA8.1 `todo`；arm2-index MA8.1 行 `—`。
 - **在案勘误（本批修复）**：MA7.3 收口提交（3a2671457）之 roadmap `done` 翻转被并发线陈旧快照在提交前回写覆盖（HEAD 实录 `planned`）——closure review m3 发现；修复随本批提交（行 surgery + 回读），此后 Serial 序不再是 residual。
 

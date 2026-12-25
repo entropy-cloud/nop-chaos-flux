@@ -72,7 +72,7 @@
 
 ### [维度03-05] quick-reference.md 把 flux-bundle npm 名误记为 @nop-chaos/flux-bundle
 
-- **文件**: `docs/references/quick-reference.md:30` vs `packages/flux-bundle/package.json:2`
+- **文件**: `docs/handbook/quick-reference.md:30` vs `packages/flux-bundle/package.json:2`
 - **严重程度**: P2（与维度 16-01 同源，合并为 AUDIT-22，最终 P3）
 - **现状**: 实际 npm 名是 `@nop-chaos/flux`；同仓 audit-tooling.md 已正确。host 按误名安装会找不到包。
 - **复核状态**: 与维度 16 合并去重 → AUDIT-22。

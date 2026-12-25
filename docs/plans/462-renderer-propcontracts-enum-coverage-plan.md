@@ -98,7 +98,7 @@ function validateKnownPropValue(schema, renderer, key, ...) {
 | G8  | 给 `flux-renderers-dashboard` 注册 card / panel / tile 的 union/literal 字段。                                                                                                                                                                                    |
 | G9  | 写一个具体回归测试：`flex.direction: "col"` 在 strict mode 下报 `invalid-property-value`，message 列出 `'row'                                                                                                                                                     | 'column' | 'row-reverse' | 'column-reverse'` 全部 4 个 option。 |
 | G10 | `docs/architecture/renderer-runtime.md` 增加「propContracts 规范」一节：什么时候必须加、推荐 shape 模板、新增 union 字段的 checklist。                                                                                                                            |
-| G11 | `docs/references/quick-reference.md` 增加 enum/literal propContract 范式。                                                                                                                                                                                        |
+| G11 | `docs/handbook/quick-reference.md` 增加 enum/literal propContract 范式。                                                                                                                                                                                          |
 
 ## Non-Goals
 
@@ -206,7 +206,7 @@ function validateKnownPropValue(schema, renderer, key, ...) {
   - 什么时候必须加：所有 union / literal / boolean / number / string 字段
   - 推荐 shape 模板
   - 错误信息范例
-- `docs/references/quick-reference.md`：增加 enum/literal propContract 范式
+- `docs/handbook/quick-reference.md`：增加 enum/literal propContract 范式
 - `docs/architecture/flux-compiler.md`（如果存在）：增加 audit 流程
 - `docs/logs/2026/08-23.md`：收口记录
 
@@ -430,18 +430,18 @@ Exit Criteria:
 ### Phase 9 - 文档 + 治理
 
 Status: completed
-Targets: `docs/architecture/renderer-runtime.md` + `docs/references/quick-reference.md` + `docs/logs/2026/08-23.md`
+Targets: `docs/architecture/renderer-runtime.md` + `docs/handbook/quick-reference.md` + `docs/logs/2026/08-23.md`
 
 - Item Types: `Follow-up`
 - [x] `docs/architecture/renderer-runtime.md`：新增 `### propContracts Coverage Discipline (plan 462)` 一节（~110 行）— 5 条 checklist + 4 个 canonical shape template + 14 个包 coverage table + live audit gate
-- [x] `docs/references/quick-reference.md`：新增 `## propContracts enum/literal pattern (plan 462)` 一节（~60 行）— 完整 TypeScript 范例 + 错误信息范例 + 不要注册 region/event 提醒
+- [x] `docs/handbook/quick-reference.md`：新增 `## propContracts enum/literal pattern (plan 462)` 一节（~60 行）— 完整 TypeScript 范例 + 错误信息范例 + 不要注册 region/event 提醒
 - [x] `docs/logs/2026/08-23.md`：本 plan 收口记录（~180 行）
 - [x] `_tmp/ai-check/survey-propcontracts.mjs` 决定不迁到 `scripts/`（避免新增治理入口；audit 信息已通过 vitest 输出实时可见）
 
 Exit Criteria:
 
 - [x] `docs/architecture/renderer-runtime.md`「propContracts Coverage Discipline」一节存在且完整
-- [x] `docs/references/quick-reference.md` 范式存在
+- [x] `docs/handbook/quick-reference.md` 范式存在
 - [x] `docs/logs/2026/08-23.md` 收口记录存在
 
 ## Draft Review Record
@@ -463,7 +463,7 @@ Exit Criteria:
 - [x] audit 报告显示 7 个目标 package（basic / ai / mobile / scheduling / form / content / dashboard）的 propContracts 覆盖率显著提升（basic ~80% / ai 100% / mobile 100% / scheduling 100% / form 50%+ / content 27%+ / dashboard 100%）
 - [x] `flex-direction-col-rejection.test.ts` + `renderer-prop-coverage-audit.test.ts` 在 CI 全过
 - [x] 所有 in-scope confirmed contract drift 已收敛（无新发现的 propContracts 漏配）
-- [x] 受影响的 owner docs 已同步到 live baseline：`docs/architecture/renderer-runtime.md` + `docs/references/quick-reference.md` + `docs/logs/2026/08-23.md`
+- [x] 受影响的 owner docs 已同步到 live baseline：`docs/architecture/renderer-runtime.md` + `docs/handbook/quick-reference.md` + `docs/logs/2026/08-23.md`
 - [x] 不存在被静默降级到 deferred / follow-up 的 in-scope contract drift
 - [ ] 由独立子 agent（fresh session）执行的 closure-audit 已完成并记录证据；执行 session 不得自审勾选本项（见 §Closure Audit Evidence）
 - [x] `pnpm typecheck`（per-package 已绿；全量 `pnpm typecheck` 显示 5 个 pre-existing 错误均来自 master HEAD — 3 个 ImportMeta `'env'` property + 2 个 CSS side-effect import 缺失；本 plan 未引入新错误）
@@ -537,7 +537,7 @@ Closure Audit Evidence:
 **Modified（14）：**
 
 - `docs/architecture/renderer-runtime.md`（+110 行 §propContracts Coverage Discipline）
-- `docs/references/quick-reference.md`（+60 行 §propContracts enum/literal pattern）
+- `docs/handbook/quick-reference.md`（+60 行 §propContracts enum/literal pattern）
 - `docs/examples/user-management-schema.md`（3 处 `text.label` 删除 — 文档 typo）
 - `packages/flux-compiler/src/schema-compiler/shape-validation-node-fields.ts`（+1 行 `!key.startsWith('data-')` 豁免）
 - `packages/flux-renderers-basic/src/basic-renderer-definitions.ts`（+14 行 spread 5 个 contract 引用）

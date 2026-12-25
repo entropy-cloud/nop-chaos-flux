@@ -47,7 +47,7 @@ verify: [typecheck, build, lint, test, check, bench, e2e]
 
 - Type: `verification or audit work`
 - Owner Docs: `docs/architecture/state-management-kernel.md`（§5.1/§6/§6.5）、`docs/architecture/performance-design-requirements.md`（M5-prereq Benchmark Contract）、`docs/roadmaps/state-management-kernel-roadmap.md`（Cross-Cutting 验收口径）
-- Skill Selection Basis: `docs/age-guides/plan-authoring-and-execution.md`（ledger 格式 + scoped verification 披露纪律）；e2e 运行细节按 `docs/references/e2e-test-diagnostic-guide.md`。
+- Skill Selection Basis: `docs/age-guides/plan-authoring-and-execution.md`（ledger 格式 + scoped verification 披露纪律）；e2e 运行细节按 `docs/handbook/e2e-test-diagnostic-guide.md`。
 
 ## Infrastructure And Config Prereqs
 

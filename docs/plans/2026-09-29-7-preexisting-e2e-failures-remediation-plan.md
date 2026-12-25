@@ -15,7 +15,7 @@
 - 9 个 spec 文件全部在位（路径核对于 2026-09-29，spec 文件在 b53d2eeca 后零提交）；无任何 plan 认领（09-28-5/6 显式移交）。
 - 既有 watch-only 终态清单为 **gantt-perf×2 + kanban-perf×1**（docs/logs/2026/08-09.md，主屏 50Hz rAF 环境上限）——与本清单不同族，不重开。
 - e2e 基线（2026-08-09 DV）：1086 passed / 43 skipped / 3 failed（gantt-perf watch-only 族）——本清单为其后新增的回归。
-- 诊断指南：`docs/references/e2e-test-diagnostic-guide.md`。
+- 诊断指南：`docs/handbook/e2e-test-diagnostic-guide.md`。
 
 ## Goals
 
@@ -46,10 +46,10 @@
 
 > 本 plan 的对象即失败路径本身；执行期每个用例分类记录于 `## Execution Plan` 的裁定表。
 
-| 可测场景编号 | 触发 | 行为 | 可重试 | 用户可见表现 |
-| --- | --- | --- | --- | --- |
-| per-spec triage | 逐 spec 复跑 | 每用例分类 Fix/Adjudicate，记录失败签名与根因 | 是 | 无 |
-| fix-regression | 产品缺陷修复 | 既有用例转绿 + 根因注记；如属非平凡 bug 按 Bug Fix Rule 评估 docs/bugs/ | 是 | 对应产品行为修复 |
+| 可测场景编号    | 触发         | 行为                                                                    | 可重试 | 用户可见表现     |
+| --------------- | ------------ | ----------------------------------------------------------------------- | ------ | ---------------- |
+| per-spec triage | 逐 spec 复跑 | 每用例分类 Fix/Adjudicate，记录失败签名与根因                           | 是     | 无               |
+| fix-regression  | 产品缺陷修复 | 既有用例转绿 + 根因注记；如属非平凡 bug 按 Bug Fix Rule 评估 docs/bugs/ | 是     | 对应产品行为修复 |
 
 ## Test Strategy
 
@@ -111,17 +111,17 @@ Exit Criteria:
 
 复跑结论：**14 个移交失败用例全部达到终态：11 landed + 3 watch-only**（gantt resize-right + stripe×2 为 watch-only；popover 3 例全 landed，但其中 1 例首跑 retry 恢复——该 flake 非移交失败用例，另登记 residual，使 residual 登记合计 4 条）。无产品缺陷残留。
 
-| Spec | 用例 | 复跑现状 | 分类 | 处置 |
-| --- | --- | --- | --- | --- |
-| table-popover | ×3 | 3 passed（首跑 1 例 retry 恢复；复跑 3/3 稳定） | landed | 移交后批次修复（plan 4 form-a11y / plan 5 系列）覆盖 |
-| stripe-replica-visual | ×2 | 2 次 run 均 retry 恢复后 passed（持续 flaky 特征） | adjudicated watch-only | 环境时序 flake（并行负载下 mock endpoint 时序）；非产品缺陷——retry 全绿、断言面未变 |
-| table-column-width-layout | ×2 | 2 passed 稳定 | landed | 同上（批次修复覆盖） |
-| table-density | ×1 | passed 稳定 | landed | 同上 |
-| gantt-bars-and-links | 15/15 passed（单跑 3 轮：pass/flaky 恢复/pass；3-spec 并行负载下 resize-right 曾连续两次失败） | 全绿但 resize-right 判定 watch-only | **adjudicated watch-only**（非 landed——见下） | pre-baseline 对照（worktree @92be6e58d，vite 别名按 import.meta.url 相对解析即测批次前源码）复现同一失败 → 批次前既有负载时序 flake，非 Plan 1 回归 |
-| layout-family-enhancements | 9/9 passed | 全绿 | landed | 批次修复覆盖 |
-| word-editor-template-expr | 7/7 passed | 全绿 | landed | 批次修复覆盖 |
-| crud-list-mode | ×2 | passed（随 13 用例批通过） | landed | 批次修复覆盖 |
-| c6-2-host-surfaces | 7/7 passed | 全绿 | landed | 批次修复覆盖 |
+| Spec                       | 用例                                                                                           | 复跑现状                                           | 分类                                          | 处置                                                                                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| table-popover              | ×3                                                                                             | 3 passed（首跑 1 例 retry 恢复；复跑 3/3 稳定）    | landed                                        | 移交后批次修复（plan 4 form-a11y / plan 5 系列）覆盖                                                                                                |
+| stripe-replica-visual      | ×2                                                                                             | 2 次 run 均 retry 恢复后 passed（持续 flaky 特征） | adjudicated watch-only                        | 环境时序 flake（并行负载下 mock endpoint 时序）；非产品缺陷——retry 全绿、断言面未变                                                                 |
+| table-column-width-layout  | ×2                                                                                             | 2 passed 稳定                                      | landed                                        | 同上（批次修复覆盖）                                                                                                                                |
+| table-density              | ×1                                                                                             | passed 稳定                                        | landed                                        | 同上                                                                                                                                                |
+| gantt-bars-and-links       | 15/15 passed（单跑 3 轮：pass/flaky 恢复/pass；3-spec 并行负载下 resize-right 曾连续两次失败） | 全绿但 resize-right 判定 watch-only                | **adjudicated watch-only**（非 landed——见下） | pre-baseline 对照（worktree @92be6e58d，vite 别名按 import.meta.url 相对解析即测批次前源码）复现同一失败 → 批次前既有负载时序 flake，非 Plan 1 回归 |
+| layout-family-enhancements | 9/9 passed                                                                                     | 全绿                                               | landed                                        | 批次修复覆盖                                                                                                                                        |
+| word-editor-template-expr  | 7/7 passed                                                                                     | 全绿                                               | landed                                        | 批次修复覆盖                                                                                                                                        |
+| crud-list-mode             | ×2                                                                                             | passed（随 13 用例批通过）                         | landed                                        | 批次修复覆盖                                                                                                                                        |
+| c6-2-host-surfaces         | 7/7 passed                                                                                     | 全绿                                               | landed                                        | 批次修复覆盖                                                                                                                                        |
 
 ## Draft Review Record
 

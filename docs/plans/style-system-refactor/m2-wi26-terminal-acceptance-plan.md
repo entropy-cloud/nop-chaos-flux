@@ -2,7 +2,8 @@
 status: active
 mission: style-system-refactor
 work-item: M2-WI26
-verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
+verify:
+  [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
 ---
 
 # M2-WI26 终局验收与护栏终态改写（全页面视觉走查 + 登记制终态硬门禁 + waiver 类别退役）
@@ -57,7 +58,7 @@ literalColorTokens 终态值 = live 实测冻结 **2496**，永久类 (a)–(h) 
 ## Task Route
 
 - Type: `verification or audit work`（+ 门禁 schema/契约测试的实现性收尾）
-- Owner Docs: `docs/architecture/styling-system.md`, `docs/architecture/renderer-markers-and-selectors.md`, `docs/architecture/theme-compatibility.md`, `docs/references/e2e-test-diagnostic-guide.md`, `docs/testing/e2e-baseline-ledger.md`, `docs/roadmaps/style-system-refactor-roadmap.md`
+- Owner Docs: `docs/architecture/styling-system.md`, `docs/architecture/renderer-markers-and-selectors.md`, `docs/architecture/theme-compatibility.md`, `docs/handbook/e2e-test-diagnostic-guide.md`, `docs/testing/e2e-baseline-ledger.md`, `docs/roadmaps/style-system-refactor-roadmap.md`
 - Skill Selection Basis: 无匹配 skill（`Skill: none`）；走查纪律沿用 e2e-test-diagnostic-guide 与 WI20–WI23 审计 §6 先例。
 
 ## Infrastructure And Config Prereqs
@@ -96,7 +97,7 @@ Skill: none
 Exit Criteria:
 
 - [x] 全部 visual specs exit 0（或 pih adjudicated substitution 记录完整）、关键帧材料落盘 `_tmp/wi26/`、走查结论表零意外项。
-- [x] `docs/references/e2e-test-diagnostic-guide.md` 无需更新（行为无变化；若 `--video` 用法有新先例价值，记录推迟到 Phase 4 一并裁决）。
+- [x] `docs/handbook/e2e-test-diagnostic-guide.md` 无需更新（行为无变化；若 `--video` 用法有新先例价值，记录推迟到 Phase 4 一并裁决）。
 - [x] `docs/logs/` updated — satisfied by 走查执行条目（含 registered red 对账结果）。
 
 ## Phase 3 — 终态硬门禁落地（基线 → terminal register）

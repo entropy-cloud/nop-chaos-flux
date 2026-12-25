@@ -33,7 +33,7 @@ verify: [flux-dir, full-check]
 ## Task Route
 
 - Type: `implementation-only change`（测试资产迁移 + 台账文档同步）
-- Owner Docs: docs/research/2026-11-17-flux-test-backend-design.md（§5.5 台账）、docs/research/2026-11-17-flux-debugger-roadmap.md（E 轨道勘误）、docs/references/e2e-test-diagnostic-guide.md（锚点如有变化）
+- Owner Docs: docs/research/2026-11-17-flux-test-backend-design.md（§5.5 台账）、docs/research/2026-11-17-flux-debugger-roadmap.md（E 轨道勘误）、docs/handbook/e2e-test-diagnostic-guide.md（锚点如有变化）
 - Skill Selection Basis: Skill none（迁移守则已沉淀于前序 plan 与设计文档，无独立可复用 skill）
 
 ## Infrastructure And Config Prereqs

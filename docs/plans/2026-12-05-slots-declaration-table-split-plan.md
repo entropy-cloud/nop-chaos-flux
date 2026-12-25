@@ -40,7 +40,7 @@ verify: [typecheck, build, test, full-check]
 ## Task Route
 
 - Type: `architecture change`（保护区：renderer definition fields——本 plan 即 plan-first 门禁凭据；用户 2026-12-05 显式指令"执行"即人工授权落字）
-- Owner Docs: `docs/references/renderer-interfaces.md`、`docs/references/quick-reference.md`（若拆分改变文件组织叙述）
+- Owner Docs: `docs/references/renderer-interfaces.md`、`docs/handbook/quick-reference.md`（若拆分改变文件组织叙述）
 - Skill Selection Basis: 机械搬移 + 判别验证；不需要 grillme。
 
 ## Phase 1 — 逐文件拆分 + 等价判别

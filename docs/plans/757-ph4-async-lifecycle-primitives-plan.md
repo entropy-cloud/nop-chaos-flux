@@ -46,7 +46,7 @@
 - `packages/flux-core/src/utils/lifecycle/lifecycle-contracts.test.ts`（契约测试，每条不变式一个 `it`）+ `invariant-catalog.test.ts`（双向完备校验）
 - `packages/flux-core/src/index.ts`、`packages/flux-runtime/src/index.ts` 导出（向后兼容加法，plan-first 已满足）
 - `docs/audits/async-lifecycle/invariant-catalog.md`（新）
-- `docs/architecture/async-lifecycle-primitives.md`（新）、`renderer-runtime.md` Related 行、`docs/references/quick-reference.md` 速查节
+- `docs/architecture/async-lifecycle-primitives.md`（新）、`renderer-runtime.md` Related 行、`docs/handbook/quick-reference.md` 速查节
 - roadmap PH-4 回写、daily log
 
 ### Out Of Scope
@@ -106,7 +106,7 @@ Exit Criteria:
 ### Phase 3 - Docs：owner doc 与速查
 
 Status: completed
-Targets: `docs/architecture/async-lifecycle-primitives.md`、`docs/architecture/renderer-runtime.md`、`docs/references/quick-reference.md`、roadmap、daily log
+Targets: `docs/architecture/async-lifecycle-primitives.md`、`docs/architecture/renderer-runtime.md`、`docs/handbook/quick-reference.md`、roadmap、daily log
 
 - Item Types: `Fix`
 

@@ -10,7 +10,7 @@ A compact map of the live repo so agents do not rediscover structure each sessio
 | ------------------- | ---------------------------------------- | ----------------------------------------------------------- |
 | Playground app      | `apps/playground/`                       | Main dev surface; `pnpm dev` runs it                        |
 | Package sources     | `packages/*/src/index.ts`                | Every package has a single source entry                     |
-| Type lookup (quick) | `docs/references/quick-reference.md`     | Compressed types/hooks/store APIs — read this before source |
+| Type lookup (quick) | `docs/handbook/quick-reference.md`       | Compressed types/hooks/store APIs — read this before source |
 | Renderer interfaces | `docs/references/renderer-interfaces.md` | Contract index by name                                      |
 | Workspace aliases   | `vite.workspace-alias.ts`                | Maps `@nop-chaos/*` to `packages/*`                         |
 | E2E tests           | `tests/e2e/`                             | Playwright specs; config `playwright.config.ts`             |

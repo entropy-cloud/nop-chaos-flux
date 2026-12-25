@@ -24,7 +24,7 @@
 | 2   | **design.md** | `docs/components/<type>/design.md`，对齐 `docs/components/*/design.md` 12 节先例（定位/对照/renderer 定义/schema/字段分类/region/状态归属/事件句柄/数据源/样式 marker/实现拆分/风险） |
 | 3   | **example**   | `docs/components/<type>/example.json` + playground 演示路由 + **home 页入口**（经 L0 统一注册表）                                                                                     |
 | 4   | **代码**      | renderer definition + propContracts + defaultSchema + focused 单测 + e2e（canvas 类一律 Playwright 程序化断言）                                                                       |
-| 5   | **登记**      | `docs/components/examples.manifest.json`（`runtime` 数组）+ `docs/references/quick-reference.md` + `docs/components/index.md`；设计器类另加 `flux-guide/` 模式文档（SCADA E9.2 先例） |
+| 5   | **登记**      | `docs/components/examples.manifest.json`（`runtime` 数组）+ `docs/handbook/quick-reference.md` + `docs/components/index.md`；设计器类另加 `flux-guide/` 模式文档（SCADA E9.2 先例）   |
 | 6   | **i18n**      | `flux-i18n` 文案键（zh-CN/en-US）                                                                                                                                                     |
 | 7   | **审计**      | 新包/新 renderer 走 `docs/references/new-renderer-introduction-audit.md`                                                                                                              |
 | 8   | **验证**      | `pnpm typecheck / build / lint / test / check` full-green + dev log 记录 + closure audit 通过后才回写 `done`                                                                          |

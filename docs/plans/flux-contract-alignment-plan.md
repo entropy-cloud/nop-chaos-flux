@@ -33,7 +33,7 @@ verify: [typecheck, test]
 
 ## Task Route
 
-读 `docs/references/renderer-interfaces.md`（契约面）、`packages/flux-core/src/types/renderer-definition-types.ts`（声明模型）、`docs/references/quick-reference.md`；执行按 Phase 1→4 顺序，Phase 1 与 Phase 2 可并行（不同文件面）；Phase 3 需要 human 裁决逐项拍板后才能动代码。
+读 `docs/references/renderer-interfaces.md`（契约面）、`packages/flux-core/src/types/renderer-definition-types.ts`（声明模型）、`docs/handbook/quick-reference.md`；执行按 Phase 1→4 顺序，Phase 1 与 Phase 2 可并行（不同文件面）；Phase 3 需要 human 裁决逐项拍板后才能动代码。
 
 ## Infrastructure And Config Prereqs
 
@@ -92,7 +92,7 @@ verify: [typecheck, test]
 
 - [x] Fix: `docs/components/` 4 处 strict 红（`calendar/design-conflict-detection.md:99`、`crud/crud-comparative-analysis.md:300`、`data-source/design.md:37` ×2）随根因消除后复验通过。
 - [x] Add: flux-guide 受影响页面回写（`pnpm --dir flux-guide generate-types` 重生成 + 涉及默认值/事件的组件页勘误）。
-- [x] Add: 受影响组件的 owner doc（`docs/components/<name>/design.md`）与 `docs/references/quick-reference.md` 同步。
+- [x] Add: 受影响组件的 owner doc（`docs/components/<name>/design.md`）与 `docs/handbook/quick-reference.md` 同步。
 - [x] Fix: E9 延伸——cards 的 `cards:item-click`/`cards:selection-change`（cards-renderer.tsx:191,324）与 diff-view 的 `diff:hunk-expand`（diff-view-renderer.tsx:364）运行时 payload 带 type 而契约缺声明，按已裁决模式补 type literal（属共识第 3 项同模式延伸）。
 - [x] Fix: E4 连带——`packages/flux-react/src/__tests__/schema-renderer-runtime-dialogs.test.tsx` 的 openDialog args 示例对象在 fieldRules 补齐后非法，更新为合法 args（E8 发现的既有红）。
 - [x] Proof: `pnpm typecheck` exit 0（全仓）；`pnpm test` exit 0（全包）；flux-guide 双门禁 0 红。`pnpm build`/`lint`/`check` 的残余红经逐项归属均为并行会话在途文件（wi13-probe-mount.tsx、designer-editor-css-layering helpers、三个 css 文件 +6 scanner suspects）——不属于本批 diff，由其在途会话收口后自然转绿。

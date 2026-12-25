@@ -17,7 +17,7 @@
 
 先做这些事，不要直接改代码：
 1. 读 `docs/index.md`、`AGENTS.md` 和当前问题所在区域的 owner doc。
-2. 如果涉及 E2E / 页面问题，再读 `docs/references/e2e-test-diagnostic-guide.md` 和 `docs/testing/e2e-standards.md`。
+2. 如果涉及 E2E / 页面问题，再读 `docs/handbook/e2e-test-diagnostic-guide.md` 和 `docs/testing/e2e-standards.md`。
 3. 建立一个可重复执行的 feedback loop；优先 failing test、focused Playwright spec、inline `node -e` script、或 debugger API 检查。
 4. 确认复现的是用户报告的同一个问题，并最小化复现步骤。
 5. 在打点前先列 3-5 个可证伪假设，按概率排序。

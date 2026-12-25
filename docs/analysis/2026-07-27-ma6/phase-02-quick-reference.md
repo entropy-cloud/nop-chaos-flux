@@ -1,6 +1,6 @@
 # MA6 Phase 2 — quick-reference.md Audit
 
-Audited: `docs/references/quick-reference.md` (770 lines) against live source code.
+Audited: `docs/handbook/quick-reference.md` (770 lines) against live source code.
 Date: 2026-07-27
 
 ---

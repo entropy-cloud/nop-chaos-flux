@@ -67,7 +67,7 @@ after click, dialog count: 1   ← bug: dialog still visible
 - `packages/flux-renderers-form/src/__tests__/` 等已有的 dialog close 测试（如受影响）：补回归
 - `apps/playground/src/sundial-replica/sundial-replica.css`：CSS 隐藏 `[data-slot="dialog-drag-handle"]`，不影响拖拽功能
 - `tests/e2e/sundial-replica-visual.spec.ts`：增加 1 个 X-click 测试；`tests/e2e/artifacts/sundial-replica/02-workbench-trash.png` 等已有截图作为视觉基准
-- `docs/references/quick-reference.md`：补充 controlled dialog X close 行为说明
+- `docs/handbook/quick-reference.md`：补充 controlled dialog X close 行为说明
 - `docs/logs/2026/08-17.md`：本 plan 落地记录
 
 ### Out Of Scope
@@ -116,10 +116,10 @@ Targets: `apps/playground/src/sundial-replica/sundial-replica.css`
 ### Phase 3 — e2e 回归与文档
 
 Status: completed
-Targets: `tests/e2e/sundial-replica-visual.spec.ts`、`docs/references/quick-reference.md`、`docs/logs/2026/08-17.md`
+Targets: `tests/e2e/sundial-replica-visual.spec.ts`、`docs/handbook/quick-reference.md`、`docs/logs/2026/08-17.md`
 
 - [x] tests/e2e/sundial-replica-visual.spec.ts 新增 test "13 workbench — task detail dialog closes via X (plan 459 B1)"：click sundial-task-today-1 → dialog 出现；click [data-slot='dialog-close'] → waitFor [data-slot='dialog-surface'] 不存在
-- [x] `docs/references/quick-reference.md` 补充 controlled-open dialog X close 行为段
+- [x] `docs/handbook/quick-reference.md` 补充 controlled-open dialog X close 行为段
 - [x] `docs/logs/2026/08-17.md` 追加 plan 459 execution 段
 
 ### Phase 4 — 收口验证

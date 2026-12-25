@@ -49,4 +49,4 @@ renderer 的用户可见默认字符串**必须**经 `t()` 解析，不得 baked
 
 - i18n 归层边界：`docs/architecture/frontend-programming-model.md:116`
 - flux-core sink 例外：`docs/architecture/flux-core.md`（module-level state 审慎例外）
-- 表达式层：`docs/references/quick-reference.md`、`flux-formula` builtins
+- 表达式层：`docs/handbook/quick-reference.md`、`flux-formula` builtins

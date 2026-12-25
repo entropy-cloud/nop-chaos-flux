@@ -123,7 +123,7 @@ Exit Criteria:
 - [x] 无 `packages/**` 产品代码变更（V0 硬边界，`git status` 核实）
 - [x] 无 in-scope live defect 被静默降级（本 plan 无产品 defect 修复面；缺口清单中的缺陷归属 V1–V12c，非本 plan in-scope）
 - [x] focused verification 完成：`pnpm test:scripts` 70/70（含 --json 2 例先红后绿）、smoke spec 5/5 两轮复跑
-- [x] 受影响 owner docs 已同步：`docs/references/e2e-test-diagnostic-guide.md` 新增 "Visual Assertion Helpers" 节；`docs/backlog/visual-quality-roadmap.md` V0 状态已翻转；`docs/logs/2026/09-19.md` 已记录
+- [x] 受影响 owner docs 已同步：`docs/handbook/e2e-test-diagnostic-guide.md` 新增 "Visual Assertion Helpers" 节；`docs/backlog/visual-quality-roadmap.md` V0 状态已翻转；`docs/logs/2026/09-19.md` 已记录
 - [x] 由独立子 agent（fresh session）执行的 closure-audit 已完成并记录证据；执行 session 不得自审勾选本项（2026-09-19 独立 closure auditor：approved，0 Blocker / 0 Major / 3 Minor 观察，证据见 Closure 节与 `docs/logs/2026/09-19.md`）
 - [x] `pnpm typecheck`（40/40）
 - [x] `pnpm build`（40/40）

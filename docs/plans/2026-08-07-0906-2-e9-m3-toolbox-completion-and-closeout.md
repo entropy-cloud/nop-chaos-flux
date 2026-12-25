@@ -152,14 +152,14 @@ Exit Criteria:
 ### Phase 2 - E9.2 M3 收尾（benchmark 复测 + 文档收尾）
 
 Status: completed
-Targets: `docs/analysis/industrial-hmi-editor/`（benchmark 复测报告，新建）、`docs/index.md`（导航）、`docs/references/quick-reference.md`（组件表）、`flux-guide/`（design-patterns editor 篇）、`docs/components/roadmap-industrial-hmi-editor.md`（头部记录 + Phase Status）、`docs/logs/2026/`
+Targets: `docs/analysis/industrial-hmi-editor/`（benchmark 复测报告，新建）、`docs/index.md`（导航）、`docs/handbook/quick-reference.md`（组件表）、`flux-guide/`（design-patterns editor 篇）、`docs/components/roadmap-industrial-hmi-editor.md`（头部记录 + Phase Status）、`docs/logs/2026/`
 
 - Item Types: `Proof | Fix`
 
 - [x] `Proof`：编辑态 benchmark 复测——对照 `editing-envelope-2026-08-06.md §3` 五项包络裁定建议值（① 拖拽响应 fps 阈值 ≥30fps @ 选区 ≤1k primary + ≤10k extended；② 编辑操作响应延迟 <100ms；③ 覆盖物密集场景上限（选区规模）≤1k primary / ≤10k extended；④ 内存 ≤320MB；⑤ 编辑器本体 runtime 最终验证 meta-item），在 runtime 3 层 App（`apps/playground` 编辑器 demo，非 scratch）下复测编辑器本体性能（fps 矩阵 + per-call 延迟 + 内存 + 选区规模验证）；**另加测端到端指针延迟抽查**（来自 `[E1.1-sg]` watch-only residual，非 §3 ⑤，复核「大规模选区首次拖拽 simulateTarget 初始化延迟」）。产出复测报告 `docs/analysis/industrial-hmi-editor/editing-envelope-retest-<date>.md`（fps 矩阵 + 延迟 + 内存 + 与 E1.2 裁定建议值对比 + 违背项记录 + 指针延迟抽查记录）。Failure Paths `envelope-below-candidate` 若触发则标记 R7 人工确认。
 - [x] `Proof`：推进 R7 人工最终确认标记——基于复测报告，在 roadmap 头部 + 复测报告标记 R7 当前状态「E9.2 runtime 3 层 App 复测完成，数据见复测报告，待人工最终确认」（AI 产出数据 + 标记，人工最终确认阈值，不自确认）。
 - [x] `Fix`：`docs/index.md` 导航新增 editor 篇——industrial-hmi-editor 设计文档（design-\*.md 6 份）+ spike 报告 + selection-gate + editing-envelope + 各 gate review 文档索引。
-- [x] `Fix`：`docs/references/quick-reference.md` 组件表新增 `scada-editor-canvas`（renderer type + fields/events/regions/handles 摘要 + 双态隔离说明）。
+- [x] `Fix`：`docs/handbook/quick-reference.md` 组件表新增 `scada-editor-canvas`（renderer type + fields/events/regions/handles 摘要 + 双态隔离说明）。
 - [x] `Fix`：flux-guide design-patterns 新增 editor 篇（编辑态画布 schema 示例 + 双态切换 + 工具箱使用 + save/load 提交语义）。
 - [x] `Fix`：架构文档增量——roadmap「组件注册」同步核对（`examples.manifest.json` + playground registry + i18n 文案 `scada-editor-canvas` 键完整）；design-toolbox.md 实现收口标注（E9.1 落地标注）。
 - [x] `Fix`：roadmap 头部「文档共识审查记录」块新增 E9 记录条目（工具箱完整 + 撤销深化 + benchmark 复测 + 文档收尾摘要 + R7 状态推进）；daily log 记录本 plan 产出摘要。
@@ -247,7 +247,7 @@ Closure Audit Evidence:
   - 接线核对（anti-hollow）：`scada-editor-canvas.tsx:15` import EditorToolboxPanel + `:250` `props.regions.toolbox?.render(...) ?? <EditorToolboxPanel>` 真实渲染（runtime 可达）；`editor-test-handle.ts:93` `toolbox` 子句柄挂载（fit/center/zoomAt + align/distribute/toTop/toBottom + copy/cut/paste/getClipboard + exportConfig/importConfig + listSymbolLibrary）。
   - runtime 复用点不重复实现：grep 证实 toolbox 模块 import engine.fit/center/setViewport/zoomAt/getViewport + serialize/parse/validate + listScadaSymbols，无 runtime 命令面/serialize/registerScadaSymbol 重写（Failure Path `reuse-overclaim` 不触发）。
   - Phase 2 live（benchmark 复测）：`docs/analysis/industrial-hmi-editor/editing-envelope-retest-2026-08-07.md`（59 行真实数据）—— ② per-call max 13.1ms <100ms / ① 拖拽 best 50.2fps @1k ≥30fps / ④ 内存 50.2MB ≤320MB，primary 包络三项硬数字全部达标余量充足；`envelope-below-candidate` 不触发；[E1.1-sg] 指针延迟抽查记录在案（1k 首次拖拽 jank ~7.5fps、稳态 50fps，维持 watch-only residual 非阻断）。可重复命令 `npx playwright test tests/e2e/scada-editor-perf.spec.ts --workers=1`。
-  - 文档收尾 live：`docs/index.md:87` editor 篇导航 / `docs/references/quick-reference.md:822` scada-editor-canvas 组件表 / `flux-guide/design-patterns/scada-editor.md`（5632B）新增 / `docs/components/industrial-hmi-editor/design-toolbox.md:5` E9.1 实现收口标注 / `docs/components/examples.manifest.json:64` runtime 数组含 scada-editor-canvas。
+  - 文档收尾 live：`docs/index.md:87` editor 篇导航 / `docs/handbook/quick-reference.md:822` scada-editor-canvas 组件表 / `flux-guide/design-patterns/scada-editor.md`（5632B）新增 / `docs/components/industrial-hmi-editor/design-toolbox.md:5` E9.1 实现收口标注 / `docs/components/examples.manifest.json:64` runtime 数组含 scada-editor-canvas。
   - roadmap 同步：`docs/components/roadmap-industrial-hmi-editor.md:3` 最后更新 2026-08-07 E9 + R7 待人工确认 / `:33` E9 记录条目 / `:70` Phase Status E9=planned（→ done 留待 E10 gate + closure-audit，本 plan closure-audit 现已通过；roadmap Phase Status E9 → done 的最终回写属 E10 gate 范围，对齐 roadmap 注释「→ done 留待 E10 gate + closure-audit」）。
   - daily log：`docs/logs/2026/08-07.md:3` E9 M3 工具箱完整 + 收尾记录条目。
   - workspace full-green：Closure Gates 记录 typecheck/build 32/32 ✓ + lint（turbo 32/32 ✓，`check-i18n-keys` 为预先存在 workspace 级 failure，经 git stash + checkout E8 commit d9763c63 核实 E9 新增 0 个 `flux.*` 键，非 E9 引入/范围）+ test 59/59 ✓（industrial 89 files / 1199 tests，coverage 90.25% branches ≥ 90% threshold）。

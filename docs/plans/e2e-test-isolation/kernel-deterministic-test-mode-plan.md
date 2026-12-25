@@ -8,7 +8,7 @@ verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests]
 # kernel-deterministic-test-mode Deterministic Kernel Test Mode (Animation Finish + Timer Guard)
 
 > Source: 2026-12-20 replication-red-fixing session (docs/logs/2026/12-20.md): the headless flux-test kernel freezes the CSS animation timeline (getAnimations currentTime stuck at 0/17ms) and throttles page timers into ~3s bursts. Root fixes landed this session only as per-component PRODUCT patches (packages/ui dialog.tsx / drawer.tsx / sheet.tsx, packages/flux-react dialog-host.tsx — commit 31afd99dd). One registered red stays open precisely because of this: replication-ai-ticket-console case 8 (drawer+dialog vanish in a millisecond window after dialog re-open, page setInterval running in ~3s bursts, suspected surface-stack batched close under timer bursts).
-> Related: docs/logs/2026/12-20.md（ai-ticket case-8 / wms dialog displacement / doc-ocr zombie mask 三条实证链）; docs/references/e2e-test-diagnostic-guide.md; docs/plans/2026-06-21-1345-3-e2f-surface-family-unified-closure-plan.md
+> Related: docs/logs/2026/12-20.md（ai-ticket case-8 / wms dialog displacement / doc-ocr zombie mask 三条实证链）; docs/handbook/e2e-test-diagnostic-guide.md; docs/plans/2026-06-21-1345-3-e2f-surface-family-unified-closure-plan.md
 
 ## Current Baseline
 
@@ -42,7 +42,7 @@ verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests]
 ## Task Route
 
 - Type: `app-layer design change`（kernel/driver test-infrastructure design change）
-- Owner Docs: docs/references/e2e-test-diagnostic-guide.md, docs/architecture/flux-runtime-module-boundaries.md, docs/logs/2026/12-20.md
+- Owner Docs: docs/handbook/e2e-test-diagnostic-guide.md, docs/architecture/flux-runtime-module-boundaries.md, docs/logs/2026/12-20.md
 - Skill Selection Basis: `git` skill only if commits are prepared (coordinator commits; this plan does not commit)
 
 ## Test Strategy
@@ -113,13 +113,13 @@ Exit Criteria:
 
 ## Phase 4 — Payoff gate: ai-ticket convergence + regression + migration adjudication
 
-Targets: `tests/e2e/flux/replication-ai-ticket-console.flux-spec.ts`, `docs/references/e2e-test-diagnostic-guide.md`
+Targets: `tests/e2e/flux/replication-ai-ticket-console.flux-spec.ts`, `docs/handbook/e2e-test-diagnostic-guide.md`
 Skill: none
 
 - [x] Proof: enable the mode for `replication-ai-ticket-console` (spec export `kernelTestPolicy`) and rerun to convergence (≥2 consecutive green runs). "Fixed" means EITHER: (a) case 8 green under the mode with the animation/timer policies active, OR (b) spec still red but the Phase 3 trace identifies the precise root cause with a filed successor fix item (registered in Deferred or a new local work item) — the red may only remain open with a mechanism-level diagnosis, not the current black-box suspicion.
 - [x] Fix: if (a), apply the minimal spec/fix the diagnosis demands (may include fixing the batched-close or isTopmost defect in dialog-host/surface-runtime under the mode's evidence); if the root cause is a product defect, the fix must pass with the mode ON and stay safe with the mode OFF.
 - [x] Proof (regression): full existing suites unaffected with mode off — `pnpm --filter @nop-chaos/flux-test-server test`, `pnpm --filter @nop-chaos/flux-test-driver test`, `pnpm --filter @nop-chaos/flux-runtime test`, plus one existing visual/interaction spec spot-run (e.g. `replication-doc-ocr-workbench`, mode off) unchanged.
-- [x] Add: `docs/references/e2e-test-diagnostic-guide.md` section — how to enable the mode (launcher global + spec export), what `ft.testMode` exposes, how to read the surface/timer traces.
+- [x] Add: `docs/handbook/e2e-test-diagnostic-guide.md` section — how to enable the mode (launcher global + spec export), what `ft.testMode` exposes, how to read the surface/timer traces.
 - [x] Decision: migration adjudication output — evaluate removal feasibility of ONLY the animation-equivalence patches (dialog.tsx:149 `animationDuration` + data-closed pointer guards dialog.tsx:112-122 / drawer.tsx:116-126 / sheet.tsx:79-87) against Phase 2 equivalence evidence; record verdict in Deferred But Adjudicated (removal happens in a successor plan only after the mode is proven; patches stay until then). The dialog-host.tsx:319 maxHeight clamp is a LAYOUT fix with its own evidence and is explicitly carved OUT of this adjudication (it is evaluated only against its own layout overflow cases, independent of this mode). Default-on adoption likewise recorded as Deferred with its reopening event (mode proven on the replication-5 family + one visual suite).
 
 Exit Criteria:

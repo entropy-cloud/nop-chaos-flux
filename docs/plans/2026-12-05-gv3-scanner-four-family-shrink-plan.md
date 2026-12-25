@@ -36,7 +36,7 @@ verify: [gv3-scanner-gates, gv3-gate-tests, plan-status-smoke, full-check]
 ## Task Route
 
 - Type: `implementation-only change`（产品代码低风险修复 + 基线登记收缩）
-- Owner Docs: `docs/backlog/architecture-governance-roadmap.md`（GV-3 条目）· `scripts/baselines/scanner-baselines.json`（登记协议）· `docs/architecture/styling-system.md`（styling 契约裁决依据）· `docs/references/quick-reference.md`（React 19 基线口径）
+- Owner Docs: `docs/backlog/architecture-governance-roadmap.md`（GV-3 条目）· `scripts/baselines/scanner-baselines.json`（登记协议）· `docs/architecture/styling-system.md`（styling 契约裁决依据）· `docs/handbook/quick-reference.md`（React 19 基线口径）
 - Skill Selection Basis: `Skill: none`
 
 ## Infrastructure And Config Prereqs
