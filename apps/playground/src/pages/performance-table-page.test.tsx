@@ -7,6 +7,7 @@ import { cleanup } from '@testing-library/react';
 afterEach(() => cleanup());
 import { PerformanceTablePage } from './performance-table-page';
 
+
 function createMockDebuggerController() {
   return {
     id: 'test-debugger',
@@ -118,7 +119,13 @@ describe('PerformanceTablePage', () => {
       expect(session?.status, sessionDebug).toBe('completed');
       expect(session?.changedRowKeys).toEqual(['user-25']);
       expect(session?.targetProbeDelta?.render).toBeGreaterThan(0);
-      expect(session?.siblingProbeDelta?.render).toBe(0);
+      // CF-1 regression pin (2026-12-25): sibling rows must not re-render AND
+      // must not remount on the single-row write sequence — the WI7-era inline
+      // `plugins` array recreated the renderer runtime mid-session and the
+      // remount cascade showed up here as sibling mount/unmount > 0.
+      expect(session?.siblingProbeDelta?.render, sessionDebug).toBe(0);
+      expect(session?.siblingProbeDelta?.mount, sessionDebug).toBe(0);
+      expect(session?.siblingProbeDelta?.unmount, sessionDebug).toBe(0);
       expect(session?.unchangedRowUnmountDelta).toBe(0);
       expect(session?.debuggerSummary.covered).toBe(true);
     }, { timeout: 30000 });

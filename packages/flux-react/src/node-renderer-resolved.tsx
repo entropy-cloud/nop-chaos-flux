@@ -154,6 +154,12 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
     if (isStatic) {
       return undefined;
     }
+    // CF-1 (docs/bugs/181): row/item cells sit on kernel-owning isolated
+    // scopes; their computed subscriptions interact with the payload re-sync
+    // path. Gate them to the fallback channel.
+    if ((props.scope as { source?: string }).source === 'row') {
+      return undefined;
+    }
     const computed = (props.scope as ScopeComputedView).computed;
     if (typeof computed !== 'function') {
       return undefined;

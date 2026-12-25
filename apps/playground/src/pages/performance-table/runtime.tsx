@@ -1,4 +1,4 @@
-import { memo, Profiler, useCallback, useEffect, useLayoutEffect } from 'react';
+import { memo, Profiler, useCallback, useEffect, useLayoutEffect, useMemo } from 'react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import {
   createDefaultRegistry,
@@ -253,8 +253,15 @@ export const PerformanceSchemaStage = memo(function PerformanceSchemaStage({
 
   const decoratedEnv =
     diagnosticsEnabled && debuggerController ? debuggerController.decorateEnv(env) : env;
-  const plugins =
-    diagnosticsEnabled && debuggerController ? [debuggerController.plugin] : undefined;
+  // CF-1 rework (WI7 owner, 2026-12-25): the inline array handed `plugins` a
+  // fresh identity on EVERY stage render, so any stage re-render (e.g. the
+  // locality write's `data` churn) invalidated SchemaRenderer's `creation`
+  // memo → full runtime recreation mid-session → tree remount cascade →
+  // sibling probe locality violations. Memoize it on the controller identity.
+  const plugins = useMemo(
+    () => (diagnosticsEnabled && debuggerController ? [debuggerController.plugin] : undefined),
+    [diagnosticsEnabled, debuggerController],
+  );
 
   return (
     <Profiler id="performance-table-page" onRender={handleProfilerRender}>

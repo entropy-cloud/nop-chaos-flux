@@ -51,7 +51,7 @@ export function createItemScopeOn(
     }
   ).__createItemScope__;
   if (!factory) {
-    throw new Error('[cards:item-scope] owner scope lacks the internal __createItemScope__ extension');
+    throw new Error('cards:item-scope: owner scope lacks the internal __createItemScope__ extension');
   }
   return factory.call(ownerScope, options);
 }
