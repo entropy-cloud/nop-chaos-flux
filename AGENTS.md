@@ -94,17 +94,17 @@ When creating, revising, executing, or auditing a file under `docs/plans/`, you 
 
 ## Documentation Map
 
-| Path                                                                                                       | Owns                                                                          |
-| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `docs/index.md`                                                                                            | authoritative docs navigation baseline                                        |
-| `docs/context/`                                                                                            | project context · autonomy policy · source-of-truth precedence · codebase map |
-| `docs/architecture/` · `docs/components/`                                                                  | technical owner docs · component contracts                                    |
-| `docs/references/` · `flux-guide/`                                                                         | quick/lookup references · AI-facing Flux guide set                            |
-| `docs/plans/` · `docs/backlog/`                                                                            | accepted-plan execution · roadmaps and work-item status                       |
-| `docs/audits/` · `docs/analysis/` · `docs/lessons/` · `docs/bugs/` · `docs/testing/` · `docs/logs/{year}/` | audits · tradeoffs · lessons · regressions · proof · append-only dev log      |
-| `docs/skills/` · `.agents/skills/`                                                                          | prompt accumulation · operational skills                                      |
-| `docs/plans/` · `docs/backlog/` · `docs/age-guides/`                                                        | accepted-plan execution · roadmaps · AGE workflow guides                      |
-| on-demand: `docs/discussions/` · `docs/examples/` · `docs/archive/`                                        | clarifications · skeletons · archived history                                 |
+| Path                                                                                                       | Owns                                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/index.md`                                                                                            | authoritative docs navigation baseline                                                                                                             |
+| `docs/context/`                                                                                            | project context · autonomy policy · source-of-truth precedence · codebase map                                                                      |
+| `docs/architecture/` · `docs/components/`                                                                  | technical owner docs · component contracts                                                                                                         |
+| `docs/manuals/` · `docs/references/` · `flux-guide/`                                                       | 本项目产出的操作手册/runbook/walkthrough/领域教程 · 外部收集的参考资料（转录/语料与厂商调研）与 quick/lookup references · AI-facing Flux guide set |
+| `docs/plans/` · `docs/backlog/`                                                                            | accepted-plan execution · roadmaps and work-item status                                                                                            |
+| `docs/audits/` · `docs/analysis/` · `docs/lessons/` · `docs/bugs/` · `docs/testing/` · `docs/logs/{year}/` | audits · tradeoffs · lessons · regressions · proof · append-only dev log                                                                           |
+| `docs/skills/` · `.agents/skills/`                                                                         | prompt accumulation · operational skills                                                                                                           |
+| `docs/plans/` · `docs/backlog/` · `docs/age-guides/`                                                       | accepted-plan execution · roadmaps · AGE workflow guides                                                                                           |
+| on-demand: `docs/discussions/` · `docs/examples/` · `docs/archive/`                                        | clarifications · skeletons · archived history                                                                                                      |
 
 ## Task Routing
 
@@ -119,7 +119,7 @@ Classify the task before acting; then read the matching guide/owner doc first. T
 | commit, rebase, search history                       | `.agents/skills/nop-git/SKILL.md`                                                                                                                                                                                         |
 | place or name any document                           | `docs/age-guides/doc-organization.md`                                                                                                                                                                                     |
 | review or audit a slice                              | `docs/audits/00-audit-execution-guide.md` · `docs/skills/README.md`                                                                                                                                                       |
-| find a how-to guide                                  | `docs/index.md`                                                                                                                                                                                                   |
+| find a how-to guide                                  | `docs/index.md`                                                                                                                                                                                                           |
 | understand docs ownership or routing                 | `docs/index.md` · `docs/context/source-of-truth-and-precedence.md`                                                                                                                                                        |
 
 ## Documentation Routing
