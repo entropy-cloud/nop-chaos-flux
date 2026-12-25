@@ -264,7 +264,8 @@ Example behavior is best cross-checked with:
 - `docs/architecture/` - governing principles, normative architecture, platform-extension architecture, and focused subsystem docs for the current baseline
 - start architecture navigation from `docs/architecture/README.md`; use `docs/references/architecture-doc-status-matrix.md` for role/owner/placement decisions
 - `docs/components/` - per-component design inputs; each component keeps its own directory with schema, capability, and implementation notes
-- `docs/references/` - stable lookup material such as terminology, interface maps, maintenance guidance, and source-specific reference notes; useful, but secondary to architecture docs
+- `docs/manuals/` - 本项目产出的操作手册/runbook/walkthrough/领域教程（e.g. theming-and-skins-tutorial）
+- `docs/references/` - 外部收集的参考资料（转录/语料与厂商调研）plus stable lookup material such as terminology, interface maps, maintenance guidance, and source-specific reference notes; useful, but secondary to architecture docs
 - `docs/lessons/` - numbered detailed development lessons, including both wrong turns and good practices; use when the lasting value is the engineering path and decision rule, not only the final bug fix or architecture truth
 - `docs/amis-types/` - AMIS component TypeScript type definitions extracted from amis@6.13.0, useful for understanding upstream AMIS schema structure
 - `docs/examples/` - small representative schemas and usage notes

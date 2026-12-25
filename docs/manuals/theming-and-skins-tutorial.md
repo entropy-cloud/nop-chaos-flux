@@ -37,11 +37,11 @@ import '@nop-chaos/ui/styles.css';
 ```css
 /* tailwind input css */
 @import 'tailwindcss';
-@config '../../../tailwind.config.ts';   /* 消费 nopTailwindPreset + content 扫描 */
-@import '@nop-chaos/theme-tokens/styles.css';  /* 令牌单源（裸 :root 缺省 + 4 主题块 + 39-key @theme 映射） */
-@import '@nop-chaos/flux-react/default-spacing.css';  /* @layer base 布局/字段缺省 */
+@config '../../../tailwind.config.ts'; /* 消费 nopTailwindPreset + content 扫描 */
+@import '@nop-chaos/theme-tokens/styles.css'; /* 令牌单源（裸 :root 缺省 + 4 主题块 + 39-key @theme 映射） */
+@import '@nop-chaos/flux-react/default-spacing.css'; /* @layer base 布局/字段缺省 */
 /* 按需引入渲染器包基线：@nop-chaos/flux-renderers-<pkg>/styles.css */
-@source "../../../packages";  /* Tailwind v4 monorepo 扫描（坑见 docs/bugs/14） */
+@source "../../../packages"; /* Tailwind v4 monorepo 扫描（坑见 docs/bugs/14） */
 ```
 
 只要样式交付、不需要自管 Tailwind 编译时，可用单入口门面 `import '@nop-chaos/flux/style.css'`（见 `flux-guide/11-host-integration.md`）。
@@ -53,7 +53,7 @@ import '@nop-chaos/ui/styles.css';
 ## 2. 换主题变体与暗色（零代码）
 
 ```html
-<html data-theme="classic|glass" data-mode="light|dark">
+<html data-theme="classic|glass" data-mode="light|dark"></html>
 ```
 
 - 两个属性都是唯一触发器：theme-tokens 的 4 个变体块和 Tailwind `dark:` 变体（`darkMode: ['selector', '[data-mode="dark"]']`）由同一属性驱动。
@@ -69,10 +69,10 @@ import '@nop-chaos/ui/styles.css';
 ```css
 /* 整站：挂在 html 或 .nop-theme-root */
 .acme-shell {
-  --primary: 262 83% 58%;            /* HSL 三元组，不带 hsl() 包装 */
+  --primary: 262 83% 58%; /* HSL 三元组，不带 hsl() 包装 */
   --primary-foreground: 0 0% 100%;
   --radius: 0.5rem;
-  --surface-overlay: rgb(20 12 40 / 0.55);  /* 完整色值则直接写完整颜色 */
+  --surface-overlay: rgb(20 12 40 / 0.55); /* 完整色值则直接写完整颜色 */
 }
 
 /* 局部嵌入：挂在嵌入容器，不影响外部 */
@@ -156,12 +156,18 @@ import '@nop-chaos/ui/styles.css';
 }
 
 /* 2) 组件级微调（~5 分钟）：只动 data-slot / nop-* 挂点 */
-.my-flux-embed [data-slot='field-label'] { font-weight: 600; }
-.my-flux-embed .nop-page > [data-slot='page-body'] { padding: 20px; }
+.my-flux-embed [data-slot='field-label'] {
+  font-weight: 600;
+}
+.my-flux-embed .nop-page > [data-slot='page-body'] {
+  padding: 20px;
+}
 
 /* 3) 皮肤层（~10 分钟，可选）：品牌特有视觉放 @layer skin */
 @layer skin {
-  .my-flux-embed .nop-card { box-shadow: var(--shadow-lg); }
+  .my-flux-embed .nop-card {
+    box-shadow: var(--shadow-lg);
+  }
 }
 ```
 
@@ -171,15 +177,15 @@ import '@nop-chaos/ui/styles.css';
 
 ## 8. 常用速查
 
-| 想做的事 | 做法 | 备注 |
-| --- | --- | --- |
-| 切主题/暗色 | `data-theme` + `data-mode` 属性 | 唯一触发器 |
-| 整站换色 | 语义色变量作用域覆盖 | HSL 三元组格式 |
-| 弹层继承页面 token | `PageRenderer` 自动 / `ThemeScope` 手动 | sonner 例外 |
-| 调密度 | 非全局作用域覆盖 `--control-*` | 禁全局 `:root` |
-| schema 级样式 | `className` / `frameClassName` / `classAliases` / per-slot `bodyClassName` 等 | utilities 层最高 |
-| 页面皮肤 | 页面根类 + 单个 `@layer skin` 块 | 必赢规则须登记 |
-| 排查"样式不生效" | `docs/references/style-troubleshooting.md` | 决策树 |
+| 想做的事           | 做法                                                                          | 备注             |
+| ------------------ | ----------------------------------------------------------------------------- | ---------------- |
+| 切主题/暗色        | `data-theme` + `data-mode` 属性                                               | 唯一触发器       |
+| 整站换色           | 语义色变量作用域覆盖                                                          | HSL 三元组格式   |
+| 弹层继承页面 token | `PageRenderer` 自动 / `ThemeScope` 手动                                       | sonner 例外      |
+| 调密度             | 非全局作用域覆盖 `--control-*`                                                | 禁全局 `:root`   |
+| schema 级样式      | `className` / `frameClassName` / `classAliases` / per-slot `bodyClassName` 等 | utilities 层最高 |
+| 页面皮肤           | 页面根类 + 单个 `@layer skin` 块                                              | 必赢规则须登记   |
+| 排查"样式不生效"   | `docs/references/style-troubleshooting.md`                                    | 决策树           |
 
 ## 9. 显式 Non-Goal（与 owner 文档一致）
 

@@ -104,7 +104,7 @@ Exit Criteria:
 
 ## Phase 4 — 文档收口（D1–D9）
 
-Targets: `docs/references/theming-and-skins-tutorial.md`（新增）、`docs/references/style-troubleshooting.md`（新增）、`flux-guide/14-theming.md`、`docs/references/quick-reference.md`、`docs/analysis/2026-12-17-complex-pages-variables-and-design-system-analysis.md`、`docs/architecture/theme-compatibility.md`
+Targets: `docs/manuals/theming-and-skins-tutorial.md`（新增）、`docs/references/style-troubleshooting.md`（新增）、`flux-guide/14-theming.md`、`docs/references/quick-reference.md`、`docs/analysis/2026-12-17-complex-pages-variables-and-design-system-analysis.md`、`docs/architecture/theme-compatibility.md`
 
 - [x] Add (D1)：权威 CN 教程 `theming-and-skins-tutorial.md`——导入顺序（layers.css 首位，§1）、主题变体与 dark（§2）、token 作用域覆盖（§3/§4 宿主/页面/密度）、portal 继承（§5 ThemeScope 自动宿主 + sonner 边界）、30 分钟 reskin 实例（§7）——2026-12-21 逐面复核在稿
 - [x] Add (D5)：`style-troubleshooting.md` 决策树——className 路由（§1 bare/wrapper）→ 层序胜负（§2 skin<utilities）→ 特异性（§3）→ inline style（§4）→ unlayered vendor + sonner 例外（§5）→ twMerge 误区（§1 末条）——2026-12-21 逐面复核在稿
