@@ -162,7 +162,7 @@ Exit Criteria:
 - [x] 行为结果已达成（Goals 逐条可观测）
 - [x] 必要 focused verification 已完成（单测 + e2e）
 - [x] 不存在被静默降级到 deferred / follow-up 的 in-scope live defect
-- [x] 受影响 owner docs 已同步（`docs/architecture/flow-designer/design.md` 交互节；`docs/references/quick-reference.md` 如涉及）
+- [x] 受影响 owner docs 已同步（`docs/architecture/flow-designer/design.md` 交互节；`docs/handbook/quick-reference.md` 如涉及）
 - [x] 由独立子 agent（fresh session）执行的 closure-audit 已完成并记录证据
 - [x] `pnpm typecheck`
 - [x] `pnpm build`

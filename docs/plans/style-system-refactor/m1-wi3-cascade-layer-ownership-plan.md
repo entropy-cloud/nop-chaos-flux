@@ -46,7 +46,7 @@ verify: [plan-status, typecheck, build, lint, test, check, baseline-compare]
 
 - 当前工作树为共享 worktree：`docs/skills/ui-ux-audit-prompt.md`、`flux-guide/**`、`.zcode/` 等并发/预存改动不纳入交付；交付路径使用显式白名单（见 Phase 4）。
 - `pnpm install --lockfile-only --offline`（或等价离线 lockfile 更新）用于 `packages/flux-bundle/package.json` 新增 workspace devDependency 后的 `pnpm-lock.yaml` 同步；不得引入网络依赖。
-- 视觉验证：dev server 需在 `http://127.0.0.1:4175` 可达（本工作树现有）；若缺失按 `docs/references/e2e-test-diagnostic-guide.md` 启动。runner 入口为仓库根 `node packages/flux-test-server/dist/cli.js run --spec <spec> --timeout 180000 --visual compare`。
+- 视觉验证：dev server 需在 `http://127.0.0.1:4175` 可达（本工作树现有）；若缺失按 `docs/handbook/e2e-test-diagnostic-guide.md` 启动。runner 入口为仓库根 `node packages/flux-test-server/dist/cli.js run --spec <spec> --timeout 180000 --visual compare`。
 - 交付前格式化：changed md/json/css 用 `pnpm exec prettier --write`，changed ts/tsx 用 `pnpm exec eslint --fix`；coordinator 写完 receipt 后再 `prettier --check` 相关文档。不得绕过 pre-commit hook。
 
 ## Phase 1 — 级联层单一事实源与承载点基础设施

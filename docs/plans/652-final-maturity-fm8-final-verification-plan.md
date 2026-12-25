@@ -89,7 +89,7 @@ Targets: roadmap Matrix、ledger、mission T5.1、daily log
 
 - [x] Proof：`pnpm interaction:reconcile` OK（**n3 归属补记**：`docs/audits/interaction-state/inventory/pages.json` 的 4 页条目新增 + antdpro-list 批次勘正 = reconcile-drift Failure Path 预授权机械修复，随本批入库）（IS pending 6 页逐页注记归属：xlang-debug=并发线、three-gallery/scada-gallery=FM-1b-b 候选、pih-workspace/content-landing/bisheng-build=IS-7b 遗留字母批池——IS-9 口径 uncovered=0 待字母批，FM 计划内零未处置）；`pnpm visual:reconcile` 结构闭合 uncovered=0；FM ledger uncovered=0 维持。
 - [x] Proof：全量门禁（typecheck/build 唯 playground 既有红；lint 44/44；test 82/82；check exit 1 唯一 NEW 段 = knip xlang mock-server【并发线领地，执行时实测逐条披露口径】）。
-- [x] Decision：`docs/references/e2e-test-diagnostic-guide.md` **No owner-doc update required**——两条新 spec 均为 supported 用户路径断言（非 diagnostic helper），guide 的 failure-prone 表为历史统计快照。
+- [x] Decision：`docs/handbook/e2e-test-diagnostic-guide.md` **No owner-doc update required**——两条新 spec 均为 supported 用户路径断言（非 diagnostic helper），guide 的 failure-prone 表为历史统计快照。
 - [x] Fix：Matrix 21 行逐行终审标记落 roadmap（17 已过 + 4 裁剪按表内既有理由，零新裁剪改判；审计 n1 注记：标记拼接于角色列尾而非独立第 4 列，内容逐行完整——收官不再返工）；owner docs 收敛核验：FM-0~FM-7 各批 gate 均有 No-owner-doc/已同步结论（plan 641–651 Closure Gates 在案），FM-8 本批 no-update-required——无 drift，收官声明成立。
 - [x] Fix：roadmap FM-8 `done` + mission T5.1 `done` + M5 milestone `done` + daily log 收官记录（随收口提交落盘）。
 

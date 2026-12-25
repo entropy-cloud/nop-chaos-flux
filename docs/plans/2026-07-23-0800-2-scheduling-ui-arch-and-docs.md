@@ -21,7 +21,7 @@ Close all UI presentation (CSS variables, component compliance), architecture, a
 | SCHED-24-02 | P2  | Kanban — raw `<button>` for filter error dismiss at kanban-board.tsx:513 (not using `@nop-chaos/ui` `<Button>`)                                                     |
 | SCHED-24-03 | P2  | Kanban — raw `<div role="dialog">` activity log panel at kanban-activity-log.tsx:98-134 (not using `@nop-chaos/ui` `<Sheet>`)                                       |
 | F11         | P2  | Deprecated dead code still exported: `useKanbanAdder`, `GanttCompact`                                                                                               |
-| F12         | P2  | `docs/references/quick-reference.md` missing scheduling package entry                                                                                               |
+| F12         | P2  | `docs/handbook/quick-reference.md` missing scheduling package entry                                                                                                 |
 | F15         | P2  | kanban-board.tsx oversized (592 lines, exceeds 500-line guideline)                                                                                                  |
 | F18         | P3  | Inconsistent naming conventions in barcode-input/utils/ directory (4 conventions in one directory)                                                                  |
 | SCHED-24-04 | P3  | Barcode-input imports `useFocusTrap` from `../calendar/hooks/use-focus-trap.js` — cross-subdirectory coupling                                                       |
@@ -51,7 +51,7 @@ Close all UI presentation (CSS variables, component compliance), architecture, a
 ### In Scope
 
 - F02, SCHED-24-01, SCHED-24-02, SCHED-24-03, F11, F12, F15, F18, SCHED-24-04, SCHED-24-05, SCHED-24-07
-- Files across `packages/flux-renderers-scheduling/src/` and `docs/references/quick-reference.md`
+- Files across `packages/flux-renderers-scheduling/src/` and `docs/handbook/quick-reference.md`
 
 ### Out Of Scope
 
@@ -123,7 +123,7 @@ Exit Criteria:
 ### Phase 4 — Documentation
 
 Status: completed
-Targets: `docs/references/quick-reference.md`, `packages/flux-renderers-scheduling/src/gantt/undo-stack.ts`
+Targets: `docs/handbook/quick-reference.md`, `packages/flux-renderers-scheduling/src/gantt/undo-stack.ts`
 
 Item Types: `Fix`
 

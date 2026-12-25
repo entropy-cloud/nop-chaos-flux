@@ -48,14 +48,14 @@
 
 ### 与既有 flux 架构的边界（I2.1 Decision）
 
-| 边界         | 约定                                                                                                                                                                                                                                          |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| React 依赖   | 引擎纯逻辑 **0 依赖 React**；`useRef`/`useEffect` 生命周期管理全部在 renderer 桥接层（I2.4）                                                                                                                                                  |
-| 数据流       | 引擎不读 flux scope/store；数据层（I2.2）经 `engine.applyAttrs` 批量写入图元属性                                                                                                                                                              |
-| 事件流       | 引擎发原始 leafer 事件（图元点击/悬停、渲染帧），规范化与 action 派发由桥接层完成（I2.4）                                                                                                                                                     |
-| 注册机制     | `registerScadaSymbol` 对齐 flux renderer registry 的「注册表 + 工厂」模式（`docs/references/quick-reference.md` RendererDefinition），不重复实现；底层映射 leafer `@registerUI` 按 tag 工厂（research-summary §4.1 E7；render-engines §8 #6） |
-| 测试句柄     | dev/test 下经 `window.__flux_scada_<cid>` 暴露引擎实例（**含 `tree` 引用**，见 §8.3 与 gate-1-review §4 A2），roadmap「测试纪律」                                                                                                             |
-| 平台能力复用 | 引擎不重复实现表达式编译/formula（消费 flux-formula/flux-compiler，I2.2）、i18n、UI 基元（HTML 覆盖层用 `@nop-chaos/ui`）——roadmap 平台能力复用表                                                                                             |
+| 边界         | 约定                                                                                                                                                                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| React 依赖   | 引擎纯逻辑 **0 依赖 React**；`useRef`/`useEffect` 生命周期管理全部在 renderer 桥接层（I2.4）                                                                                                                                                |
+| 数据流       | 引擎不读 flux scope/store；数据层（I2.2）经 `engine.applyAttrs` 批量写入图元属性                                                                                                                                                            |
+| 事件流       | 引擎发原始 leafer 事件（图元点击/悬停、渲染帧），规范化与 action 派发由桥接层完成（I2.4）                                                                                                                                                   |
+| 注册机制     | `registerScadaSymbol` 对齐 flux renderer registry 的「注册表 + 工厂」模式（`docs/handbook/quick-reference.md` RendererDefinition），不重复实现；底层映射 leafer `@registerUI` 按 tag 工厂（research-summary §4.1 E7；render-engines §8 #6） |
+| 测试句柄     | dev/test 下经 `window.__flux_scada_<cid>` 暴露引擎实例（**含 `tree` 引用**，见 §8.3 与 gate-1-review §4 A2），roadmap「测试纪律」                                                                                                           |
+| 平台能力复用 | 引擎不重复实现表达式编译/formula（消费 flux-formula/flux-compiler，I2.2）、i18n、UI 基元（HTML 覆盖层用 `@nop-chaos/ui`）——roadmap 平台能力复用表                                                                                           |
 
 ## 4. schema 设计（引擎创建参数）
 

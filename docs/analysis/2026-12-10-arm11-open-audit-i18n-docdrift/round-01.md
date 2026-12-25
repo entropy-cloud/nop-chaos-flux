@@ -60,7 +60,7 @@ arm10 `P3-MA2.2-AR10-03` 只立案了 DialogHost。本轮盘点出同族（modul
 
 ### [D5] quick-reference Package Directory Map 漏登 15 个 live 包（P3 / 确证）
 
-- 文档侧：`docs/references/quick-reference.md:14-48` "Package Directory Map" 表（32 行）。
+- 文档侧：`docs/handbook/quick-reference.md:14-48` "Package Directory Map" 表（32 行）。
 - 代码侧：`ls packages/` 共 47 项；不在表中的 15 个：`editor-core`、`flux-print-core`、`flux-print-renderers`、`flux-renderers-3d`、`flux-renderers-dashboard`、`flux-renderers-map`、`flux-renderers-pivot`、`flux-test-driver`、`flux-test-server`、`flux-xlang-debug`、`flux-xlang-lang`、`nop-debugger-ai`、`page-designer-core`、`page-designer-renderers`、`report-designer-nop-report`。
 - 为什么值得关心：quick-reference 是 AGENTS.md 指定的"查 API 先读"文件，包图是新人定位代码的第一跳；`page-designer-*` / `report-designer-nop-report` 是 AGENTS.md By-Code-Location 路由里实际会摸到的目录（`report-designer-nop-report` 在 AGENTS.md 表中缺席但会在 live 命中）。至少应补一行"另有 N 个长尾包未列入，见 pnpm-workspace"。
 - 信心：确证。严重度：P3。

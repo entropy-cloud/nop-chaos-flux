@@ -344,7 +344,7 @@ Form/Page 的 loadAction 测试当前也红，Phase 1 修 bug 后视情况：若
 | `docs/architecture/renderer-runtime.md`               | `RendererComponentProps` 加 `reactions: Readonly<Record<string, ReactionHandle>>`；记录新 channel 与 events/regions 并列 |
 | `docs/architecture/flux-runtime-module-boundaries.md` | "Source and reaction runtime" 节加 `registerRendererReaction` + `ReactionHandle`                                         |
 | `docs/architecture/action-scope-and-imports.md`       | 注明 `kind: 'reaction'` 是新的 action-bearing field 类别，区别于 `onXX` events                                           |
-| `docs/references/quick-reference.md`                  | SchemaFieldKind 列表加 `'reaction'`；field rule 示例加 `kind: 'reaction'`；prop channel 表加 `props.reactions`           |
+| `docs/handbook/quick-reference.md`                    | SchemaFieldKind 列表加 `'reaction'`；field rule 示例加 `kind: 'reaction'`；prop channel 表加 `props.reactions`           |
 | `docs/references/renderer-interfaces.md`              | 记录 `ReactionHandle` 接口形状                                                                                           |
 | `docs/architecture/flux-core.md`                      | 编译产物讨论加 `kind: 'reaction'` 走 `reactionPlans`，平行于 `compiledSources`/`compiledReactions`                       |
 

@@ -237,7 +237,7 @@ Exit Criteria:
 - [ ] `renderer-core.ts` 中 `RendererRuntime` 声明体仅由接口组合构成，每个窄接口单一职责且成员数可数（文件内可见）
 - [ ] 全仓 `packages/flux-renderers-*` 对 runtime 类型的 import 面不变（typecheck 全绿即证）
 - [ ] `wc -l packages/flux-runtime/src/runtime-factory.ts` ≤500（或差额注册豁免并附拆分计划）
-- [ ] `docs/architecture/flux-core.md` 与 `docs/references/quick-reference.md` 的 runtime 接口组织章节更新为最终状态
+- [ ] `docs/architecture/flux-core.md` 与 `docs/handbook/quick-reference.md` 的 runtime 接口组织章节更新为最终状态
 
 ### Phase 4 - schema 编译产物跨实例缓存
 

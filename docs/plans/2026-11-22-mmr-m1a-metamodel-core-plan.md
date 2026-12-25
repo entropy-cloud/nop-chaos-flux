@@ -43,7 +43,7 @@ verify: [typecheck, build, lint, test, check]
 ## Task Route
 
 - Type: `architecture change`
-- Owner Docs: `docs/architecture/flux-core.md`、`docs/architecture/flux-runtime-module-boundaries.md`、`docs/references/renderer-interfaces.md`（renderer definition 字段保护区 owner doc——本 plan 是其 `plan-first` 门禁的 plan）、`docs/references/quick-reference.md`
+- Owner Docs: `docs/architecture/flux-core.md`、`docs/architecture/flux-runtime-module-boundaries.md`、`docs/references/renderer-interfaces.md`（renderer definition 字段保护区 owner doc——本 plan 是其 `plan-first` 门禁的 plan）、`docs/handbook/quick-reference.md`
 - Skill Selection Basis: 无匹配 skill；机械迁移量大但形态单一（codemod-able），不需要 grillme。
 
 ## Infrastructure And Config Prereqs

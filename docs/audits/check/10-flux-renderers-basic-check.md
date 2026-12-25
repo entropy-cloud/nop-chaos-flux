@@ -170,7 +170,7 @@ return `${action}|${String(api ?? '')}|${String(data ?? '')}`;
 
 ## 检查过程记录
 
-1. **前置阅读**：`docs/references/quick-reference.md`（渲染器契约/字段生命周期/hooks 表）、`docs/architecture/renderer-runtime.md`（props vs meta、事件转发契约、one-shot scope 纪律、boolean 解析基调）、`docs/architecture/styling-system.md`（布局/widget 分类、marker-only 红线、per-slot className 路由）；`package.json`（deps：flux-core/flux-i18n/flux-react/ui；peer：react19/lucide）。
+1. **前置阅读**：`docs/handbook/quick-reference.md`（渲染器契约/字段生命周期/hooks 表）、`docs/architecture/renderer-runtime.md`（props vs meta、事件转发契约、one-shot scope 纪律、boolean 解析基调）、`docs/architecture/styling-system.md`（布局/widget 分类、marker-only 红线、per-slot className 路由）；`package.json`（deps：flux-core/flux-i18n/flux-react/ui；peer：react19/lucide）。
 2. **全量精读**：`wc -l` 枚举 27 个非测试源文件（4461 行）逐一精读，重点 `use-surface-renderer.ts`(549)、`basic-renderer-definitions.ts`(576)、`tabs.tsx`(459)、`button.tsx`(292)、`dynamic-renderer.tsx`(282)、`page.tsx`(269)。
 3. **线索 1（基线失败用例）**：读 `surface-event-ctx.test.tsx` 全文 + `dialog.tsx`/`drawer.tsx` + `use-surface-renderer.ts` + `flux-react/src/dialog-host.tsx`（`resolveConfirmButtons`:116-130、DialogView confirm 栏 :350-381、DialogHost 空渲染 :161-163）+ `surface-controlled-x-close.test.tsx`（确认表达式型受控的拆除+重开已被测试锁定，字面量路径无覆盖）→ 五步证据链归因（见 F-01），排除 05 号 F-08 提出的两个 dialog-host 侧疑点。
 4. **线索 2（URL 守卫）**：读 `flux-core/src/utils/url.ts:23-29` 正则 + `button.tsx:245-250` 消费点 + `button-href-safety.test.tsx` 覆盖清单（无空白/控制字符用例）→ 确认暴露面；纠正"本包 link.tsx"线索（link 在 flux-renderers-content）。

@@ -335,7 +335,7 @@
 - **文件**: `docs/analysis/web-print-research.md:187`；`packages/flux-print-renderers/src/renderer-definitions.tsx:4-8`；`docs/plans/2026-09-05-2352-1:36`（Non-Goals）
 - **证据片段**:
   ```md
-  | React 组件模式 | **复用**：RendererComponentProps（props/meta/regions/events/helpers）+ renderer hooks 模式；打印元素渲染器走同一契约 | `docs/references/quick-reference.md`、`packages/flux-core/src/types/renderer-core.ts:256` |
+  | React 组件模式 | **复用**：RendererComponentProps（props/meta/regions/events/helpers）+ renderer hooks 模式；打印元素渲染器走同一契约 | `docs/handbook/quick-reference.md`、`packages/flux-core/src/types/renderer-core.ts:256` |
   ```
   ```ts
   // live：打印元素渲染件是独立轻量契约，不进 flux renderer registry、无 props/meta/regions/events/helpers

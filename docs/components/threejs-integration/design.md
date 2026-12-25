@@ -103,7 +103,7 @@ packages/flux-renderers-3d/
 - **决策**：沿用 v4 方案——`ThreeCanvasEvents`（onObjectClick/onObjectHover/onReady/onError，ActionSchema 字面量）整体走 prop 通道；渲染器通过 `createNormalizedActionEvent` + `helpers.dispatch(action, { event, scope })` 派发。
 - **理由**：这正是 v4 所称"compiler 约束"的实体：**平台 compiler 仅按顶层 key 分类字段（`flux-compiler` `classifyField` 精确匹配，无点号路径支持），`events.*` 子键无法注册为 event 字段**。scada 已按同约束落地：`packages/flux-renderers-industrial/src/renderer-definitions.ts:37-38`（注释）与 `:201`（`{ key: 'events', kind: 'prop' }`）；派发模式见 `use-scada-events.ts:65-88`。
 - **被拒替代**：每个事件顶层平铺为 `kind: 'event'` 字段（`onObjectClick`/`onObjectHover`/…各自一条 rule）——技术上可行（标准通道 `props.events[key]`），但与 scada 的 `events` 对象契约不一致，跨工业渲染器的 author 体验分裂；若未来 I3 需要 per-model 事件声明再评估。
-- **证据**：`renderer-definitions.ts:201`、`use-scada-events.ts`、`docs/references/quick-reference.md` 字段生命周期。
+- **证据**：`renderer-definitions.ts:201`、`use-scada-events.ts`、`docs/handbook/quick-reference.md` 字段生命周期。
 
 ### D4 表达式求值：`compileValue()`/`evaluateValue()` 路径 + 本包私有求值工具
 

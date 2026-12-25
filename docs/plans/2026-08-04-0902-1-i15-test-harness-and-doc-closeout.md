@@ -18,7 +18,7 @@
 - 既有 e2e（smoke/测量级）：`tests/e2e/scada-demo.spec.ts`（4 用例：挂载+句柄/点表刷新/setPointValue 按钮/click→dialog）、`scada-pressure-demo.spec.ts`（3 用例：挂载/切屏 10k+refit/切回）、`scada-perf.spec.ts`（5 项测量）。**正式断言矩阵补强（场景树属性面/边界用例/线多边形 hover 覆盖物/双轨刷新合并帧/视口句柄）未落地，属本 plan**。
 - gate-4-review.md §10 注意项清单（14 行）I15 归属行：**I15.1**——「e2e 程序化断言补强（场景树/点表刷新/事件联动/视口；含 getSymbolProps leafer 属性面断言指南 m-6）」「i18n 文案（图元名/错误文案）」「非矩形图元 hover 覆盖物验证（m-C 关联：sky 层覆盖物 rect 尺寸断言，gate-4 §6:173-174）」；**I15.2**——「D-1 events 通道契约 drift 文档同步」「架构文档同步（renderer-runtime/模块边界）、quick-reference 组件表、flux-guide scada 篇、i18n、manifest 复核」。另 I5 plan Deferred：V5 20+ 自定义图元定义体积面补强（I9 设备库落地后）属 I15.1。
 - D-1 契约裁定在案（renderer-boundary-audit.md:65-70）：renderer-definitions.ts:27 `events` 整体注册为 prop（flux-compiler classifyField 无点号路径支持，probe 实测）vs design-renderer.md §5:173 仍写 `events.*: { kind: 'event' }`——已裁定漂移，I15.2 同步（以 prop 注册形态 + renderer 派发为准回写）。
-- 文档现状：`docs/references/quick-reference.md` 无 industrial 段（scheduling 段 §723 为先例）；`docs/architecture/renderer-runtime.md` 与 `flux-runtime-module-boundaries.md` 无 scada/industrial 条目；`flux-guide/design-patterns/`（38 篇内容 + README，共 39 文件）无 scada 篇；`flux-guide/scripts/shared.mjs` REGISTER_PACKAGES（10 包）与 `generate-types.mjs`（PACKAGE_CATEGORY/CATEGORY_COMMENTS/catOrder）均未注册 `flux-renderers-industrial`；`flux-guide/flux-types/schema.d.ts`/`index.ts` 由该脚本生成，需注册后重新生成。
+- 文档现状：`docs/handbook/quick-reference.md` 无 industrial 段（scheduling 段 §723 为先例）；`docs/architecture/renderer-runtime.md` 与 `flux-runtime-module-boundaries.md` 无 scada/industrial 条目；`flux-guide/design-patterns/`（38 篇内容 + README，共 39 文件）无 scada 篇；`flux-guide/scripts/shared.mjs` REGISTER_PACKAGES（10 包）与 `generate-types.mjs`（PACKAGE_CATEGORY/CATEGORY_COMMENTS/catOrder）均未注册 `flux-renderers-industrial`；`flux-guide/flux-types/schema.d.ts`/`index.ts` 由该脚本生成，需注册后重新生成。
 - i18n 现状：`packages/flux-i18n/src/locales/{zh-CN,en-US}.ts` 无 industrial/scada 文案（scheduling namespace zh-CN.ts:808 为接入先例）；scada renderer 未接入 i18n（`src/renderer/scada-errors.ts` `errorMessage` 纯文本；renderer-definitions.ts `displayName: 'Scada Canvas'` 为模块级静态字段）。
 - manifest 现状：`docs/components/examples.manifest.json:63` 已含 `scada-canvas`（I4.2 注册），I15.2 复核条目与 renderer-definitions/design-renderer §5 一致性。
 - roadmap I15 `todo`；mission 校验命令 = typecheck/build/lint/test（e2e 不在 mission 校验命令内，作为本 plan 交付物单独运行验证——I13/I14 先例）。
@@ -43,7 +43,7 @@
 - `tests/e2e/` 下 scada 断言补强（新增 spec 或扩展既有 spec；含边界用例挂载载体裁定——对齐 scada-perf-scale 独立测试页先例，新增测试页经 route-model/App/pages index 注册）。
 - `packages/flux-renderers-industrial/src/`：仅 live defect 修复 + 体积面单测补强（I5 deferred V5 20+ 图元覆盖断言）。
 - `packages/flux-i18n/src/locales/{zh-CN,en-US}.ts`：新增 industrial namespace 文案（zh-CN + en-US）。
-- 文档：`docs/architecture/renderer-runtime.md`、`docs/architecture/flux-runtime-module-boundaries.md`、`docs/references/quick-reference.md`、`docs/index.md`、`docs/components/industrial-hmi/design-renderer.md`（D-1 同步）、`flux-guide/design-patterns/scada.md` + `README.md`、`flux-guide/scripts/shared.mjs` + `generate-types.mjs`、`flux-guide/flux-types/`（重新生成）、`docs/components/examples.manifest.json`（复核）、`docs/logs/2026/08-04.md`。
+- 文档：`docs/architecture/renderer-runtime.md`、`docs/architecture/flux-runtime-module-boundaries.md`、`docs/handbook/quick-reference.md`、`docs/index.md`、`docs/components/industrial-hmi/design-renderer.md`（D-1 同步）、`flux-guide/design-patterns/scada.md` + `README.md`、`flux-guide/scripts/shared.mjs` + `generate-types.mjs`、`flux-guide/flux-types/`（重新生成）、`docs/components/examples.manifest.json`（复核）、`docs/logs/2026/08-04.md`。
 
 ### Out Of Scope
 
@@ -94,7 +94,7 @@ Exit Criteria:
 ### Phase 2 - I15.2 文档收尾
 
 Status: completed
-Targets: `docs/architecture/renderer-runtime.md`、`docs/architecture/flux-runtime-module-boundaries.md`、`docs/references/quick-reference.md`、`docs/index.md`、`docs/components/industrial-hmi/design-renderer.md`、`flux-guide/design-patterns/{scada.md,README.md}`、`flux-guide/scripts/{shared.mjs,generate-types.mjs}`、`flux-guide/flux-types/{schema.d.ts,index.ts}`、`docs/components/examples.manifest.json`、`docs/logs/2026/08-04.md`
+Targets: `docs/architecture/renderer-runtime.md`、`docs/architecture/flux-runtime-module-boundaries.md`、`docs/handbook/quick-reference.md`、`docs/index.md`、`docs/components/industrial-hmi/design-renderer.md`、`flux-guide/design-patterns/{scada.md,README.md}`、`flux-guide/scripts/{shared.mjs,generate-types.mjs}`、`flux-guide/flux-types/{schema.d.ts,index.ts}`、`docs/components/examples.manifest.json`、`docs/logs/2026/08-04.md`
 
 - Item Types: `Fix | Proof`
 

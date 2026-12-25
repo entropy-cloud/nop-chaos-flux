@@ -39,7 +39,7 @@ verify: [typecheck, build, lint, test, check]
 ## Task Route
 
 - Type: `architecture change`（编译器安全语义 + 包依赖面 + 新 CI 门禁）
-- Owner Docs: `docs/architecture/renderer-runtime.md`（hooks 契约）、`docs/architecture/flux-runtime-module-boundaries.md`（包边界/依赖方向）、`docs/references/quick-reference.md`（hook API 面，若索引及 selector fork 需更新）
+- Owner Docs: `docs/architecture/renderer-runtime.md`（hooks 契约）、`docs/architecture/flux-runtime-module-boundaries.md`（包边界/依赖方向）、`docs/handbook/quick-reference.md`（hook API 面，若索引及 selector fork 需更新）
 - Skill Selection Basis: 无匹配 skill；`nop-git` 仅交付提交阶段由协调会话使用。
 
 ## Infrastructure And Config Prereqs
@@ -61,7 +61,7 @@ Skill: none
 Exit Criteria:
 
 - [x] bail 消除且判别器（含新增 isEqual 用例）在 flux-react 包测试内绿。
-- [x] `docs/references/quick-reference.md` 若提及该 fork 的 bail/编译器限制则同步更新，否则记 "No owner-doc update required"。（2026-11-22 executor：quick-reference.md 无该 fork/bail 条目——"No owner-doc update required"；2026-11-22 协调会话补写：`docs/architecture/renderer-runtime.md` per-node refresh 契约段已改述为 M0 后语义——ref 持有 + 身份键控失效 + 异常回滚、无 bail 残留、对照实验注记。）
+- [x] `docs/handbook/quick-reference.md` 若提及该 fork 的 bail/编译器限制则同步更新，否则记 "No owner-doc update required"。（2026-11-22 executor：quick-reference.md 无该 fork/bail 条目——"No owner-doc update required"；2026-11-22 协调会话补写：`docs/architecture/renderer-runtime.md` per-node refresh 契约段已改述为 M0 后语义——ref 持有 + 身份键控失效 + 异常回滚、无 bail 残留、对照实验注记。）
 - [x] `docs/logs/` 按决策项记录（无决策则 "No log entry required"）。（2026-11-22 协调会话：M0 收口条目落 docs/logs/2026/11-22.md，含四 Phase 决策与验证汇总。）
 
 ## Phase 2 — npm shim → 本地 fork 迁移（5 包 12 文件）+ 依赖收口

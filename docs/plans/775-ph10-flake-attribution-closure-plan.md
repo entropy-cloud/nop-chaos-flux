@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-10-27
 > Source: `docs/backlog/platform-hardening-roadmap.md` PH-10（C 组；输入 = plan 762 台账 §5 C 类 4 项 + QA.7 §C 家族）
-> Related: `docs/references/e2e-test-diagnostic-guide.md`（owner doc）；`docs/testing/e2e-baseline-ledger.md` "C 类（flake）登记" 节（PH-9 输入）；plan 767 在同一台账的 "Skip 面清单" 节（内容锚定登记先例）；`playwright.config.ts`（`E2E_EXCLUDE_WATCH_ONLY`、retries=1）
+> Related: `docs/handbook/e2e-test-diagnostic-guide.md`（owner doc）；`docs/testing/e2e-baseline-ledger.md` "C 类（flake）登记" 节（PH-9 输入）；plan 767 在同一台账的 "Skip 面清单" 节（内容锚定登记先例）；`playwright.config.ts`（`E2E_EXCLUDE_WATCH_ONLY`、retries=1）
 
 ## Purpose
 
@@ -72,7 +72,7 @@ Exit Criteria:
 ### Phase 2 - Fix：台账 + 协议 + 门禁
 
 Status: completed
-Targets: `docs/testing/e2e-flake-ledger.md`、`docs/references/e2e-test-diagnostic-guide.md`、`scripts/check-e2e-flake-ledger.mjs`、`package.json`
+Targets: `docs/testing/e2e-flake-ledger.md`、`docs/handbook/e2e-test-diagnostic-guide.md`、`scripts/check-e2e-flake-ledger.mjs`、`package.json`
 
 - Item Types: `Fix`
 

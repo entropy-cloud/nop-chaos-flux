@@ -112,7 +112,7 @@ Targets: `tests/e2e/scada-*.spec.ts`（6 spec）
 
 - Item Types: `Proof | Fix`
 
-- [x] 跑 6 scada e2e spec（`scada-demo` / `scada-edge-cases` / `scada-perf` / `scada-pressure-demo` / `scada-editor-interaction-correctness` / `scada-editor-perf`），按 `docs/references/e2e-test-diagnostic-guide.md` 程序化诊断（**禁止截图诊断**，用 `page.evaluate` / `getComputedStyle` / 计时 API）。
+- [x] 跑 6 scada e2e spec（`scada-demo` / `scada-edge-cases` / `scada-perf` / `scada-pressure-demo` / `scada-editor-interaction-correctness` / `scada-editor-perf`），按 `docs/handbook/e2e-test-diagnostic-guide.md` 程序化诊断（**禁止截图诊断**，用 `page.evaluate` / `getComputedStyle` / 计时 API）。
 - [x] 功能性失败 triage：定位到 audit 修复（HCA11-P2-2 connection-wiring pointerup / HCA2 destroyed guard / HCA4 validate align+grid 严格化 / HCA11 cloneNodeDeep）→ root-cause `Fix` + failing-first 回归测试；非 audit 相关 → flag。
 - [x] FPS 数值波动（scada-perf / scada-editor-perf）：重跑隔离，机器方差 → 标记待 Phase 3 watch-only residual 裁定（不硬修）。
 

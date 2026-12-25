@@ -1,7 +1,7 @@
 # MA6 Phase 2 — Reference/Component/Context Docs Audit
 
 **Date**: 2026-07-27
-**Scope**: `docs/references/quick-reference.md`, `docs/references/terminology.md`, `docs/components/` (27 components sampled), `docs/context/project-context.md`
+**Scope**: `docs/handbook/quick-reference.md`, `docs/references/terminology.md`, `docs/components/` (27 components sampled), `docs/context/project-context.md`
 
 ## Consolidated Findings Summary
 

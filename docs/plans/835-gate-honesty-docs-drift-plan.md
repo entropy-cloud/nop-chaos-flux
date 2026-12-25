@@ -17,7 +17,7 @@
 - **G5**：`scripts/check-duplicates.mjs:116` `if (!inputIndex)` 条件反写（正常 gate 路径提示永不打印）；`:70-76` jscpd 失败被吞、报告目录未预清。
 - **G6**：一次性/迁移完成脚本残留：`scripts/inspect-flow-node-html.mjs`、`scripts/rename-to-kebab-case.mjs`、`migrate-jsdom-to-happy-dom.mjs`、`validate-happy-dom-migration.mjs`、`scan-jsdom-usage.mjs`、`split_amis_schema*.py`——仅被 knip 白名单引用。删除前逐个 grep 确认零引用（package.json、scripts、docs、tests）。
 - **D1**：`docs/index.md:119` 引用 `analysis/echarts-migration-analysis.md`——该文件**存在且被 git 跟踪于仓库根** `analysis/`（同目录另有 crud 两份），只是相对 `docs/` 解析失败；同行另引 `docs/archive/missions-2026-11-22/echarts-integration.json`（仓库根相对）；`docs/index.md` 另有约 10 处同类仓库根相对的 `docs/archive/missions-2026-11-22/*.json` 引用（:116-121 等）——同一断链类，一并修正。
-- **D2**：`docs/references/quick-reference.md` 类型签名遗漏：`events` 缺 `| undefined`（renderer-core.ts:204）、`RendererHelpers.dispatch` 缺 `CompiledActionProgram`（:75-89）、`executeSource` options 缺 `signal`、`FormRuntime.validateField/validateForm` 缺 `options?: { signal? }` 与 `subscribeToModelGeneration?/setRefreshHandler/refresh()`（runtime.ts:534-585）、`RendererResolvedProps` 实为 `Omit<Partial<RemoveIndexSignature<S>>,…>`（:93-97）。
+- **D2**：`docs/handbook/quick-reference.md` 类型签名遗漏：`events` 缺 `| undefined`（renderer-core.ts:204）、`RendererHelpers.dispatch` 缺 `CompiledActionProgram`（:75-89）、`executeSource` options 缺 `signal`、`FormRuntime.validateField/validateForm` 缺 `options?: { signal? }` 与 `subscribeToModelGeneration?/setRefreshHandler/refresh()`（runtime.ts:534-585）、`RendererResolvedProps` 实为 `Omit<Partial<RemoveIndexSignature<S>>,…>`（:93-97）。
 - **D3**：`packages/flux-renderers-scheduling/src/calendar/components/calendar-week-view.tsx:23` 注释 `长 按`（全角空格笔误）。
 
 ## Goals

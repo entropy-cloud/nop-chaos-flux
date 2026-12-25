@@ -40,7 +40,7 @@ plan 457 把"C 类 16 个未接线交互点"全部接通并通过端到端测试
 
 ### 现有能力（live repo 2026-08-17 实测）
 
-- `FlexSchema`/`ContainerSchema` 已支持 `onClick`（plan 457），事件派发走 `props.events.onClick`，scope 即节点 scope（`docs/references/quick-reference.md:869-886`）
+- `FlexSchema`/`ContainerSchema` 已支持 `onClick`（plan 457），事件派发走 `props.events.onClick`，scope 即节点 scope（`docs/handbook/quick-reference.md:869-886`）
 - 声明式 dialog：`<dialog id open body bodyClassName>` —— 当前打开靠 `setValue(path, true)` + `open:"${expr}"`，关闭靠 `closeSurface` 或 `setValue(path, false)`（见 sundial-detail 现有 date/recur/list picker）
 - chart onClick 事件：`packages/flux-renderers-data/src/chart-renderer.tsx:578` 已挂事件，schema 字段已注册（`onClick`, kind:'event'），payload `{ kind: 'unknown' }`，可直接在 schema 上挂动作（无 renderer 改造）
 - data-source 模式：`ajax url` + `mergeToScope`（参考 dashboard.json：`summary/trend/daily/category/recentOrders/approvals`）
@@ -85,7 +85,7 @@ plan 457 把"C 类 16 个未接线交互点"全部接通并通过端到端测试
 - `apps/playground/src/complex-pages/page-data.ts`（新增 `Sundial__tasks` mock 注入）
 - `apps/playground/src/complex-pages/shared/showcase-env.ts`（新增 / 修改 Sundial\_\_\* 端点：filteredTodos / updateTodoItem / 视图表单）
 - `apps/playground/src/complex-pages/sundial-replica.test.tsx`（新增交互断言）
-- `docs/references/quick-reference.md`（如 dialog 嵌套模式 / chart onClick 用法有更新点）
+- `docs/handbook/quick-reference.md`（如 dialog 嵌套模式 / chart onClick 用法有更新点）
 
 ### Out Of Scope
 

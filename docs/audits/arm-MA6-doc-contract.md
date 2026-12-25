@@ -7,7 +7,7 @@
 ## Scope Executed
 
 - ✅ Phase 1: All 66 `docs/architecture/` documents verified against live code
-- ✅ Phase 2: `docs/references/quick-reference.md`, `terminology.md`, 27 component docs, `project-context.md`
+- ✅ Phase 2: `docs/handbook/quick-reference.md`, `terminology.md`, 27 component docs, `project-context.md`
 - ✅ Phase 3: Roadmap/arm-index sync check
 
 ## Phase 1 Findings Summary

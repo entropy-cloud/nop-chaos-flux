@@ -340,7 +340,7 @@ pnpm --filter @nop-chaos/flux-playground dev --host 127.0.0.1 --port 4175
 
 其他 surface（测试报告、诊断控制台、docs 页）按 annex 模式自行登记清单；新 surface 类型首次审计时把 annex 落到本文或对应 skill 附录。
 
-**执行前必读**（通用）：①AGENTS.md（Temporary Debug Artifacts / Generated Visual Regression Artifacts 两节）②`docs/architecture/styling-system.md` ③`docs/architecture/renderer-markers-and-selectors.md` ④`docs/architecture/theme-compatibility.md` ⑤`docs/references/e2e-test-diagnostic-guide.md`（Playwright 用法）⑥`packages/theme-tokens/src/styles.css`（令牌清单）⑦`packages/ui/src/index.ts`（可用组件清单）。
+**执行前必读**（通用）：①AGENTS.md（Temporary Debug Artifacts / Generated Visual Regression Artifacts 两节）②`docs/architecture/styling-system.md` ③`docs/architecture/renderer-markers-and-selectors.md` ④`docs/architecture/theme-compatibility.md` ⑤`docs/handbook/e2e-test-diagnostic-guide.md`（Playwright 用法）⑥`packages/theme-tokens/src/styles.css`（令牌清单）⑦`packages/ui/src/index.ts`（可用组件清单）。
 
 **截图落点**：`_tmp/visual-inspection-<date>/`（`.gitignore` 内，永不入 `tests/e2e/artifacts/`、永不 `git add`）。命名 `<page>-<state>-<theme>.png`。探针脚本写 `_tmp/<topic>-inspect*.mjs`；有回归价值的经评审提升进 `tests/e2e/helpers/`。
 

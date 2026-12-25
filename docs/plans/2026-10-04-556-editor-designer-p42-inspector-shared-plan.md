@@ -12,7 +12,7 @@
 ## Current Baseline
 
 - 生成器：`packages/page-designer-core/src/inspector-schema.ts`（255 行，**零 React**，仅依赖 flux-core 类型——BaseSchema/SchemaInput/FluxValueShape/ResolvedAuthoringContract/SchemaFieldRule）；导出 `InspectorControlAdapter`/`InspectorBuildOptions`/5 个 `INSPECTOR_*` 标记键/`deriveControlFromShape`/生成函数。
-- 消费面：page-designer-renderers（editorType→控件替换、`xui:inspector*` 消费）；`docs/references/quick-reference.md` 等文档引用路径。
+- 消费面：page-designer-renderers（editorType→控件替换、`xui:inspector*` 消费）；`docs/handbook/quick-reference.md` 等文档引用路径。
 - 采纳评估对象（走查）：
   - **scada** `inspector/schema-extractor.ts`（177 行）：字段模型 = `ScadaSymbolPropSchemaEntry`（符号注册表分组字段，非 propContracts/FluxValueShape）——采纳需重写符号元数据体系（域数据模型，负面清单邻接），**分档不采纳**。
   - **dashboard** `editor-inspector.tsx`：固定字段编辑面板（position/size/title/type/props/source，编辑 DashboardPanelSchema 对象）——面板无 propContracts 契约（面板是数据对象非 renderer definition），**分档不采纳**。

@@ -1,7 +1,7 @@
 # M1-WI17 护栏清零与契约收口审计快照
 
 > 计划：`docs/plans/style-system-refactor/m1-wi17-guardrail-settlement-plan.md`
-> Owner docs：`docs/architecture/styling-system.md`、`docs/references/e2e-test-diagnostic-guide.md`
+> Owner docs：`docs/architecture/styling-system.md`、`docs/handbook/e2e-test-diagnostic-guide.md`
 > 快照性质：执行证据；独立 closure audit 的接受结论由计划 `## Closure` 承载，本文件不是闭环验收。
 > Executor：`wi17-executor`；执行日期 2026-12-19（Asia/Shanghai）；执行 HEAD：`30e4fe2de7a2004fc0ad4891278aaf093c637ba7`（M1-WI16 交付；共享工作树，仅记录，不 commit/stage）。
 
@@ -135,7 +135,7 @@
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `docs/architecture/styling-system.md`                                | WI2 ratchet 段改为 permanent gate；新增 §Guardrail Settlement And Residual Baseline (M1-WI17)（残余指针、page-skin waiver、最终入口状态）；cascade contract 的 unlayered/migration ownership 改为 settled residual |
 | `docs/architecture/renderer-markers-and-selectors.md:368`            | 同步 page-skin waiver 与 registered residual 文本                                                                                                                                                                  |
-| `docs/references/e2e-test-diagnostic-guide.md`                       | 新增 §Final guardrail state and visual baseline process (M1-WI17)：永久门禁、连续两次 compare、阈值不动、基线写入治理                                                                                              |
+| `docs/handbook/e2e-test-diagnostic-guide.md`                         | 新增 §Final guardrail state and visual baseline process (M1-WI17)：永久门禁、连续两次 compare、阈值不动、基线写入治理                                                                                              |
 | `docs/audits/style-system-refactor/wi2-style-regression-baseline.md` | 明确标记 **historical superseded**，§1/§6 不再声称权威/三处相等，指向 WI17 审计与 live baseline                                                                                                                    |
 | `docs/audits/style-system-refactor/wi3-cascade-layer-contract.md`    | §4 allowlist 表/理由更新（7 文件，live 0/0/0 退役，总数 34）；§6 metrics 更新为 `1562/23/34/1862/2565/0/0` 并指向后续审计                                                                                          |
 | `docs/logs/2026/12-19.md`                                            | WI17 条目                                                                                                                                                                                                          |

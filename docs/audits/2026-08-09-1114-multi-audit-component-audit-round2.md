@@ -201,7 +201,7 @@
 
 ### [P3-10] quick-reference.md action 表未反映 closeOnSubmit（建议级）
 
-- **文件**: `docs/references/quick-reference.md:647-648`
+- **文件**: `docs/handbook/quick-reference.md:647-648`
 - **证据片段**:
   ```
   | `openDialog` | `OpenDialogActionSchema` | title, body |

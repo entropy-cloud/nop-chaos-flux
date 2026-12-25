@@ -20,7 +20,7 @@
 - **中间态 e2e 实测**（D3.x 期间）：D3.2 1023 passed / 17 failed（全归因既有环境/watch-only，clean-tree 复跑确认）；D3.3 1033 passed / 14 failed；D3.4 关联 32/32。**DR 修复后终态**：w3d-editor:28 / c3-5 ×2 预计修复移除，残留 watch-only = gantt-perf/kanban-perf ×2（「需 60Hz 环境最终确认」）+ DR 执行中的任何归因记录。
 - **D3.x 新增 host 面 e2e**（live 在案）：`flow-designer-undo-clipboard.spec.ts` + `flow-designer-slot-drag.spec.ts`（D3.1，5 用例）、`spreadsheet-demo.spec.ts`（D3.2，10 用例）、`report-designer-host.spec.ts`（D3.3，5 用例）、`word-editor-recovery.spec.ts`（D3.4，6 用例）+ `playground-entry-pages.spec.ts` 路由断言更新（含 `#/spreadsheet` / `#/report-designer-host`）；DR 可能再增/改 spec。
 - **`pnpm check` 基线**：28 项 `check:*` 27/28 exit 0（`check:duplicates:detail` = 无阈值 jscpd dump 固有 exit 1，非门禁，D0/D1 已归因维持）；oversized 仅 2 条既有 locale 豁免；`pnpm test:scripts` 6/15 全绿。
-- **验证命令**（project-context）：`pnpm typecheck` / `pnpm build` / `pnpm lint` / `pnpm test` / `pnpm test:e2e` / `pnpm check`；e2e 诊断见 `docs/references/e2e-test-diagnostic-guide.md`；Playwright 归因纪律：watch-only 清单外失败 = 阻断（不得静默吞掉）；禁止截图诊断（programmatic DOM 断言）。
+- **验证命令**（project-context）：`pnpm typecheck` / `pnpm build` / `pnpm lint` / `pnpm test` / `pnpm test:e2e` / `pnpm check`；e2e 诊断见 `docs/handbook/e2e-test-diagnostic-guide.md`；Playwright 归因纪律：watch-only 清单外失败 = 阻断（不得静默吞掉）；禁止截图诊断（programmatic DOM 断言）。
 
 ## Goals
 

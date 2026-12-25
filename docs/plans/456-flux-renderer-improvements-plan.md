@@ -51,7 +51,7 @@
 - flux-renderers-basic：`ResponsiveBreakpoint` 从本地导出改为共享（不破坏导出）
 - 测试：4 个改进各含 focused 单测；覆盖载体按 Goals 裁定（checkbox.shape 经 schema-prop-coverage 门禁，collapse/chart/responsive 以 focused 测试覆盖）
 - Sundial 复刻页端到端改用（3 个页面小改）
-- owner docs：`docs/architecture/styling-system.md`（marker 契约新增 collapse 语义 marker）、`docs/references/quick-reference.md`（新渲染器/字段条目）、`docs/architecture/renderer-runtime.md`（responsive 运行时语义，如需要）、`docs/discussions/2026-08-16-flux-renderer-improvements-design.md` → 实现后按最终设计重写为 `docs/architecture/` 文档
+- owner docs：`docs/architecture/styling-system.md`（marker 契约新增 collapse 语义 marker）、`docs/handbook/quick-reference.md`（新渲染器/字段条目）、`docs/architecture/renderer-runtime.md`（responsive 运行时语义，如需要）、`docs/discussions/2026-08-16-flux-renderer-improvements-design.md` → 实现后按最终设计重写为 `docs/architecture/` 文档
 
 ### Out Of Scope
 
@@ -88,7 +88,7 @@ Targets: `packages/flux-core/src/types/`、`packages/ui/src/hooks/`、`packages/
 - [x] `packages/flux-renderers-layout` 新增 `responsive-renderer.tsx`（订阅断点 → 按序匹配变体 → `RenderNodes` 渲染 body）+ `layout-renderer-definitions.ts` 注册 `responsive` 类型
 - [x] Sundial 验证：`sundial-workbench.json` 外层加 `responsive` 变体，**采用方案 A：默认变体 = 桌面树（侧边栏+主区，既有断言零改动），移动树用显式 `max: 'lg'` 变体**；断点变体断言用 vi.mock 验证
 - [x] `sundial-replica.test.tsx` 增加 responsive 变体切换断言（vi.mock useBreakpoint）
-- [x] `docs/references/quick-reference.md` 增加 `responsive` 条目；`docs/architecture/renderer-runtime.md` 补响应式运行时语义（如需）
+- [x] `docs/handbook/quick-reference.md` 增加 `responsive` 条目；`docs/architecture/renderer-runtime.md` 补响应式运行时语义（如需）
 
 Exit Criteria:
 

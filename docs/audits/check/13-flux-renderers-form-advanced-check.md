@@ -208,7 +208,7 @@
 
 ## 检查过程记录
 
-1. 前置阅读：`docs/references/quick-reference.md`、`docs/architecture/form-validation.md`（全文）、`docs/architecture/renderer-runtime.md`（1-1014 行，含 Architecture Guardrails、One-shot evaluation scope discipline）、`packages/flux-renderers-form-advanced/package.json`、`src/index.tsx` 与目录结构。
+1. 前置阅读：`docs/handbook/quick-reference.md`、`docs/architecture/form-validation.md`（全文）、`docs/architecture/renderer-runtime.md`（1-1014 行，含 Architecture Guardrails、One-shot evaluation scope discipline）、`packages/flux-renderers-form-advanced/package.json`、`src/index.tsx` 与目录结构。
 2. 精读路径：condition-builder 10 文件 → input-table 2 文件 → composite-field 支撑件（array-field-runtime/composite-item-keys/composite-item-id/projected-inline-form/projected-owner-scope）→ detail-view 投影运行时 6 文件 → upload 4 文件 → tree 5 文件 → picker 5 文件 + option-normalize → combo/array-field/object-field/transfer/key-value/array-editor → detail-field/detail-view/detail-draft-controller/detail-surface/value-adaptation-helper → variant-field 4 文件 → editor/icon-picker/tag-list/wrapped-field-action/index。
 3. 跨包结论核实：
    - 12 号 F-01（渲染期创建 runtime + 构造尾部同步写 store）：**不适用**。本包投影件（projected-form-runtime/projected-validation-runtime/projected-owner-scope）为惰性纯代理，构造期零 store 写入；`createItemScope`/`createProjectedValidationRuntime` 虽在 useMemo 渲染期创建，但均为纯 JS 包装对象，不注册 runtime-owned disposer、不写 store。detail-field/detail-view 真正的子 FormRuntime 创建发生在异步事件处理器 `handleOpen` 内（transformIn 之后），并配 sequencer + mountedRef + dispose-on-close/unmount，符合 renderer-runtime.md「commit-safe」基线。

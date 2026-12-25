@@ -240,7 +240,7 @@ MA7.1 性能：`check:audit-performance-suspects` + `check:audit-reactive-render
 
 ### MA8 — 文档契约与运维层（3 项）
 
-MA8.1：`docs/architecture/`、`docs/references/quick-reference.md`、`flux-guide/` 抽样对照 live code（`check:active-doc-code-anchors` + `doc-evaluation.md` 四问：准确/强契约/决策质量/时效）；发现漂移按 `docs/context/source-of-truth-and-precedence.md` 裁决谁对。MA8.2：i18n key 全量核对（`check:i18n-keys` + 硬编码字符串 grep）、`@deprecated` 注记与实际移除流程合规（`deprecated-feature-cleanup.md`）、`check:audit-todo-exitless`。MA8.3：`pnpm check` 26 项逐一激活验证（MA8.3 勘误：原 25 项）、knip/dependency-cruiser/semgrep 配置有效性、`check:scanner-baselines` 基线机制是否真实防回退（含"基线 key 是否行号脆弱"抽查）。
+MA8.1：`docs/architecture/`、`docs/handbook/quick-reference.md`、`flux-guide/` 抽样对照 live code（`check:active-doc-code-anchors` + `doc-evaluation.md` 四问：准确/强契约/决策质量/时效）；发现漂移按 `docs/context/source-of-truth-and-precedence.md` 裁决谁对。MA8.2：i18n key 全量核对（`check:i18n-keys` + 硬编码字符串 grep）、`@deprecated` 注记与实际移除流程合规（`deprecated-feature-cleanup.md`）、`check:audit-todo-exitless`。MA8.3：`pnpm check` 26 项逐一激活验证（MA8.3 勘误：原 25 项）、knip/dependency-cruiser/semgrep 配置有效性、`check:scanner-baselines` 基线机制是否真实防回退（含"基线 key 是否行号脆弱"抽查）。
 
 ### MA9 — 开放式对抗审计层（4 项，无固定清单，`open-ended-adversarial-review-prompt.md`）
 

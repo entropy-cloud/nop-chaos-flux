@@ -161,7 +161,7 @@ AGE Template 则把上下文工程推进到仓库级。即使 prompt 和 retriev
 
 `nop-chaos-flux` 同时需要这两类 attractor。作为框架项目，它不能只依赖当前 prompt 中的语义重心；也不能只照搬应用模板里的 owner-doc 布局。它需要把框架级 invariants 外部化为更细的架构 owner-doc，并让计划、审计、日志和验证命令围绕这些 owner-doc 判断漂移。
 
-从 `Context-Engineering` 看，`docs/index.md`、`docs/references/quick-reference.md`、架构文档和技能提示词，都是给 AI 构造当前推理场的材料。它们决定模型先读什么、把什么当作高权重事实、遇到冲突时走哪条解释路径。
+从 `Context-Engineering` 看，`docs/index.md`、`docs/handbook/quick-reference.md`、架构文档和技能提示词，都是给 AI 构造当前推理场的材料。它们决定模型先读什么、把什么当作高权重事实、遇到冲突时走哪条解释路径。
 
 从 AGE 看，这些文件又不只是上下文材料。它们承担 owner-doc precedence 和契约边界，定义框架在长期演化中要回到的结构。对于 `nop-chaos-flux` 这类项目，真正重要的 attractor 不是“某个任务的正确答案”，而是框架不能被改坏的结构边界：哪些 primitive 必须闭合，编译必须先于运行时解释，模板和实例不能混用，数据和能力不能耦合，renderer/hook 必须遵守固定契约，包依赖不能反向。
 

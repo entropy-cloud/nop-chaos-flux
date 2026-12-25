@@ -6,7 +6,7 @@ audit-rounds: 0
 
 > 目标：在不改变页面语义、交互和业务承载方式的前提下，把 Flux 现有样式资产收敛为一套可覆盖、可继承、可验证的设计系统，并逐步消除复杂页面中重复重建通用控件和绕过变量的 CSS。
 > 约束：页面复刻只允许使用 JSON schema + CSS（含 `className`、`classAliases`、页面样式表）；不得为某个复刻页新增 React 控件。
-> 依据：`docs/analysis/2026-12-17-complex-pages-variables-and-design-system-analysis.md`、`docs/architecture/styling-system.md`、`docs/architecture/theme-compatibility.md`、`docs/architecture/container-spacing-design.md`、`docs/references/e2e-test-diagnostic-guide.md`。
+> 依据：`docs/analysis/2026-12-17-complex-pages-variables-and-design-system-analysis.md`、`docs/architecture/styling-system.md`、`docs/architecture/theme-compatibility.md`、`docs/architecture/container-spacing-design.md`、`docs/handbook/e2e-test-diagnostic-guide.md`。
 > 计划命名空间：`docs/plans/style-system-refactor/`；一个 WI 对应一份 2–6 个 phase 的执行计划。
 > 最后更新：2026-12-20（M1/M2 全部关闭；终态后独立消费者任务 `docs/plans/style-system-refactor/post-terminal-remediation-plan.md` 将冻结值收紧 `136/18/31/1841/2496/0/0` → `136/18/27/1841/2484/0/0`——4 处 replication inline-winner `!important` 经 floating-panel token 化 + 页面 schema gap 对齐退役，12 处 light 块 surface 令牌字节级重复删除；20 行 terminal register 行数不变、replication 行 important 4→0。终态裁决其余内容不变：登记制零容忍硬门禁、`terminal-adjudicated-keep`/`normative-approved` 两类别、arbitraryUtilityTokens 1841 永久类豁免无 successor）
 
@@ -14,7 +14,7 @@ audit-rounds: 0
 
 ### M1 — 冻结基线与安全网
 
-- [x] WI1 样式面清单与重构前视觉基线（Owner: `docs/architecture/styling-system.md`, `docs/references/e2e-test-diagnostic-guide.md`; Deliverable: 全量样式面/覆盖矩阵、按重构前提交固定的视觉基线及对比操作说明; reuse: `flux-test --visual write/compare`、现有截图/录屏诊断通道、`tests/e2e/__snapshots__/visual/` 基线策略）
+- [x] WI1 样式面清单与重构前视觉基线（Owner: `docs/architecture/styling-system.md`, `docs/handbook/e2e-test-diagnostic-guide.md`; Deliverable: 全量样式面/覆盖矩阵、按重构前提交固定的视觉基线及对比操作说明; reuse: `flux-test --visual write/compare`、现有截图/录屏诊断通道、`tests/e2e/__snapshots__/visual/` 基线策略）
 - [x] WI2 样式回退护栏与迁移度量（Owner: `docs/architecture/styling-system.md`; Deliverable: 未分层 CSS、`!important`、任意值/字面色、重复 token 来源的基线计数与 ratchet/检查入口; deps: WI1）
 
 ### M2 — 先固定契约
@@ -41,8 +41,8 @@ audit-rounds: 0
 
 - [x] WI14 复刻页试点迁移（Owner: `docs/architecture/theme-compatibility.md`, `docs/architecture/styling-system.md`; scope: Airtable、Notion、Sundial 等代表性复刻页; Deliverable: 只用 JSON + CSS 复用公共控件，删除重造的通用按钮/输入/tabs/对话框皮肤、重复 token 和 `!important`，视觉差异逐项批准; deps: WI6, WI7, WI8, WI9, WI10, WI11）
 - [x] WI15 其余页面、应用壳层与历史补丁清理（Owner: `docs/architecture/styling-system.md`, `docs/architecture/theme-compatibility.md`; scope: 剩余 complex/replica 页面、playground/mall-mobile 壳层、历史 F-token/旧基准覆盖; Deliverable: 局部 token 归入 page scope，残留覆盖有明确原因，不新增 React 控件; deps: WI12, WI13, WI14）
-- [x] WI16 全项目视觉验收与受控重基线（Owner: `docs/references/e2e-test-diagnostic-guide.md`, `docs/testing/e2e-baseline-ledger.md`; Deliverable: 全矩阵对比结论、逐项“无变化/已批准提升/回退修复”清单、仅对批准项更新版本化基线; deps: WI7, WI8, WI9, WI10, WI11, WI12, WI13, WI14, WI15）
-- [x] WI17 护栏清零与契约收口（Owner: `docs/architecture/styling-system.md`, `docs/references/e2e-test-diagnostic-guide.md`; Deliverable: 临时 ratchet 转为常规门禁或降至批准基线，旧绕过入口退役，所有者文档与示例同步; deps: WI2, WI16）
+- [x] WI16 全项目视觉验收与受控重基线（Owner: `docs/handbook/e2e-test-diagnostic-guide.md`, `docs/testing/e2e-baseline-ledger.md`; Deliverable: 全矩阵对比结论、逐项“无变化/已批准提升/回退修复”清单、仅对批准项更新版本化基线; deps: WI7, WI8, WI9, WI10, WI11, WI12, WI13, WI14, WI15）
+- [x] WI17 护栏清零与契约收口（Owner: `docs/architecture/styling-system.md`, `docs/handbook/e2e-test-diagnostic-guide.md`; Deliverable: 临时 ratchet 转为常规门禁或降至批准基线，旧绕过入口退役，所有者文档与示例同步; deps: WI2, WI16）
 
 ### M2 — 残余清零与全指标收敛（horizon goal：彻底规范化）
 
@@ -60,7 +60,7 @@ audit-rounds: 0
 - [x] WI23 pih 页面迁移（Owner: 同 WI19; scope: pih 226（最大单页）（styles-theme-utilities 已由 WI18 清零，本项 scope 文字已对齐）; Deliverable: 同 WI19; deps: WI20, WI21）
 - [x] WI24 字面色 token 单一来源收敛（Owner: `docs/architecture/theme-compatibility.md`, `docs/architecture/styling-system.md`; scope: `literalColorTokens` 2561（WI19 壳层词汇删除后现值）逐家族收敛至 theme-tokens / page-scope token，页面迁移后残余的字面色优先; Deliverable: 诚实可迁移全集收敛（−65，2561→2496 冻结）+ 永久类 (a)–(h) 登记移交 WI26（起草期 ≤2361 锚点被 Phase-1 ground truth 证伪，台账见 plan/audit；阈值志向移交 WI26 二选一裁决）; deps: WI20, WI21, WI22, WI23）
 - [x] WI25 任意值 utility 收敛（Owner: `docs/architecture/styling-system.md`; scope: `arbitraryUtilityTokens` 1862 → 语义 token / named utilities（Phase-1 ground truth 分类 A–E 后诚实可迁移全集）；Deliverable: 21 处迁移（1862→1841 冻结于授权下界）+ 永久类 A–E 登记移交 WI26；deps: WI20, WI21, WI22, WI23）
-- [x] WI26 终局验收与护栏终态改写（Owner: `docs/architecture/styling-system.md`, `docs/references/e2e-test-diagnostic-guide.md`, `docs/testing/e2e-baseline-ledger.md`; Deliverable: 全页面视觉对比走查（含录制关键帧抽查交互态）；ratchet 阈值改写为终态硬门禁 `unlayered=0 / 非规范认可 important=0`；`page-skin-approved-waiver` 类别从契约与基线 schema 中退役；styling-system.md § Cascade Layer Contract 与 renderer-markers-and-selectors.md waiver 文本同步; deps: WI18, WI19, WI20, WI21, WI22, WI23, WI24, WI25）
+- [x] WI26 终局验收与护栏终态改写（Owner: `docs/architecture/styling-system.md`, `docs/handbook/e2e-test-diagnostic-guide.md`, `docs/testing/e2e-baseline-ledger.md`; Deliverable: 全页面视觉对比走查（含录制关键帧抽查交互态）；ratchet 阈值改写为终态硬门禁 `unlayered=0 / 非规范认可 important=0`；`page-skin-approved-waiver` 类别从契约与基线 schema 中退役；styling-system.md § Cascade Layer Contract 与 renderer-markers-and-selectors.md waiver 文本同步; deps: WI18, WI19, WI20, WI21, WI22, WI23, WI24, WI25）
 
 ### M2 裁剪签字（horizon goal 强制记录，2026-12-19 人类批准）
 

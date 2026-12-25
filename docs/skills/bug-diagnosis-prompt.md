@@ -18,7 +18,7 @@
 1. `docs/index.md`
 2. `AGENTS.md`
 3. 对应区域 owner doc
-4. `docs/references/e2e-test-diagnostic-guide.md`（若问题涉及 E2E / 页面行为）
+4. `docs/handbook/e2e-test-diagnostic-guide.md`（若问题涉及 E2E / 页面行为）
 5. `templates/age-app-template/docs/references/playwright-e2e-guide.md`（若问题涉及 Playwright 诊断方法）
 6. `docs/testing/e2e-standards.md`（若问题涉及 supported E2E）
 7. `docs/bugs/00-bug-fix-note-writing-guide.md`（若 bug 非显然或需记录历史）
@@ -65,7 +65,7 @@
 #### E2E / 页面问题
 
 1. 先使用 `tests/e2e/fixtures.ts` 的 shared page-error tracking，而不是每个 spec 自己发明一套。
-2. 若是一次性诊断，优先使用 `docs/references/e2e-test-diagnostic-guide.md` 的 inline script。
+2. 若是一次性诊断，优先使用 `docs/handbook/e2e-test-diagnostic-guide.md` 的 inline script。
 3. 若问题出现在 playground / component-lab：
    - 检查 `console.error` / `pageerror`
    - 检查 `window.__NOP_DEBUGGER_API__`
@@ -220,7 +220,7 @@
 请按本仓库的 bug 诊断流程处理当前问题，不要直接猜测并修改代码。
 
 要求：
-1. 先读 `docs/index.md`、`AGENTS.md`、相关 owner docs，以及 `docs/references/e2e-test-diagnostic-guide.md` / `docs/testing/e2e-standards.md`（若问题涉及 E2E）。
+1. 先读 `docs/index.md`、`AGENTS.md`、相关 owner docs，以及 `docs/handbook/e2e-test-diagnostic-guide.md` / `docs/testing/e2e-standards.md`（若问题涉及 E2E）。
 2. 先建立一个可靠、可重复执行的 feedback loop；没有 feedback loop 不要继续猜根因。
 3. 先确认复现的是用户报告的同一个问题，并尽量最小化复现。
 4. 在打点前先列 3-5 个可证伪假设，并按概率排序。

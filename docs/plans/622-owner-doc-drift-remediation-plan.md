@@ -7,14 +7,14 @@
 
 ## Purpose
 
-把 2026-10-16 深度审计确认的 12 处 owner-doc 漂移收敛：`docs/architecture/` 与 `docs/references/quick-reference.md` 的契约表述与 live code 一致，消除"规范文档误导实现者"的确认漂移（6 处 confirmed-drift、1 处 Rule 14 违规、2 处 stale stamp、3 处 minor）。
+把 2026-10-16 深度审计确认的 12 处 owner-doc 漂移收敛：`docs/architecture/` 与 `docs/handbook/quick-reference.md` 的契约表述与 live code 一致，消除"规范文档误导实现者"的确认漂移（6 处 confirmed-drift、1 处 Rule 14 违规、2 处 stale stamp、3 处 minor）。
 
 ## Current Baseline
 
 - `check-active-doc-code-anchors` 357 docs 全绿——行级锚点无漂移，本 plan 全部是语义级漂移。
 - A1：`docs/architecture/form-validation.md:707` 声称 ValidationRule kind "**exactly**" 17 个；live `packages/flux-core/src/types/validation.ts:22-24` 另有 `url`/`integer`/`format`（646d16ba4 引入）。
 - A2：`form-validation.md:711` 裁决注记称 isInt parity "not modeled（零命中）"；live `packages/flux-runtime/src/validation/validators.ts:214-218` `integer()` validator + `validation.integer` i18n key 即该 parity（min/max 范围规则确未建模，该半边表述保留）。
-- A3：`docs/references/quick-reference.md:269` env 字段表列已删除的 `monitor`；缺 `reportSchemaDiagnostics`（`packages/flux-core/src/types/renderer-api.ts:273`）。
+- A3：`docs/handbook/quick-reference.md:269` env 字段表列已删除的 `monitor`；缺 `reportSchemaDiagnostics`（`packages/flux-core/src/types/renderer-api.ts:273`）。
 - A4：`quick-reference.md:87` SchemaFieldKind 列 7 成员；live `packages/flux-core/src/types/schema.ts:62-75` 有 12（缺 `value`/`schema`/`schema-array`/`action`/`literal`）。
 - A5：`docs/architecture/styling-system.md:444` 写 `nop-hairline--top` 等 BEM 式类名；live `packages/ui/src/styles/mobile.css:35-38` 为单横线 `.nop-hairline-top`，全仓零 `--` 形态命中；doc 自身 :481 禁 `--modifier`。
 - A6：`quick-reference.md:576` 称 `useCurrentNodeMeta()` 返回 `ResolvedNodeMeta`；live `packages/flux-react/src/context-hooks.ts:54` 返回 `RenderNodeMeta`。
@@ -41,7 +41,7 @@
 ### In Scope
 
 - `docs/architecture/form-validation.md`（A1、A2）
-- `docs/references/quick-reference.md`（A3、A4、A6、A12）
+- `docs/handbook/quick-reference.md`（A3、A4、A6、A12）
 - `docs/architecture/styling-system.md`（A5）
 - `docs/architecture/performance-diagnostics-and-e2e-design.md`（A7、A8）
 - `docs/architecture/flux-page-dict-loading-and-precompile.md`（A9）
@@ -82,7 +82,7 @@ Exit Criteria:
 ### Phase 2 - quick-reference.md 契约修正（A3、A4、A6、A12）
 
 Status: completed
-Targets: `docs/references/quick-reference.md`
+Targets: `docs/handbook/quick-reference.md`
 
 - Item Types: `Fix`
 

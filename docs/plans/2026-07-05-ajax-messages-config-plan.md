@@ -96,7 +96,7 @@ Add tests in `flux-runtime/src/__tests__/` for `executeRuntimeAjaxAction`:
 ### Phase 5 — Docs
 
 - `docs/architecture/action-scope-and-imports.md`: Add `messages` to the built-in action schema table
-- `docs/references/quick-reference.md`: Add `messages` to ActionSchema section
+- `docs/handbook/quick-reference.md`: Add `messages` to ActionSchema section
 
 ## Test Strategy
 
@@ -138,7 +138,7 @@ Add tests in `flux-runtime/src/__tests__/` for `executeRuntimeAjaxAction`:
 ### Phase 5 — Docs ✅
 
 - `docs/architecture/action-scope-and-imports.md`: Added `messages` to the `ActionSchema` example interface
-- `docs/references/quick-reference.md`: Added Notes column to action types table; ajax row notes `supports messages.success/failed`
+- `docs/handbook/quick-reference.md`: Added Notes column to action types table; ajax row notes `supports messages.success/failed`
 - `docs/logs/2026/07-05.md`: Daily dev log created
 
 ### Phase 6 — Form/Page `loadAction` ✅
@@ -166,5 +166,5 @@ Added standardized `loadAction` + `autoLoad` to `form` and `page` renderers for 
 - [x] `pnpm test` passes (105/106 files, 1267/1268 tests; pre-existing benchmark skip)
 - [x] crud-demo.json validates as JSON
 - [x] `docs/architecture/action-scope-and-imports.md` updated
-- [x] `docs/references/quick-reference.md` updated
+- [x] `docs/handbook/quick-reference.md` updated
 - [x] Daily dev log updated

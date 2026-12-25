@@ -98,7 +98,7 @@ Exit Criteria:
 ### Phase 3 — Doc contract drift fixes (R3.9–R3.16)
 
 Status: completed
-Targets: `docs/architecture/field-frame.md`, `docs/architecture/form-validation.md`, `docs/architecture/object-field.md`, `docs/architecture/array-field.md`, `docs/architecture/module-cache-and-import-stack.md`, `docs/architecture/action-scope-and-imports.md`, `docs/references/quick-reference.md`, `docs/references/terminology.md`
+Targets: `docs/architecture/field-frame.md`, `docs/architecture/form-validation.md`, `docs/architecture/object-field.md`, `docs/architecture/array-field.md`, `docs/architecture/module-cache-and-import-stack.md`, `docs/architecture/action-scope-and-imports.md`, `docs/handbook/quick-reference.md`, `docs/references/terminology.md`
 
 - Item Types: `Fix`
 

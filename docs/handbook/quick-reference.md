@@ -1227,7 +1227,7 @@ Field classification（design-renderer.md §5，I15.2 D-1 同步）: `config`（
 | `registerStoreWriteObserver(obs)`            | 每次 `ScopeStore.setSnapshot` 广播 `{scopeId, revision, snapshot, change}`；注册表挂 host global（`__NOP_FLUX_STORE_WRITE_REGISTRY__`），多模块副本共享；返回取消函数；observer 抛错被吞 + console.error       |
 | `getLiveScopeIds()` / `getActionRootScope()` | live scope 注册表（createChildScope 登记 / dispose 注销）与根 ScopeRef（ForestSnapshot 枚举用）                                                                                                                |
 
-工厂输入新可选参数：`debugExpressionSamplingRate`、`debugScopeDebounceMs`。nop-debugger 消费：`ForestSnapshotCollector`（环形 200 + 结构共享）、`captureDomShadow`/`attachDomShadow`（M1 dom-shadow.ts）、store 日志总线（`updateEvent` diff + 4ms 尾帧合并、`getDisplayEvents`/`getFullEvent`、`buildLogTree`）、`__NOP_DEBUGGER_API__` V2（`getStability`/`getSnapshotAt`/`getSnapshotEpochs`，向后兼容可选方法）。契约权威：`docs/references/quick-reference.md` 本节 + `docs/research/2026-11-17-flux-devtools-design.md` §3/§4。
+工厂输入新可选参数：`debugExpressionSamplingRate`、`debugScopeDebounceMs`。nop-debugger 消费：`ForestSnapshotCollector`（环形 200 + 结构共享）、`captureDomShadow`/`attachDomShadow`（M1 dom-shadow.ts）、store 日志总线（`updateEvent` diff + 4ms 尾帧合并、`getDisplayEvents`/`getFullEvent`、`buildLogTree`）、`__NOP_DEBUGGER_API__` V2（`getStability`/`getSnapshotAt`/`getSnapshotEpochs`，向后兼容可选方法）。契约权威：`docs/handbook/quick-reference.md` 本节 + `docs/research/2026-11-17-flux-devtools-design.md` §3/§4。
 
 ### DevTools 时间旅行 + 截图（M2，plan 2026-11-18-m2）
 

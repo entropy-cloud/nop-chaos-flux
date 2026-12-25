@@ -3,7 +3,7 @@
 > Plan Status: completed（2026-11-05 执行 + closure audit round-2 approved，见 Closure）
 > Last Reviewed: 2026-11-05
 > Source: `docs/analysis/2026-11-05-full-repo-deep-audit.md` §F-C（C1–C5）
-> Related: plan 823（上一轮 quick-reference regeneration）、`docs/references/quick-reference.md`、`docs/architecture/flux-core.md`
+> Related: plan 823（上一轮 quick-reference regeneration）、`docs/handbook/quick-reference.md`、`docs/architecture/flux-core.md`
 
 ## Purpose
 
@@ -11,7 +11,7 @@
 
 ## Current Baseline
 
-- `docs/references/quick-reference.md`（65.9 KB）经 2026-11-05 深审抽查（约 40 项声称逐一对 live source 核验）确认以下漂移，全部已定位到双侧 file:line：
+- `docs/handbook/quick-reference.md`（65.9 KB）经 2026-11-05 深审抽查（约 40 项声称逐一对 live source 核验）确认以下漂移，全部已定位到双侧 file:line：
   - `:752` ScopeRef 块声称 `dispose(): void`——`packages/flux-core/src/types/scope.ts:33-54` 无此成员；live 有 doc 缺的 `source?` lineage 字段（scope.ts:45）。
   - `:307`（自称 complete 的行文）/`:309-376`（清单体）RendererRuntime 清单自称 complete，缺 ~14 个 live 成员（`prepareSchema?` `allocateMountedCid` `createHostProjectionScope` `releaseActionScope` `createComponentHandleRegistry` `resolvePreparedImports` `ensureImportedNamespaces` `getImportedExpressionBindings` `releaseImportedNamespaces` `createSourceObserver` `disposeOwnedPage` `findFirstInScope` `registerRendererReaction` `setEnv`）vs `flux-core/src/types/renderer-core.ts:242-404`。
   - `:163-168` `helpers.dispatch` 缺 `CompiledActionProgram` 参数面、`executeSource` 缺 `options?: { signal?: AbortSignal }`（renderer-core.ts:81-88）。
@@ -47,7 +47,7 @@
 
 ### In Scope
 
-- `docs/references/quick-reference.md`（C1 + C4 全部漂移项）
+- `docs/handbook/quick-reference.md`（C1 + C4 全部漂移项）
 - `AGENTS.md`（组件清单两行）
 - `docs/architecture/flux-core.md`（:126 一处改写）
 - `docs/logs/2026/11-05.md`（收口记录）
@@ -71,7 +71,7 @@
 ### Phase 1 - quick-reference.md 漂移修正
 
 Status: completed
-Targets: `docs/references/quick-reference.md`
+Targets: `docs/handbook/quick-reference.md`
 
 - Item Types: `Fix | Proof`
 

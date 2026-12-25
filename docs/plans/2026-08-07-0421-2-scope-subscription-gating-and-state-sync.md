@@ -19,7 +19,7 @@
   - `use-calendar-ownership.ts:21,29`——两处 `useScopeSelector`（view/date）无门控；对照 calendar ownership 三态。
   - data 族控制 hooks：`use-table-pagination.ts:46`、`use-table-selection.ts:41`、`use-table-sort.ts:118,129`、`use-table-filter.ts:38`、`use-table-visible-columns.ts:44,50`、`use-column-resize.ts:156`、`list-pagination.ts:93`、`crud-renderer-ownership.ts:75`——共 10 处 `useScopeSelector`，均未按 `<ownership> === 'scope'` enabled 门控。
   - `table-renderer.tsx:166-183`——`stableColumns` useState 镜像 + `useEffect` props→state 同步链（prevRawRef 守卫 + startTransition）；审计建议 last-good ref 或 reportRuntimeHostIssue。
-- **对照先例**：09-01/09-02（`2026-08-06-2306-2`）已建立「订阅/scope 生命周期配对」治理基线；`useScopeSelector` 的 `paths`/`enabled` 参数为 flux-react 既有能力（见 `docs/references/quick-reference.md`）。
+- **对照先例**：09-01/09-02（`2026-08-06-2306-2`）已建立「订阅/scope 生命周期配对」治理基线；`useScopeSelector` 的 `paths`/`enabled` 参数为 flux-react 既有能力（见 `docs/handbook/quick-reference.md`）。
 - **验证基线**：CV full-green（2026-08-06）；data 包 723 单测绿、scheduling 包 872 单测绿。
 
 ## Goals

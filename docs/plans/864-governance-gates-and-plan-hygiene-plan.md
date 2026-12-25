@@ -17,7 +17,7 @@
 - G1：`docs/plans/816-business-replication-v1-telemetry-device-plan.md:3` `Plan Status: draft`，正文 Closure Gates 11/11（含独立 closure audit approved）、checkbox 20/20、roadmap 记 "plan 816（completed）"——header 与正文矛盾，属事实性错误（Rule 21 允许修复）。
 - G6：`docs/plans/2026-10-04-554-editor-designer-p33-scope-projection-plan.md` 不是计划——是 `docs/logs/2026/10-04.md` 前 119 行的逐字副本（提交 `88f041ebf` 误加，正文首行 `# 2026-10-04`）。`docs/plans/2026-07-29-row-scope-migration-candidates.md` 为分析清单，被 `2026-07-29-row-scope-record-expansion-and-undefined-monitoring-plan.md` 引用。
 - G4：plan 835（active，0/22）、836（active，10/28）、784（draft，0/12）立项未动；均为非历史计划，可就地加停滞注。
-- G7：`docs/references/quick-reference.md:3,1030` 源码路径缩写（`flux-react/src/hooks.ts`、`renderers/form-atoms-renderer-definitions.ts`）。
+- G7：`docs/handbook/quick-reference.md:3,1030` 源码路径缩写（`flux-react/src/hooks.ts`、`renderers/form-atoms-renderer-definitions.ts`）。
 - 已移出：G5（`2026-07-05-ajax-messages-config-plan.md` 的 `complete—…`、`2026-06-22-…` 的 `abandoned`）——两者内容无事实错误，仅状态词非规范；按 Rule 21 / When Executing 6 历史计划不因规范演进回写，且无脚本解析 `Plan Status`。G2（文档体量）——见 Deferred，归 plan 784。
 
 ## Goals

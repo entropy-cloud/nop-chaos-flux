@@ -387,7 +387,7 @@ _公开面/文档（9）：_
 33. **[P2] Design §11 列 `use-editor-session.ts`/`use-editor-events.ts`——两者均不存在**（来源：multi L341）。`design-renderer.md:357-360` + `design-architecture.md:443-446`。
 34. **[P2] Design §11 文件路径与实际位置互调（swapped-by-doc）**（来源：multi L342）。`design-renderer.md:330,354`。
 35. **[P2] `editor-working-helpers.ts` 存在但两处 §11 文件树均缺**（来源：multi L343）。`design-renderer.md:328-364`。
-36. **[P2] `quick-reference.md` failure-code 列表不全（4/10）**（来源：multi L344）。`docs/references/quick-reference.md:827`。
+36. **[P2] `quick-reference.md` failure-code 列表不全（4/10）**（来源：multi L344）。`docs/handbook/quick-reference.md:827`。
 37. **[P2] `flux-guide/design-patterns/scada-editor.md` toolbox sub-handle 列表是部分子集（12/17）**（来源：multi L345）。`flux-guide/design-patterns/scada-editor.md:82`。
 
 _边界/工具（3）：_

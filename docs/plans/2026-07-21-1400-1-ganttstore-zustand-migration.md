@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-07-21
-> Source: `docs/plans/2026-07-21-0800-3-scheduling-architecture-quality-plan.md` (F-10 deferred item), `docs/architecture/styling-system.md`, `docs/references/quick-reference.md` (state management conventions)
+> Source: `docs/plans/2026-07-21-0800-3-scheduling-architecture-quality-plan.md` (F-10 deferred item), `docs/architecture/styling-system.md`, `docs/handbook/quick-reference.md` (state management conventions)
 > Related: `docs/plans/2026-07-20-0800-2-s1-gantt-core-engine-plan.md` (original GanttStore design)
 
 ## Purpose

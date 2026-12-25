@@ -51,7 +51,7 @@
 ### Out Of Scope
 
 - `packages/ui/`（零改动）
-- `examples.manifest.json` / `docs/components/index.md` / `docs/references/quick-reference.md`（已登记，能力扩展无需变更——执行时核对并记录）
+- `examples.manifest.json` / `docs/components/index.md` / `docs/handbook/quick-reference.md`（已登记，能力扩展无需变更——执行时核对并记录）
 - schema-file-validator / capability manifest（`showStrength` 走 `inputEnhancementFieldRules` 既有通道，无新 validator 面；如执行中发现校验器枚举需同步，就地补齐并在 plan 记录）
 
 ## Failure Paths
@@ -145,7 +145,7 @@ Exit Criteria:
 
 ## Closure
 
-Status Note: 2026-10-23 关闭。`showStrength` 全链落地（schema 字段 + 强度条组件 + i18n + 26 focused 单测 + e2e + lab/example + design.md 契约同步），五门禁 full-green（typecheck/build/lint/test/check 均 exit 0）。执行发现一处 DOM 身份约束：strengthEnabled 生命周期内 wrapper div 必须恒定挂载（空↔非空切换时更换包裹结构会重挂 input、使交互中断），已实现 + 代码注释 + 单测钉住（recomputes-level 用例）。铁律 5 核对结论（audit Minor-1 誊抄）：`examples.manifest.json:43` 与 `docs/components/index.md` 均已含 input-password（能力扩展无需新增行）；`docs/references/quick-reference.md` 无 input-password 条目，与 E2a-bis 先例一致（能力扩展不强制补条目）——三项均无需变更。
+Status Note: 2026-10-23 关闭。`showStrength` 全链落地（schema 字段 + 强度条组件 + i18n + 26 focused 单测 + e2e + lab/example + design.md 契约同步），五门禁 full-green（typecheck/build/lint/test/check 均 exit 0）。执行发现一处 DOM 身份约束：strengthEnabled 生命周期内 wrapper div 必须恒定挂载（空↔非空切换时更换包裹结构会重挂 input、使交互中断），已实现 + 代码注释 + 单测钉住（recomputes-level 用例）。铁律 5 核对结论（audit Minor-1 誊抄）：`examples.manifest.json:43` 与 `docs/components/index.md` 均已含 input-password（能力扩展无需新增行）；`docs/handbook/quick-reference.md` 无 input-password 条目，与 E2a-bis 先例一致（能力扩展不强制补条目）——三项均无需变更。
 
 Closure Audit Evidence:
 

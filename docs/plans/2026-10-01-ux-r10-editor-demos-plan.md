@@ -164,7 +164,7 @@ Exit Criteria:
 - [x] `pnpm lint`（42/42）
 - [x] `pnpm test`（78/78 tasks）
 - [x] `pnpm check`（exit 0；knip 新增 1 项已修：SymbolThumbnailProps unexport）
-- [x] owner doc 同步裁定：demo 层改动为主；PD-5 触及 form-definition 定义元数据——预核实 `docs/references/quick-reference.md:309-310` 仅引用 statusPath?/valuesPath? 字段名（保留未动），`docs/references/audit-rules/status-path-publication-cleanup.md` 约束发布语义非展示文案——**No owner-doc update required**
+- [x] owner doc 同步裁定：demo 层改动为主；PD-5 触及 form-definition 定义元数据——预核实 `docs/handbook/quick-reference.md:309-310` 仅引用 statusPath?/valuesPath? 字段名（保留未动），`docs/references/audit-rules/status-path-publication-cleanup.md` 约束发布语义非展示文案——**No owner-doc update required**
 - [x] 由独立子 agent（fresh session）执行的 closure-audit 已完成并记录证据（VERDICT: approved，verdict 送达后回填）
 
 ## Non-Blocking Follow-ups

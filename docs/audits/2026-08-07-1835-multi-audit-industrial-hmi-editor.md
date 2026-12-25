@@ -352,7 +352,7 @@ Each is tagged with a one-line justification. These are real but do not by thems
 - **[P2] Design §11 lists `use-editor-session.ts`/`use-editor-events.ts` — neither exists** — claimed-existing hook files were folded into the 824-line `use-editor-engine.ts`; the "pure-logic unit-testability" rationale for session/events is undercut. `design-renderer.md:357-360` + `design-architecture.md:443-446`. (Dim 16; compounds [P1-03].)
 - **[P2] Design §11 file paths disagree with actual locations of `scada-editor-canvas.tsx` (root) and `editor-engine.ts` (under `renderer/`)** — swapped-by-doc. `design-renderer.md:330,354`. (Dim 16)
 - **[P2] `editor-working-helpers.ts` exists on disk but is absent from both §11 file trees** — undocumented actual module. `design-renderer.md:328-364`. (Dim 16)
-- **[P2] `quick-reference.md` failure-code list incomplete (4 of 10)** — understates the handle failure surface. `docs/references/quick-reference.md:827`. (Dim 16)
+- **[P2] `quick-reference.md` failure-code list incomplete (4 of 10)** — understates the handle failure surface. `docs/handbook/quick-reference.md:827`. (Dim 16)
 - **[P2] `flux-guide/design-patterns/scada-editor.md` toolbox sub-handle list is a partial subset (12 of 17)** — omits `resetView`/`getViewport`/`toBottom`/`moveUp`/`moveDown`/`getClipboard`. `flux-guide/design-patterns/scada-editor.md:82`. (Dim 16)
 
 ### Boundary / tooling (P2)

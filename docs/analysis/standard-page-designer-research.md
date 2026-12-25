@@ -83,7 +83,7 @@
 - `types/renderer-definition-types.ts:23-30` `RendererPropContract = { shape: FluxValueShape; displayName; description?; editorType?; defaultValue?; required? }`——**inspector 自动生成的数据源已经存在**（editorType 决定编辑控件形态，defaultValue 决定新建节点初值）。
 - **工具侧消费面已预留**：`packages/flux-core/src/types/renderer-authoring-contract.ts:71-96` `resolveRendererAuthoringContract(definition)`，注释明示「Tooling-facing adapter over RendererDefinition…for authoring/autocomplete/inspection」，返回 `editableProps/events/componentCapabilityContracts/scopeExports/hostProjection`。这是 inspector 生成器的标准入口，S1 不必新造契约面。
 - **运行时已注册 renderer 清单从哪来**：`packages/flux-bundle/src/index.tsx:37-50` `registerDefaultFluxRenderers` 依次注册 basic/form/form-advanced/data/content/layout/scheduling 七个家族，`createFluxRendererRegistry()` 是聚合点。**注意范围**：mobile/ai/graph/map/3d/pivot/dashboard/industrial 等 renderer 家族**不在**默认 bundle 注册之列——palette 若直接 `registry.list()`，拿到的就是这七家族（恰好是「页面级」能力）；是否纳入其余家族是 S1 裁决点（§5.6）。
-- 治理配套：`scripts/check-finite-prop-contracts.mjs`（schema 枚举与 propContracts 一致性抽查）、`scripts/check-schema-prop-coverage.mjs`（LAYER1/2：definition 声明的每个可见 prop 必须有测试覆盖）、`docs/references/quick-reference.md:576-647` propContracts 纪律（含 **645 行：regions/events 不得注册为 propContracts**——inspector 生成器必须据此把 region/event 字段从属性面板分流到结构树/事件面板）。
+- 治理配套：`scripts/check-finite-prop-contracts.mjs`（schema 枚举与 propContracts 一致性抽查）、`scripts/check-schema-prop-coverage.mjs`（LAYER1/2：definition 声明的每个可见 prop 必须有测试覆盖）、`docs/handbook/quick-reference.md:576-647` propContracts 纪律（含 **645 行：regions/events 不得注册为 propContracts**——inspector 生成器必须据此把 region/event 字段从属性面板分流到结构树/事件面板）。
 
 ### 2.6 schema round-trip 相关面（flux-core compile/schema 类型面）
 
@@ -268,7 +268,7 @@ amis 官方可视化编辑器，编排对象就是 **amis JSON schema**（与本
 - `packages/flux-core/src/types/renderer-definition-types.ts`（:23-30 RendererPropContract；:69-105 RendererDefinitionShape）
 - `packages/flux-core/src/types/renderer-authoring-contract.ts`（:71-96 resolveRendererAuthoringContract）
 - `packages/flux-bundle/src/index.tsx`（:37-50 默认注册 7 家族；:56-88 SchemaRenderer 装配）
-- `scripts/check-finite-prop-contracts.mjs`；`scripts/check-schema-prop-coverage.mjs`；`docs/references/quick-reference.md`（:213-229 registry 面；:576-647 propContracts 纪律）
+- `scripts/check-finite-prop-contracts.mjs`；`scripts/check-schema-prop-coverage.mjs`；`docs/handbook/quick-reference.md`（:213-229 registry 面；:576-647 propContracts 纪律）
 - `packages/flux-core/src/types/schema.ts`（:102-124 BaseSchema/SchemaInput）；`packages/flux-react/src/preserve-literal.ts`；`packages/flux-compiler/src/schema-compiler/authoring-transform.ts`；`packages/flux-compiler/src/action-compiler.ts`（:213）/`reaction-compiler.ts`（:41）/`source-compiler.ts`（:62）；`packages/flux-core/src/nested-regions.ts`
 - `packages/flux-renderers-industrial/src/editor/editor-session.ts`（editor-core 的模型来源）；`apps/playground/src/App.tsx`（:16-18 /editor 隔离；:26-27,:97-115 六域入口；:230-256,:342 路由）
 

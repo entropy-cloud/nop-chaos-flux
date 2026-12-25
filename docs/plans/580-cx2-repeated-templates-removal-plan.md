@@ -35,7 +35,7 @@
 ### In Scope
 
 - `packages/flux-core/src/types/node-identity.ts`、`packages/flux-compiler/src/schema-compiler.ts`、`packages/flux-react/src/render-nodes.tsx`、`packages/nop-debugger/src/adapters.test.ts`
-- `docs/architecture/flux-core.md`（契约面记录）+ `docs/architecture/template-instantiation-and-node-identity.md`（§2 契约形状段同步）+ `docs/references/quick-reference.md` + `docs/experiments/next-gen-runtime-vs-current-flux-comparison-v8.md`（勘误）+ `docs/audits/workaround-code-smell/wa-1/report.md`（就地勘误注记）+ ledger/roadmap/dev log
+- `docs/architecture/flux-core.md`（契约面记录）+ `docs/architecture/template-instantiation-and-node-identity.md`（§2 契约形状段同步）+ `docs/handbook/quick-reference.md` + `docs/experiments/next-gen-runtime-vs-current-flux-comparison-v8.md`（勘误）+ `docs/audits/workaround-code-smell/wa-1/report.md`（就地勘误注记）+ ledger/roadmap/dev log
 
 ### Out Of Scope
 
@@ -59,7 +59,7 @@ Targets: 四文件删除 + 文档记录
 - Item Types: `Proof | Fix`（必须自动化档：Proof 先于 Fix）
 - [x] Proof：判别测试先钉（draft review M1）——compilation-and-boundaries.test.tsx 补两用例：①`{root}` 无 map 对象经 normalizeNodeInput/RenderNodes：删除前恰红（拒收渲染空）②无 root 对象两侧均绿（拒绝行为不变）；先跑红态留证。
 - [x] Fix：五处删除（字段/接口/三空构造/守卫分支/两夹具行）。
-- [x] Proof：flux-core.md CompiledTemplate 契约面记录 + `docs/architecture/template-instantiation-and-node-identity.md` §2 契约形状段同步（draft review M3）+ `docs/references/quick-reference.md:813-816` 形状修正与 `docs/experiments/next-gen-runtime-vs-current-flux-comparison-v8.md:55` 一行勘误（m4）+ wa-1 报告就地勘误注记+roadmap CX-2 行回写（m2 措辞收敛：RepeatedTemplateId 经 InstanceFrame 活体消费保留，推翻报告「三者全删」建议；roadmap 行原文无「三者全删」措辞故仅回写无勘误）+ 四包 filter 门禁 + 双哨兵（ai）。
+- [x] Proof：flux-core.md CompiledTemplate 契约面记录 + `docs/architecture/template-instantiation-and-node-identity.md` §2 契约形状段同步（draft review M3）+ `docs/handbook/quick-reference.md:813-816` 形状修正与 `docs/experiments/next-gen-runtime-vs-current-flux-comparison-v8.md:55` 一行勘误（m4）+ wa-1 报告就地勘误注记+roadmap CX-2 行回写（m2 措辞收敛：RepeatedTemplateId 经 InstanceFrame 活体消费保留，推翻报告「三者全删」建议；roadmap 行原文无「三者全删」措辞故仅回写无勘误）+ 四包 filter 门禁 + 双哨兵（ai）。
 
 Exit Criteria:
 

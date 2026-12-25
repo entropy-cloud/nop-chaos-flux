@@ -1,7 +1,7 @@
 # 18 flux-renderers-ai 实现代码检查报告
 
 - 检查日期：2026-08-20
-- 范围：`packages/flux-renderers-ai/src/` 排除 `*.test.*` 与 `__tests__/` 后 67 个实现文件约 11016 行。**精读覆盖率约 95%**（按行）：engine/ 全部 12 文件、adapters/ 全部 12 文件、renderers/ 全部 24 文件、rich-text/ 全部 9 文件、storage/types.ts、index.ts、ai-renderer-definitions.ts、schemas.ts 全文；未精读仅 `ai-test-support.tsx` / `test-support.ts`（测试脚手架，非实现面）。除源码外核对了 `docs/architecture/renderer-env.md`（stream 契约）、`docs/references/quick-reference.md`、flux-i18n zh-CN/en-US locale、`apps/playground` 的 vite 配置与 ai-chat demo schema，以及 **playground 编译产物 `apps/playground/dist/assets/index-10q-LPXE.js`**（React Compiler 输出，F-01 的决定性证据）。
+- 范围：`packages/flux-renderers-ai/src/` 排除 `*.test.*` 与 `__tests__/` 后 67 个实现文件约 11016 行。**精读覆盖率约 95%**（按行）：engine/ 全部 12 文件、adapters/ 全部 12 文件、renderers/ 全部 24 文件、rich-text/ 全部 9 文件、storage/types.ts、index.ts、ai-renderer-definitions.ts、schemas.ts 全文；未精读仅 `ai-test-support.tsx` / `test-support.ts`（测试脚手架，非实现面）。除源码外核对了 `docs/architecture/renderer-env.md`（stream 契约）、`docs/handbook/quick-reference.md`、flux-i18n zh-CN/en-US locale、`apps/playground` 的 vite 配置与 ai-chat demo schema，以及 **playground 编译产物 `apps/playground/dist/assets/index-10q-LPXE.js`**（React Compiler 输出，F-01 的决定性证据）。
 - 结论概览：**P0 x1 / P1 x1 / P2 x5 / P3 x8**。总体评价：该包的引擎层（abort 治理、turn 串行化、controller 身份守卫、dangling tool_calls 清理、wire 投影隔离）与会话管理层（K3 存储排空链、版本守卫、镜像同步）经过多轮已知审计加固，**静态正确性在同代代码里属于上乘**；XSS 三条路径（markdown=DOMPurify、tool-call=全 token 转义、citations=受控文本节点）全部设防；i18n key 双语齐全；D3 泄漏面（定时器/SpeechRecognition/objectURL/订阅/引擎 abort）清理完整。**核心问题集中在流式渲染的 React 数据流设计**：UI 更新完全依赖"父组件级联重渲染"这一条通道，没有组件直接订阅引擎或按 chunk 变化的 props —— 在 React Compiler 构建里这条通道被元素 memoization 切断（P0 F-01，流式渐进显示整体失效），在无 Compiler 的 dist 构建里这条通道则退化为每 chunk 全子树重渲染风暴（P1 F-02）。
 
 ## P0 缺陷
@@ -184,7 +184,7 @@
 
 ## 检查过程记录
 
-1. **前置阅读**：`docs/references/quick-reference.md`（契约速查）、`docs/architecture/renderer-env.md` §3.1-3.3（fetcher/stream/openSocket 契约、capability check 要求、StreamChunkParseError 模型）、`docs/architecture/renderer-runtime.md`（扩展性红线）。
+1. **前置阅读**：`docs/handbook/quick-reference.md`（契约速查）、`docs/architecture/renderer-env.md` §3.1-3.3（fetcher/stream/openSocket 契约、capability check 要求、StreamChunkParseError 模型）、`docs/architecture/renderer-runtime.md`（扩展性红线）。
 2. **精读链路**（顺序）：engine 全量（types → state-adapter → native/react-adapter → snapshot-cache-detection → utils → create-engine → build-context → tool-execution → branching → regenerate → 3 plugins）→ adapters 全量（use-message → use-engine-view → use-conversation → autosave → bootstrap → connector-factory → action-provider → component-handle → auto-scroll → chat-context → conversation-controller）→ 渲染核心（ai-chat → ai-message-list → ai-bubble 全家 → markdown-buffer → markdown → user-edit → error/tools/reasoning/image/data-part/loading/text/timestamp）→ 其余 widget（sender/conversations/tool-call/citations/attachments/voice/token-usage/feedback/suggestions/prompts/welcome）→ rich-text 全部 → schemas/index/definitions/storage。
 3. **重点缺陷面核对结果**：
    - abort 治理：`ctx.signal` 全链传递（engine → connector factory → `ApiRequestContext`）、每 chunk 迭代前 abort 检查（create-engine.ts:534）、`generator.return()` 强制收尾（:643-648）、connector 工厂自带 abort 守卫（ai-connector-factory.ts:63）、工具执行前后双 abort 检查（tool-execution.ts:42,83）、卸载 abort（use-message.ts:110-118 / use-conversation.ts:354-378）——**通过**。

@@ -5,7 +5,7 @@
 > Work Item: audit-followups-2026-08-09-1114 待后续批次（surface 契约残项收口）
 > Last Reviewed: 2026-08-09
 > Source: `docs/backlog/audit-followups-2026-08-09-1114.md`（open-audit [P2-02] + multi-audit [P3-06]/[P3-07]/[P3-08]/[P3-10]，来源审计文件 `docs/audits/2026-08-09-1114-open-audit-component-audit-round2.md` / `docs/audits/2026-08-09-1114-multi-audit-component-audit-round2.md`）+ plan `docs/plans/2026-08-09-1140-2-close-on-submit-contract-closure.md` Non-Blocking Follow-ups（P3-06/07/08/10 登记「随修复批次」）+ `docs/audits/round2-index.md` §CX-n（人工路由项，见 Deferred But Adjudicated）
-> Related: `docs/plans/2026-08-09-1140-2-close-on-submit-contract-closure.md`（completed，closeOnSubmit 核心语义收口）、`docs/plans/2026-08-09-1140-1-table-column-width-strategy-rework.md`（completed）、`docs/architecture/surface-lifecycle-callbacks.md`、`docs/references/quick-reference.md`
+> Related: `docs/plans/2026-08-09-1140-2-close-on-submit-contract-closure.md`（completed，closeOnSubmit 核心语义收口）、`docs/plans/2026-08-09-1140-1-table-column-width-strategy-rework.md`（completed）、`docs/architecture/surface-lifecycle-callbacks.md`、`docs/handbook/quick-reference.md`
 
 ## Purpose
 
@@ -19,7 +19,7 @@
 - **编译期诊断缺口（P3-06）**：`packages/flux-core/src/constants.ts:124-145` `BUILT_IN_ACTION_DEFINITIONS.openDialog/openDrawer.fieldRules` 有 `body/actions/data/isolate/onClose/onSubmitSuccess/onSubmitError`，**缺 `closeOnSubmit`**；而 `types/actions.ts:89-90`（`OpenDialogActionSchema`）与 `types/runtime.ts:281-285`（`OwnedSurfaceStateBase`，`SurfaceEntry` 继承）均已声明 `closeOnSubmit?: boolean`。`constants.test.ts:117-131` 有「每 registry 条目必有 fieldRules」与 openDialog 字段断言块，但无 closeOnSubmit 断言。
 - **恒等 cast + 归一化不一致（P3-07/P3-08）**：`packages/flux-runtime/src/action-adapter.ts:234,249,298,314` 四处 `(invocation.args as Record<string, unknown>)?.x` 恒等 cast（`invocation.args` 已具类型，cast 纯冗余；234/298 为 `isolate`、249/314 为 `closeOnSubmit`）；入口归一化 `=== true`（`:249,314`）与消费点 truthy 判断（`surface-runtime.ts:268,288` `if (... && entry.closeOnSubmit)`）不一致。`entry.closeOnSubmit` 类型为 `boolean | undefined`，adapter 是唯一生产者，当前运行时等价——属契约措辞分叉（审计结论：入口 `=== true` 或 JSDoc 声明「仅 `true` 生效」）。
 - **owner-scope 解析分叉（P2-02，潜伏）**：`surface-runtime.ts` 状态发布三处解析不一致——`publishSurfaceStatus:46` 与 `clearSurfaceStatus:64` 用 `entry.ownerScope ?? entry.scope.parent ?? entry.scope`，`publishClosedSummary:81` 用 `inputValue.scope.parent ?? inputValue.scope`（无 ownerScope 段，`publishClosed` 输入 `types/runtime.ts:364-369` 亦无 ownerScope 字段）。`packages/flux-renderers-basic/src/use-surface-renderer.ts` 三个 `publishClosed` 调用点回退链不统一：`:340,358` 用 `declarativeScope ?? node.scope`，`:380`（cleanup 路径）用 `current.declarativeScope ?? current.ownerScope`（`cleanupRef.ownerScope` = `node.scope`，:143/157——同名不同值来源）。声明式 surface 的 `entry.ownerScope` 恒为 undefined（`openSurface` 不传 ownerScope），故当前调用面无实际差异——契约分叉仅潜伏，但三处解析链形态不一致是已确认的契约漂移。
-- **参考文档缺口（P3-10）**：`docs/references/quick-reference.md:647-648` action 表 `openDialog`/`openDrawer` 行 Key args 仅 `title, body`，未反映 `closeOnSubmit`。
+- **参考文档缺口（P3-10）**：`docs/handbook/quick-reference.md:647-648` action 表 `openDialog`/`openDrawer` 行 Key args 仅 `title, body`，未反映 `closeOnSubmit`。
 - 基线：DV full-green（2026-08-09 实测，10,703/0 + e2e 1086/43/3 全 watch-only 50Hz）+ `pnpm check` exit 0。
 
 ## Goals
@@ -45,7 +45,7 @@
 - `packages/flux-runtime/src/action-adapter.ts` + `surface-runtime.ts` + `packages/flux-core/src/types/runtime.ts`（P3-07/P3-08/P2-02）
 - `packages/flux-renderers-basic/src/use-surface-renderer.ts`（P2-02 调用点回退链）
 - `packages/flux-runtime/src/__tests__/surface-close-on-submit.test.ts` 及相关 surface 测试扩展（Proof）
-- `docs/references/quick-reference.md`（P3-10）
+- `docs/handbook/quick-reference.md`（P3-10）
 - `docs/backlog/audit-followups-2026-08-09-1114.md` 回写终态
 
 ### Out Of Scope
@@ -74,14 +74,14 @@
 ### Phase 1 - closeOnSubmit 编译期诊断与参考文档（P3-06 + P3-10）
 
 Status: completed
-Targets: `packages/flux-core/src/constants.ts`、`packages/flux-core/src/constants.test.ts`、`docs/references/quick-reference.md`
+Targets: `packages/flux-core/src/constants.ts`、`packages/flux-core/src/constants.test.ts`、`docs/handbook/quick-reference.md`
 
 - Item Types: `Fix | Proof`
 
 - [x] Fix：`constants.ts:124-145` `openDialog`/`openDrawer` `fieldRules` 各补 `closeOnSubmit: { kind: 'value', valueType: 'boolean' }`（与 `types/actions.ts:89-90` 声明对齐；`validateSchemaDefinitionConstraints` 会按 `spec.valueType` 校验，达编译期诊断目的）。
 - [x] Proof：`constants.test.ts:124-131` openDialog 断言块补 `closeOnSubmit` fieldRule 断言，并新增 openDrawer 断言块（同形态）；运行 `pnpm --filter @nop-chaos/flux-core test -- --grep constants` 全绿。
 - [x] Proof：compile 回归——字段类型正确（`true` 布尔）或缺失 closeOnSubmit 的 openDialog schema 编译零新警告（fieldRules 为 allowlist 语义核对；flux-compiler 相关既有测试绿）；注意 `"true"` 字符串会经 `invalid-action-shape` 被编译期拒绝（fail-closed，与 fp-schema-true-string 一致）。
-- [x] Fix：`docs/references/quick-reference.md:647-648` action 表 `openDialog`/`openDrawer` 行 Key args 补 `closeOnSubmit?`（指引 `docs/architecture/surface-lifecycle-callbacks.md` §「closeOnSubmit × hook 失败交互（契约）」）。
+- [x] Fix：`docs/handbook/quick-reference.md:647-648` action 表 `openDialog`/`openDrawer` 行 Key args 补 `closeOnSubmit?`（指引 `docs/architecture/surface-lifecycle-callbacks.md` §「closeOnSubmit × hook 失败交互（契约）」）。
 
 Exit Criteria:
 

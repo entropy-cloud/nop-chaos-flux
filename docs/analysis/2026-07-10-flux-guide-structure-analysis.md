@@ -101,7 +101,7 @@ Results: blocks=223  nodes=213  errors=1  warnings=1
 - `02-reference.md` — "reference" 过于通用，无法反映内容（是 JSON 作者参考，不是 renderer 开发者参考）
 - `01-quickstart.md` — "quickstart" 也偏笼统
 
-对比：`docs/references/quick-reference.md` 是 renderer 开发者参考，命名与 `flux-guide/02-reference.md` 极易混淆。
+对比：`docs/handbook/quick-reference.md` 是 renderer 开发者参考，命名与 `flux-guide/02-reference.md` 极易混淆。
 
 ### 2.3 缺乏包管理
 
@@ -268,7 +268,7 @@ flux-guide/
 - `AGENTS.md` 文档路由表补充：编写 JSON schema → 读 `flux-guide/README.md`
 - 明确分层：
   - **`flux-guide/`** — "我该怎么写 JSON？"（AI/人类 JSON 作者）
-  - **`docs/references/quick-reference.md`** — "我该怎么写 renderer？"（TypeScript renderer 开发者）
+  - **`docs/handbook/quick-reference.md`** — "我该怎么写 renderer？"（TypeScript renderer 开发者）
   - **`docs/architecture/`** — "为什么这样设计？"（架构决策文档）
 
 ---

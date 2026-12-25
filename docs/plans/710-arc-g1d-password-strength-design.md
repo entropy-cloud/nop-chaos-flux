@@ -38,7 +38,7 @@
 
 - `docs/components/input-password/design.md` 协议章节 + 决策表翻转。
 - `docs/components/existing-components-improvement-analysis.md` 登记条目。
-- `docs/references/quick-reference.md` live 核实无 `input-password` 条目（零命中）——走 Deferred 归 G1I 交付铁律 5，本 plan 不改。
+- `docs/handbook/quick-reference.md` live 核实无 `input-password` 条目（零命中）——走 Deferred 归 G1I 交付铁律 5，本 plan 不改。
 - roadmap §2/§6 G1D `todo`→`done` 回写（closure 同 commit）。
 
 ### Out Of Scope
@@ -78,7 +78,7 @@ Exit Criteria:
 ### Phase 2 — 登记与命名 pass
 
 Status: completed
-Targets: `docs/components/existing-components-improvement-analysis.md`、`docs/references/quick-reference.md`
+Targets: `docs/components/existing-components-improvement-analysis.md`、`docs/handbook/quick-reference.md`
 
 - Item Types: `Decision | Proof`
 
@@ -112,7 +112,7 @@ Exit Criteria:
 ### quick-reference `showStrength` 条目
 
 - Classification: `out-of-scope improvement`
-- Why Not Blocking Closure: `docs/references/quick-reference.md` live 核实无 `input-password` 条目（审查 R1 已核实零命中），无既有条目可补；交付铁律 5 明确归 G1I 实现时登记。
+- Why Not Blocking Closure: `docs/handbook/quick-reference.md` live 核实无 `input-password` 条目（审查 R1 已核实零命中），无既有条目可补；交付铁律 5 明确归 G1I 实现时登记。
 - Successor Required: `yes`
 - Successor Path: G1I（arc-component-gap roadmap 下一 work item）
 

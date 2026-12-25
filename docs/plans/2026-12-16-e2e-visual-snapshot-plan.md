@@ -34,7 +34,7 @@ verify: [typecheck, build, test, check]
 ## Task Route
 
 - Type: `implementation-only change`（测试基础设施，新增参数与断言 API，不改产品渲染行为）
-- Owner Docs: `docs/references/e2e-test-diagnostic-guide.md`、`docs/architecture/debugger-runtime.md`、`AGENTS.md`（visual snapshot 纪律节）
+- Owner Docs: `docs/handbook/e2e-test-diagnostic-guide.md`、`docs/architecture/debugger-runtime.md`、`AGENTS.md`（visual snapshot 纪律节）
 - Skill Selection Basis: `Skill: none`（无匹配可复用 skill；git 操作遵守 `.agents/skills/nop-git/SKILL.md`）
 
 ## Infrastructure And Config Prereqs
@@ -78,12 +78,12 @@ Exit Criteria:
 
 ## Phase 3 — 基线目录治理与文档
 
-Targets: `.gitignore`、`AGENTS.md`、`docs/references/e2e-test-diagnostic-guide.md`
+Targets: `.gitignore`、`AGENTS.md`、`docs/handbook/e2e-test-diagnostic-guide.md`
 Skill: none
 
 - [x] Add: `.gitignore` 改写第 36 行目录级忽略 `tests/e2e/__snapshots__/` 为 `tests/e2e/__snapshots__/*` 并追加负模式 `!tests/e2e/__snapshots__/visual/` 与 `!tests/e2e/__snapshots__/visual/**`（父目录被排除时无法 re-include 子文件，故必须改写原行而非追加负模式）。
 - [x] Add: `AGENTS.md` "Generated Visual Regression Artifacts" 节补充：基线目录进 git 的唯一例外语义、基线更新需 `--visual write` 显式重录并随代码变更提交、"对照历史版本源码" 操作路径（checkout 目标版本 → write → 回当前分支 → compare）、actual/diff 图仍禁提交。
-- [x] Add: `docs/references/e2e-test-diagnostic-guide.md` 新增 visual snapshot 章节（三态用法、threshold 语义、ignoreRegions、抖动控制建议：冻结动画/clock、固定 viewport）。
+- [x] Add: `docs/handbook/e2e-test-diagnostic-guide.md` 新增 visual snapshot 章节（三态用法、threshold 语义、ignoreRegions、抖动控制建议：冻结动画/clock、固定 viewport）。
 - [x] Proof: `git check-ignore -v` 确认基线 PNG 不再被忽略、artifact diff 图仍被忽略。
 - [x] Proof: `node tools/plan-status.mjs --check docs/plans/2026-12-16-e2e-visual-snapshot-plan.md` 通过。
 

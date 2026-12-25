@@ -3,7 +3,7 @@
 > Plan Status: completed（draft → active：独立子 agent 两轮审查，首轮 revised（2 Major：tiptap 为 alias 真实消费者需 built-dist harness、方案 A 死 shim TS2307 风险；5 Minor）已修订解决，复检 pass-with-minors（4 条 Minor 全部处理：harness peer-externals 机制注明、Phase 3 exit 收窄去重、conditional owner-doc 措辞、基线绿措辞修正），零 Blocker/零 Major，共识达成）｜**执行态：completed（2026-08-07 收口：Phase 1 终裁方案 A(a) 证伪 → 方案 B 人工门由 mission-driver 完整执行指令行使；Phase 2/3/5 全部落地，Closure Gates 全绿，closure-audit 由独立 fresh session 收口，证据见 Closure 节）**
 > Last Reviewed: 2026-08-07
 > Source: `docs/audits/2026-08-06-0711-multi-audit-component-audit.md`（[P2] 18-01 :433-447 / [P2] 18-02 :449-457、门禁建议 :820）、`docs/backlog/component-audit-roadmap.md`（Follow-up Backlog 18-01 / 18-02 行，`[ ]`）
-> Related: `docs/audits/arm-MA1-runtime-structure.md`（runtime-cluster 边界结论）、`docs/architecture/flux-runtime-module-boundaries.md`、`docs/references/quick-reference.md:36`（`@nop-chaos/flux` 命名已正确）
+> Related: `docs/audits/arm-MA1-runtime-structure.md`（runtime-cluster 边界结论）、`docs/architecture/flux-runtime-module-boundaries.md`、`docs/handbook/quick-reference.md:36`（`@nop-chaos/flux` 命名已正确）
 > Mission: component-audit
 > Work Item: 18-01 + 18-02（flux-bundle 跨包 src 相对导入与 useSyncExternalStoreWithSelector 双实现、发布元数据失真）
 

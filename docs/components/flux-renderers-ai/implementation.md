@@ -206,7 +206,7 @@ export function createAiImportLoader(
 - `docs/references/new-renderer-introduction-audit.md` — **本设计的原则审计入口**
 - `docs/components/flux-renderers-ai/audit.md` — 本设计的 v1 审计记录（已解决，归档）
 - `docs/discussions/2026-07-21-env-stream-and-websocket-extension.md` — `env.stream` / `env.openSocket` 扩充评审提案
-- `docs/references/quick-reference.md` — flux hooks / types 速查
+- `docs/handbook/quick-reference.md` — flux hooks / types 速查
 - `docs/references/renderer-interfaces.md` — RendererDefinition 字段全集
 - `docs/architecture/renderer-runtime.md` — 渲染器与运行时契约
 - `docs/architecture/renderer-env.md` — RendererEnv 字段全集 owner doc

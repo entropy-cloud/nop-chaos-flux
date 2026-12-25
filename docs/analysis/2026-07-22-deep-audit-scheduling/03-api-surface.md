@@ -53,7 +53,7 @@
 
 ### [D03-08] Scheduling types missing from quick-reference.md
 
-- **File**: `docs/references/quick-reference.md`
+- **File**: `docs/handbook/quick-reference.md`
 - **Severity**: P3
 - **Evidence**: No scheduling schema types or package in directory map.
 - **Recommendation**: Add scheduling package entry.

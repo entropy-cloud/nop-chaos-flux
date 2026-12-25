@@ -41,7 +41,7 @@
 - `input-table-renderer.tsx` / `input-table-row.tsx`：合计行渲染、派生列求值、行变化事件派发、聚合回写。
 - `flux-renderers-content` 或 form-advanced 内新增 `amount-in-words` 展示渲染器（只读展示）。
 - playground 演示页 + i18n 文案 + focused tests。
-- owner docs：`docs/components/` 下 input-table 相关设计文档（若存在）与 `docs/references/quick-reference.md` 的 schema 字段同步。
+- owner docs：`docs/components/` 下 input-table 相关设计文档（若存在）与 `docs/handbook/quick-reference.md` 的 schema 字段同步。
 
 ### Out Of Scope
 
@@ -121,7 +121,7 @@ Exit Criteria:
 ### Phase 4 - 演示、文档同步与收口
 
 Status: done
-Targets: `apps/playground/`、`docs/references/quick-reference.md`、`docs/components/`
+Targets: `apps/playground/`、`docs/handbook/quick-reference.md`、`docs/components/`
 
 - Item Types: `Fix | Proof`
 

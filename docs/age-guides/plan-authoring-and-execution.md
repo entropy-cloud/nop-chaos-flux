@@ -21,7 +21,7 @@ Skip a formal plan for low-risk edits: copy changes, small styling fixes, test-o
 
 Both ends are bounded:
 
-- **Too much**: more than 6 phases means the plan cannot be drafted, reviewed, and closed in one pass. Move the remainder into a successor plan via `## Deferred But Adjudicated` with a `Next plan:` pointer — and record on the roadmap that the work item needs splitting (one work item must never be spread across multiple plans; split the work item instead, see `docs/age-guides/roadmap-authoring.md`).
+- **Too much**: more than 6 phases means the plan cannot be drafted, reviewed, and closed in one pass. Move the remainder into a successor plan via `## Deferred But Adjudicated` with a `Next plan:` pointer — and record on the roadmap that the work item needs splitting (one work item must never be spread across multiple plans; split the work item instead, see `docs/age-guides/roadmap-authoring.md`). The successor plan then maps to the **split successor work item**, never to the original one.
 - **Too little**: a plan must carry at least one independently verifiable result. Bundle trivial edits into the next plan of the same roadmap instead of minting single-item plans.
 - **One plan, one result surface**: if the plan needs multiple independent closure criteria sets, it is too wide — split it. A multi-module change sharing one behavioral contract is still one result surface; do not over-split.
 
@@ -68,8 +68,6 @@ Format subset (hard boundary): flat scalar keys plus single-level flow arrays; s
 | `verify`    | flow array of command keys                                       | drafter         | explicit nonempty keys for consumer delivery; bind each to real commands in prerequisites/context (engine defaults are not consumer proof) |
 | `hold`      | string                                                           | reviewer        | required while `status: held`, forbidden otherwise                                                                                         |
 
-**Completion convention (GV-1 adjudication, 2026-12-05)**: the single legal completion state is **ledger-derived**. Frontmatter `status` stays within the writable domain `draft | active | held | cancelled | superseded | deferred`; completion is derived from an accepted Closure receipt + a fully-checked counting domain (`total === checked`) + verify pass lines — `completed` is derived and never written. Pre-ledger plans without frontmatter are frozen read-only archive: no retroactive rewrite, no new ones. An illegal `status: completed` instance is normalized on discovery, by semantics: closure accepted + fully checked → `active`; audit accepted but counting domain incomplete → `held` (pending re-verification); awaiting external human input → `held` + `hold` reason; substantively closed but receipt grammar missing → run a fresh independent closure audit, then `active`.
-
 Example:
 
 ```yaml
@@ -103,6 +101,8 @@ verify: [test]
 
 ## Phase 2 — <name>
 
+## Execution
+
 ## Draft Review Record
 
 ## Closure Findings
@@ -119,6 +119,7 @@ verify: [test]
 - `## Phase <n>` sections are the execution checklist: column-0 checkboxes only, each item typed `Fix | Add | Decision | Proof | Follow-up`, with per-item `Skill:` lines where a reusable skill matters.
 - `## Draft Review Record` / `## Verification` / `## Closure` are **append-only** receipt regions.
 - `## Closure Findings` is an optional counting domain for audit-rejection rework items.
+- `## Execution` is a required receipt region: it records `- Executor: <actual-session-id>` from the coordinator's dispatch — consumer delivery fails without it (`consumer-ledger.mjs` gates closure on a known executor).
 - Checkboxes live only at column 0 inside `## Phase <n>` and `## Closure Findings`. A column-0 checkbox anywhere else is a structural error. Code fences never count.
 
 ### Receipt Lines (must not be mixed)
@@ -138,7 +139,7 @@ Receipt-line pitfalls (each of these has actually caused a rejected delivery; `p
 
 1. **The receipt id must be the last token of its line, preceded by a space.** Annotations go on a separate continuation line, never after the id, and never between `共识`/`accepted` and the id without a space.
 2. **The review verdict is a single bare token** — one of `pass` / `passes draft review` / `approved` / `accepted` (lowercase, exact). `pass（附注…）` is parsed as a non-token verdict and reads as rejection. Put commentary on the next line.
-3. **A receipt line is only exempt from the payload digest if it is one physical line** starting with `- dispatch …` / `- accepted …` / `- rejected …` / `- pass …` / `- payload …`. A wrapped continuation line carrying `payload=<hash>` is ordinary prose — it re-introduces the digest's own hash and makes the snapshot never converge. Keep the accepted conclusion (including its `payload=` suffix) on one line.
+3. **A receipt line is exempt from the payload digest only when it starts with `- dispatch …` / `- accepted …` / `- rejected …` / `- pass …` / `- payload …`** in its expected section. Its indented continuation lines are exempt too (the exemption ends at the next blank line, section header or code fence), and any `payload=<hash>` value is normalized wherever it appears, so wrapping cannot break digest convergence. The receipt _grammar_ still requires one physical line (`plan-status --check` parses the id/conclusion at end of line): keep the accepted conclusion, including its `payload=` suffix, on one line, and put commentary on its own line.
 4. **Run `node tools/plan-status.mjs --check <plan>` after every receipt edit**, before attempting delivery.
 
 ## Minimum Rules
@@ -180,8 +181,6 @@ node tools/plan-status.mjs --unfinished
 
 Terminal states (`cancelled | superseded | deferred`) never revive; restarting = a new plan.
 
-**Completion is derived, never written** (GV-1 adjudication, 2026-12-05): a plan is complete when its ledger says so — Closure accepted receipt + fully-checked counting domain + verify pass lines — not because its frontmatter claims it. The writable domain never includes `completed`; unfinished queries exclude derived-complete plans (closure accepted ∧ `total === checked`), and held rows surface their `hold` reason. Illegal `status: completed` instances found in the wild are normalized per the completion-convention paragraph under the Frontmatter Field Table.
-
 ## When Executing
 
 1. Revise the plan until independent draft review finds no blocking issue, before implementation.
@@ -201,8 +200,8 @@ Terminal states (`cancelled | superseded | deferred`) never revive; restarting =
 5. The closure audit is independent (subagent/human ≠ executor); its receipt is the machine-checked evidence.
 6. If independent acceptance is unavailable, leave closure open; cold replay does not substitute for it.
 7. Full closure (multi-session/multi-module/high-risk): re-read the entire plan from the top.
-8. **Record-note evaluation** (mandatory step, same standing as the closure audit): decide, for this task separately, whether (a) a **bug note** in `docs/bugs/` is warranted (a live product defect worth a root-cause record), and (b) a **lesson** in `docs/lessons/` is warranted (a durable cross-session practice rule — distinct from a bug note: a lesson needs no live defect; it records what a future session must do differently). Signal questions: non-obvious root cause, tooling/gate blind spot, API-semantics correction, practice change, or a defect caught despite green gates. How to write each: follow `docs/age-guides/bug-fix-note.md` / `docs/age-guides/lesson-note.md` at writing time — this step only decides whether to write. "No note" is a valid outcome but must be a considered one — record the assessment (even when negative) in the closure entry of `docs/logs/`.
-9. On pass, tick the roadmap work-item checkbox (the only roadmap write).
+8. **Record-note evaluation** (mandatory step, same standing as the closure audit): decide, for this task separately, whether (a) a **bug note** in `docs/bugs/` is warranted (a live product defect worth a root-cause record), and (b) a **lesson** in `docs/lessons/` is warranted (a durable cross-session practice rule — distinct from a bug note: a lesson needs no live defect; it records what a future session must do differently). Signal questions: non-obvious root cause, tooling/gate blind spot, API-semantics correction, practice change, or a defect caught despite green gates. How to write each: follow `docs/age-guides/bug-fix-note.md` / `docs/age-guides/lesson-writing.md` at writing time — this step only decides whether to write. "No note" is a valid outcome but must be a considered one — record the assessment (even when negative) in the closure entry of `docs/logs/`.
+9. On pass, **the coordinator** ticks the roadmap work-item checkbox (the only roadmap write; who holds the pen and where the tick lands — worktree placement (a)/(b), fast-mode coordinator-side ticks — are owned by `roadmap-goal-execution.md` and `parallel-roadmap-execution.md`).
 
 ## Template
 
@@ -261,6 +260,10 @@ Exit Criteria:
 
 <...>
 
+## Execution
+
+- Executor: <actual-session-id>
+
 ## Draft Review Record
 
 ## Verification
@@ -277,16 +280,3 @@ Exit Criteria:
 ```
 
 `## Verification` and `## Closure` start empty and are append-only. No `## Closure Gates` section, no per-Phase status lines, no legacy `> Plan Status:` headers.
-
-### Horizon-Goal Cut Sign-Off (lesson 19)
-
-For plans under horizon goals (「彻底超越」「全面领先」类目标词): a `Deferred But Adjudicated` entry that defers a surface **material to the horizon goal** is not valid on AI adjudication alone — it requires the human cut sign-off recorded in the plan (who/when), per `docs/backlog/00-roadmap-authoring-guide.md` §Horizon Goals. Deferrals of non-material surfaces keep the existing classification discipline.
-
-## Local Additions (nop-chaos-flux)
-
-### Receipt-line pitfalls (delivery hardening)
-
-1. **The receipt id must be the last token of its line, preceded by a space.** Annotations go on a separate continuation line, never after the id, and never between `共识`/`accepted` and the id without a space.
-2. **The review verdict is a single bare token** — `pass` / `passes draft review` / `approved` / `accepted` (lowercase, exact). Commentary goes on the next line.
-3. **A receipt line is only exempt from the payload digest if it is one physical line.** Keep the accepted conclusion (including `payload=` suffix) on one line; a wrapped `payload=<hash>` on a continuation line breaks fixed-point.
-4. **Re-run `node tools/plan-status.mjs --check <plan>` after every receipt edit** before attempting delivery.

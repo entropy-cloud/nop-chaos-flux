@@ -93,7 +93,7 @@
 
 ### F-08 quick-reference.md hooks 返回类型漂移（D2）
 
-- 位置：`docs/references/quick-reference.md:549-562` vs `context-hooks.ts:44-54`
+- 位置：`docs/handbook/quick-reference.md:549-562` vs `context-hooks.ts:44-54`
   - `useCurrentNodeMeta()` 文档标注返回 `ResolvedNodeMeta`，实际返回 `RenderNodeMeta`（`{ id, path, type, cid?, templateNode, node }`，与 renderer-runtime.md:866-873 一致、quick-reference 错）；
   - `useCurrentSurfaceRuntime()` 文档标注 `SurfaceRuntime`，实际 `SurfaceRuntime | undefined`；
   - `useCurrentNodeInstance()` 文档标注 `NodeInstance`，实际 `NodeInstance | undefined`；
@@ -210,7 +210,7 @@
 
 ## 检查过程记录
 
-1. 读基线文档：`docs/architecture/renderer-runtime.md`（全文 1371 行）、`docs/references/quick-reference.md`、`docs/architecture/field-metadata-slot-modeling.md`；读 `packages/flux-react/package.json`。
+1. 读基线文档：`docs/architecture/renderer-runtime.md`（全文 1371 行）、`docs/handbook/quick-reference.md`、`docs/architecture/field-metadata-slot-modeling.md`；读 `packages/flux-react/package.json`。
 2. `find` 枚举 src 全部源文件（55 个 / 8139 行，wc 核对与任务描述一致）；按体量排序定精读顺序。
 3. 精读 hooks 核心：`hooks.ts`、`use-sync-external-store-with-selector.ts`、`hook-subscriptions.ts`、`hooks/use-form-hooks.ts`、`context-hooks.ts`、`contexts.ts`；交叉精读 flux-runtime `scope.ts`（复合 store 订阅/快照 memoization）、`scope-change.ts`（路径命中语义）、`form-store.ts`（path 订阅语义）核实 A2-A4 事实。
 4. 精读渲染管线：`node-renderer.tsx`、`node-renderer-resolved.tsx`、`node-renderer-providers.tsx`、`node-renderer-effects.ts`、`node-renderer-utils.ts`、`use-node-scopes.ts`、`use-node-source-props.ts`、`node-source-prop-controller.ts`、`node-instance.ts`、`use-node-debug-data.ts`、`render-nodes.tsx`、`schema-renderer.tsx`、`renderer-helpers.ts`、`helpers.tsx`。

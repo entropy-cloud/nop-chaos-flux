@@ -41,7 +41,7 @@ cron-editor v2：visual 模式升级为 Office 频率档位向导（每天/每�
 - `packages/flux-renderers-form/src/__tests__/cron-editor-*.test.tsx`（L2 扩展；v1 锚点测试翻转为行为测试）
 - `apps/playground/src/component-lab/renderers/cron-editor-lab-page.tsx`（新增向导 + 区块 + 预设 scenario）
 - `tests/e2e/cron-editor.spec.ts`（全量用户旅程扩展）
-- docs：`docs/components/cron-editor/design.md`（§3 prop 面注记翻 C6 已挂 + §7 local 态补向导草稿）、`docs/references/quick-reference.md`（cron-editor prop 面同步）、`docs/backlog/cron-scheduling-roadmap.md`（C6 状态）、`docs/logs/2026/10-07.md`
+- docs：`docs/components/cron-editor/design.md`（§3 prop 面注记翻 C6 已挂 + §7 local 态补向导草稿）、`docs/handbook/quick-reference.md`（cron-editor prop 面同步）、`docs/backlog/cron-scheduling-roadmap.md`（C6 状态）、`docs/logs/2026/10-07.md`
 
 ### Out Of Scope
 

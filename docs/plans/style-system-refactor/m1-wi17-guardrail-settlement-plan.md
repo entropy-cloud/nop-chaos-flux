@@ -31,7 +31,7 @@ verify: [plan-status, typecheck, build, lint, test, check, style-ratchet, baseli
 - 机器可读对账：残余表同时以 JSON sidecar（如 `scripts/baselines/style-system-residual-baseline.json`）保存 per-file 分类，并新增测试与 live `collectStyleMetrics().byFile` 做**完整集合相等**对账（含新增/删除行；负例 fixture 改一行即失败）；sidecar 用数值字段（不用 `file:count` 字符串，避免 `check:baseline-line-keys` 误判），批准变化时同步更新 sidecar 与审计。
 - Baseline 元数据收口：`--update-baselines --note "WI17 residual-baseline settlement..."` 重新登记以刷新 `measuredAt`/`sourceCommit`/`lastUpdated` 到 HEAD（metrics 不变）；审计指针写入**可跨重生成保留**的 `reRegistrationNotes`（不是会被 `BASELINE_DESCRIPTION` 重写的 `description`），并加测试绑定指针；记录是否刷新元数据。
 - 旧入口退役：退役 3 个 zero-hit important allowlist 条目（10→7 / historical 8→5），同步 3 个测试 + WI3 审计 §4（allowlist 表与理由）与 §6（metrics 更新为 live `1562/23/34/1862/2565/0/0`；metric-neutral：这些文件已无 `!important`，allowlist 身份变化不改变 important 计数）。legacy utilities 全部保留并登记 owner（`nop-gradient-*`/`nop-glass-card` 有 2 个 schema 消费者；`theme-card`/`nop-glass-card-glow` 零消费者但删除会改变 `literalColorTokens`，故登记为 successor，不在本 WI 删除）。`--dialog-overlay-bg` 保留（真实 consumer `apps/playground/src/styles.css:179`）。
-- Owner docs/示例同步：`styling-system.md`（层/皮肤契约、ratchet 永久门禁、残余基线指针、legacy debt 最终状态；净中性替换以控制 117KB 体量）、`docs/references/e2e-test-diagnostic-guide.md`（最终视觉基线流程）、WI2 审计对账、WI17 审计、daily log（`docs/logs/<year>/<month>-<day>.md`）。
+- Owner docs/示例同步：`styling-system.md`（层/皮肤契约、ratchet 永久门禁、残余基线指针、legacy debt 最终状态；净中性替换以控制 117KB 体量）、`docs/handbook/e2e-test-diagnostic-guide.md`（最终视觉基线流程）、WI2 审计对账、WI17 审计、daily log（`docs/logs/<year>/<month>-<day>.md`）。
 - 测试：新增/更新有意义断言（Proof 先于 Fix）：残余 JSON 与 live byFile 对账（负例：一行改变失败）、baseline `reRegistrationNotes` 指针存在且指向 WI17 审计文件、重要 allowlist 10→7 与 3 个 zero-hit 不再存在（在 `cascade-layer-contract.test.ts`）。不重复既有“增长失败/note 保留”用例。
 - 最终验证：`pnpm typecheck/build/lint/test/check`、ratchet（+`--json`）、DOM gate、`baseline-compare` 连续两次 exit0（并声明无重基线、PNG/sha 不变、阈值不变）。
 
@@ -49,7 +49,7 @@ verify: [plan-status, typecheck, build, lint, test, check, style-ratchet, baseli
 ## Task Route
 
 - Type: `architecture change`（门禁定性与基线治理 + 少量 allowlist 退役/文档；无产品视觉变化）
-- Owner Docs: `docs/architecture/styling-system.md`、`docs/references/e2e-test-diagnostic-guide.md`
+- Owner Docs: `docs/architecture/styling-system.md`、`docs/handbook/e2e-test-diagnostic-guide.md`
 - Audit snapshot: `docs/audits/style-system-refactor/wi17-residual-baseline.md`
 - Related: `wi2-style-regression-baseline.md`、`wi3-cascade-layer-contract.md`、`wi16-visual-acceptance.md`
 - Skill Selection Basis: `Skill: none`。
@@ -96,7 +96,7 @@ Exit Criteria:
 
 Skill: none
 
-Targets: `docs/architecture/styling-system.md`、`docs/references/e2e-test-diagnostic-guide.md`、`docs/audits/style-system-refactor/{wi17-residual-baseline,wi2-style-regression-baseline}.md`、`docs/logs/<year>/<month>-<day>.md`
+Targets: `docs/architecture/styling-system.md`、`docs/handbook/e2e-test-diagnostic-guide.md`、`docs/audits/style-system-refactor/{wi17-residual-baseline,wi2-style-regression-baseline}.md`、`docs/logs/<year>/<month>-<day>.md`
 
 - [x] Fix: `wi2-style-regression-baseline.md` 与 live baseline 对账（更新 §1/§6 与 metadata），或明确标记 historical superseded 并指向 WI17 审计（不得同时声称三处相等而保留旧值）。
 - [x] Fix: `styling-system.md` 永久门禁/残余基线指针/最终 legacy debt 状态（净中性替换）；`e2e-test-diagnostic-guide.md` 最终视觉基线流程；WI17 审计完成（24 行表、旧入口裁决、baseline 指针、对账测试、验证、successor 清单）。
@@ -127,7 +127,7 @@ Exit Criteria:
 
 ## Verification
 
-- payload 4b3c767ede016432d56b76ea4fceb377f9201b8ee1456d207e9cc56fb0e8f2ba base=30e4fe2de7a2004fc0ad4891278aaf093c637ba7 paths=["docs/architecture/renderer-markers-and-selectors.md","docs/architecture/styling-system.md","docs/audits/style-system-refactor/wi17-residual-baseline.md","docs/audits/style-system-refactor/wi2-style-regression-baseline.md","docs/audits/style-system-refactor/wi3-cascade-layer-contract.md","docs/logs/2026/12-19.md","docs/plans/style-system-refactor/m1-wi17-guardrail-settlement-plan.md","docs/references/e2e-test-diagnostic-guide.md","docs/roadmaps/style-system-refactor-roadmap.md","packages/ui/src/__tests__/cascade-layer-contract-helpers.ts","packages/ui/src/__tests__/cascade-layer-contract.test.ts","packages/ui/src/__tests__/designer-editor-css-layering-contract.test.ts","packages/ui/src/__tests__/domain-renderer-css-layering-contract.test.ts","scripts/__tests__/check-style-system-ratchet.test.ts","scripts/baselines/style-system-ratchet-baseline.json","scripts/baselines/style-system-residual-baseline.json"]
+- payload 4b3c767ede016432d56b76ea4fceb377f9201b8ee1456d207e9cc56fb0e8f2ba base=30e4fe2de7a2004fc0ad4891278aaf093c637ba7 paths=["docs/architecture/renderer-markers-and-selectors.md","docs/architecture/styling-system.md","docs/audits/style-system-refactor/wi17-residual-baseline.md","docs/audits/style-system-refactor/wi2-style-regression-baseline.md","docs/audits/style-system-refactor/wi3-cascade-layer-contract.md","docs/logs/2026/12-19.md","docs/plans/style-system-refactor/m1-wi17-guardrail-settlement-plan.md","docs/handbook/e2e-test-diagnostic-guide.md","docs/roadmaps/style-system-refactor-roadmap.md","packages/ui/src/__tests__/cascade-layer-contract-helpers.ts","packages/ui/src/__tests__/cascade-layer-contract.test.ts","packages/ui/src/__tests__/designer-editor-css-layering-contract.test.ts","packages/ui/src/__tests__/domain-renderer-css-layering-contract.test.ts","scripts/__tests__/check-style-system-ratchet.test.ts","scripts/baselines/style-system-ratchet-baseline.json","scripts/baselines/style-system-residual-baseline.json"]
 - pass plan-status wi17-exec-20261219-plan-status exit=0 payload=4b3c767ede016432d56b76ea4fceb377f9201b8ee1456d207e9cc56fb0e8f2ba
 - pass typecheck wi17-exec-20261219-typecheck exit=0 payload=4b3c767ede016432d56b76ea4fceb377f9201b8ee1456d207e9cc56fb0e8f2ba
 - pass build wi17-exec-20261219-build exit=0 payload=4b3c767ede016432d56b76ea4fceb377f9201b8ee1456d207e9cc56fb0e8f2ba

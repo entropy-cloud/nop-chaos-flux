@@ -290,4 +290,4 @@ scope.update(path, value)
 - 上位：`docs/architecture/frontend-programming-model.md`（`ScopeRef` 词法数据环境、七原语）
 - 同级：`docs/architecture/dependency-tracking.md`（依赖语义）、`docs/architecture/scope-ownership-and-isolation.md`（继承/隔离）、`docs/architecture/table-row-identity-and-scope-performance.md`（行 scope 性能）、`docs/architecture/renderer-runtime.md`（React 集成）
 - 依据：`docs/analysis/2026-12-23-state-store-usage-inventory-and-redesign-analysis.md`、`docs/analysis/2026-12-23-state-store-usage-inventory-and-redesign-evidence.md`、`docs/analysis/2026-12-23-state-store-abstraction-analysis.md`、`docs/analysis/2026-12-23-zustand-baseline-optimization-analysis.md`
-- 待同步更新（实现后）：`docs/architecture/dependency-tracking.md` §1、`docs/architecture/renderer-runtime.md` 订阅描述、`docs/architecture/flux-runtime-module-boundaries.md` 模块归属、`docs/references/quick-reference.md`
+- 待同步更新（实现后）：`docs/architecture/dependency-tracking.md` §1、`docs/architecture/renderer-runtime.md` 订阅描述、`docs/architecture/flux-runtime-module-boundaries.md` 模块归属、`docs/handbook/quick-reference.md`

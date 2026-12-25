@@ -267,7 +267,7 @@ Exit Criteria:
 ### Phase 7 - 文档同步
 
 Status: completed
-Targets: `docs/architecture/field-metadata-slot-modeling.md`、`docs/architecture/dependency-tracking.md`、`docs/architecture/renderer-runtime.md`、`docs/architecture/flux-runtime-module-boundaries.md`、`docs/architecture/action-scope-and-imports.md`、`docs/references/quick-reference.md`、`docs/references/renderer-interfaces.md`、`docs/architecture/flux-core.md`
+Targets: `docs/architecture/field-metadata-slot-modeling.md`、`docs/architecture/dependency-tracking.md`、`docs/architecture/renderer-runtime.md`、`docs/architecture/flux-runtime-module-boundaries.md`、`docs/architecture/action-scope-and-imports.md`、`docs/handbook/quick-reference.md`、`docs/references/renderer-interfaces.md`、`docs/architecture/flux-core.md`
 
 - Item Types: `Fix`
 

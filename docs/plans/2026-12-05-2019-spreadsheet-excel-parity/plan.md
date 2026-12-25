@@ -50,7 +50,7 @@ verify: [test, typecheck, build, lint, check]
 ## Task Route
 
 - Type: `app-layer design change`
-- Owner Docs: `docs/components/spreadsheet-page/design.md`, `docs/architecture/report-designer/`, `docs/architecture/flux-core.md`, `docs/references/renderer-interfaces.md`, `docs/references/quick-reference.md`
+- Owner Docs: `docs/components/spreadsheet-page/design.md`, `docs/architecture/report-designer/`, `docs/architecture/flux-core.md`, `docs/references/renderer-interfaces.md`, `docs/handbook/quick-reference.md`
 - Skill Selection Basis: core command + renderer split;protected `packages/flux-core`;no public export.
 
 ## Infrastructure And Config Prereqs

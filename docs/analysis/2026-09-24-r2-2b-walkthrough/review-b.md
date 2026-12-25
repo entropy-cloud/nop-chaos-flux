@@ -4,7 +4,7 @@
 - **复核人**: plan 497 Phase 2 独立复核 agent B（与走查执行者无共享上下文）
 - **环境**: dev server `http://127.0.0.1:4175`（curl 200）；Playwright 1.63 chromium；dark 一律显式 `document.documentElement.setAttribute('data-mode','dark')`（emulateMedia 无效）；对比度数值判读一律 PNG 像素采样（采样器复用 `_tmp/r2-2b-probes/w5-png.mjs`；像素取样策略为"框内距背景色最远像素 = 文本像素"）
 - **范围**: P2 ×9 全查（B5-89、A9-94、A7-155、F5-87、A9-121、B1-125、A9-126、E4-157、B1-158）+ P3 抽样 ×5（E6-123、F4-90、A1-152、A1-156、A9-181）+ tree focus ring watch 复证 ×1，共 15 项
-- **复核方式**: 全部 15 项均重开页面、重截同态截图、重跑探针（探针 `_tmp/r2-2b-review/rb*.mjs` 共 14 个，原始 JSON `rb-*.json` 共 15 份，截图 `_tmp/r2-2b-review/rb/<control>/` 共 17 张），先独立取证、再与原发现比对；根因逐条下探至源码行级（A9-94/A9-121 先沿 `docs/references/quick-reference.md` 的 form/CRUD 契约再读源码，并做了 checkbox-lab 顶层 form 对照实验）。未采信任何原文数据。
+- **复核方式**: 全部 15 项均重开页面、重截同态截图、重跑探针（探针 `_tmp/r2-2b-review/rb*.mjs` 共 14 个，原始 JSON `rb-*.json` 共 15 份，截图 `_tmp/r2-2b-review/rb/<control>/` 共 17 张），先独立取证、再与原发现比对；根因逐条下探至源码行级（A9-94/A9-121 先沿 `docs/handbook/quick-reference.md` 的 form/CRUD 契约再读源码，并做了 checkbox-lab 顶层 form 对照实验）。未采信任何原文数据。
 - **总判定**: **14 条正式发现：保留 12 / 降级 1 / 驳回 1**；另 tree watch 复证维持。其中 **7 条保留项的根因/量化数据按本轮取证实质修正**（B5-89、A9-94、A7-155、A9-121、A9-126、B1-158、F4-90），对修复排布有实质影响。
 
 ## §0 汇总表
