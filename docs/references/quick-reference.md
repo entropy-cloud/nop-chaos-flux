@@ -70,7 +70,7 @@ Renderer packages use `flux-renderers-{feature}` naming (e.g. `flux-renderers-ba
 
 ## Styling Quick Facts (post-terminal audit D8)
 
-Authoritative owner docs: `docs/architecture/styling-system.md` (layers/tokens/skins) · `docs/architecture/theme-compatibility.md` (host theming contract) · tutorial: `docs/manuals/theming-and-skins-tutorial.md` · "样式没生效" decision tree: `docs/references/style-troubleshooting.md`.
+Authoritative owner docs: `docs/architecture/styling-system.md` (layers/tokens/skins) · `docs/architecture/theme-compatibility.md` (host theming contract) · tutorial: `../../flux-guide/theming-and-skins-tutorial.md` · "样式没生效" decision tree: `docs/references/style-troubleshooting.md`.
 
 - **Schema style fields**: `className` (renderer root) · `frameClassName` (FieldFrame wrapper) · per-slot props (`bodyClassName`, `headerClassName`, `footerClassName`, `toolbarClassName`, `actionsClassName`, `titleClassName`, `contentClassName`) · `classAliases` (compile-time expansion). Mapping table: `docs/architecture/container-spacing-design.md`.
 - **Cascade layers** (single source `packages/theme-tokens/src/layers.css`): `base < components < skin < utilities` — layer order beats selector specificity; schema utilities are the top author surface. Renderer inline literal styles beat every stylesheet rule (override via exposed `--nop-*` variables only).
