@@ -54,7 +54,7 @@ verify: [tc, build, guide-types, lint, tests, anchors, guide, docs]
 
 - Type: `implementation-only change`（既有选项归一器收敛重构 + checkbox/radio dict 补齐，行为仅限 WI1 契约要求的元数据保留与 dict 一致化）
 - Owner Docs: `docs/architecture/api-data-source.md`、`docs/architecture/flux-page-dict-loading-and-precompile.md`、`docs/references/naming-conventions.md`、`docs/components/checkbox-group/design.md`、`docs/components/radio-group/design.md`、`docs/components/button-group-select/design.md`、`docs/components/transfer/design.md`、`docs/components/picker/design.md`、`docs/components/input-tree/design.md`、`docs/components/tree-select/design.md`、`docs/components/table/design.md`、`docs/components/list/design.md`、`docs/components/graph/design.md`、`flux-guide/design-patterns/form-basic-fields.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 与 `docs/references/naming-conventions.md` §4.3/WI8 实现边界执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 与 `docs/references/naming-conventions.md` §4.3/WI8 实现边界执行。
 
 ## Infrastructure And Config Prereqs
 

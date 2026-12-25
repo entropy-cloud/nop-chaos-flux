@@ -48,7 +48,7 @@ verify: [typecheck, build, lint, test]
 
 - Type: `architecture change`（状态内核落地，行为等价重构）
 - Owner Docs: `docs/architecture/state-management-kernel.md`（§2.1–§2.6、§6.5）；`docs/roadmaps/state-management-kernel-roadmap.md`（WI2 定义 + Cross-Cutting 禁止事项）
-- Skill Selection Basis: `docs/guides/plan-authoring-and-execution.md`（格式权威）；`git` skill 于交付 commit 阶段适用；其余无适用 skill。
+- Skill Selection Basis: `docs/age-guides/plan-authoring-and-execution.md`（格式权威）；`git` skill 于交付 commit 阶段适用；其余无适用 skill。
 
 ## Infrastructure And Config Prereqs
 

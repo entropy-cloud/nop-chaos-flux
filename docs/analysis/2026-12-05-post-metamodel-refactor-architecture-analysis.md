@@ -150,6 +150,6 @@
 
 执行改进计划（`docs/plans/2026-12-05-post-mmr-governance-cleanup-plan.md`，独立 draft review 两轮后激活）时对 §五 P1-1 做了机制级复核，勘误如下：
 
-- **P1-1"frontmatter 未翻面污染在飞路由"定性失实**。`tools/plan-status.mjs` 现行 guide（`docs/guides/plan-authoring-and-execution.md`）的 status 合法值域为 `draft|active|held|cancelled|superseded|deferred`——**`completed` 是派生态、明文禁止写入**；且 `--unfinished` 查询的实现（`plan-status.mjs:155`）排除 `deliveryReady=true` 的计划。9 份 MMR plan receipt integrity 全 PASS、deliveryReady=true，**从未进入**在飞路由信号。本报告原建议的"翻面→completed"不可执行也不必要。
+- **P1-1"frontmatter 未翻面污染在飞路由"定性失实**。`tools/plan-status.mjs` 现行 guide（`docs/age-guides/plan-authoring-and-execution.md`）的 status 合法值域为 `draft|active|held|cancelled|superseded|deferred`——**`completed` 是派生态、明文禁止写入**；且 `--unfinished` 查询的实现（`plan-status.mjs:155`）排除 `deliveryReady=true` 的计划。9 份 MMR plan receipt integrity 全 PASS、deliveryReady=true，**从未进入**在飞路由信号。本报告原建议的"翻面→completed"不可执行也不必要。
 - **真实残留问题（降级为事实记录，非缺陷）**：完成态表述三种约定并存——legacy 计划无 status 字段（1071 份）；wave12 计划 frontmatter `status: completed`（非现行 guide 合法值，读取端容忍）；MMR/856 系 `active` + 完整收据链 + 正文 `> Plan Status:` 行。归一与否属 guide 维护者裁决（见计划 Deferred 节）。
 - §五 P1-1 的其余三个子项（P1-2 slots 拆分裁决、P1-3 M0 deferral 出口、P1-4 编排收口宣告）定性不变，处置由上述计划 Phase 1/2 执行；P2 各项处置见计划 Phase 3。

@@ -66,7 +66,7 @@ Required behavior:
 4. Pre-commit hygiene: before `git commit`, run `git status -s tests/e2e/artifacts/` and confirm there are no `A` / `M` entries. If there are, either delete the local file (preferred) or move it under `_tmp/`.
 5. If you discover historically committed PNGs under `tests/e2e/artifacts/` (e.g. from a previous session that bypassed `.gitignore`), untrack them with `git rm -r --cached tests/e2e/artifacts/` AND delete the files from disk (`rm -rf tests/e2e/artifacts/`) — the visual specs will regenerate the PNGs on their next run, so leaving them on disk serves no purpose. Commit the untrack + deletion as a forward-only commit. Do **not** rewrite history with `git filter-repo` / BFG / interactive rebase unless the affected commits are still local-only (i.e., never pushed to `origin`), and even then prefer the forward-only untrack approach to avoid disrupting other contributors who may already have those commits locally.
 
-Whenever e2e tests and unit tests both pass completely (full green), you MUST record this in the daily dev log at `docs/logs/{year}/{month}-{day}.md` with test counts/package summary, include that full-green verification status explicitly in the git commit message, and then commit all in-scope changes per `docs/guides/roadmap-goal-execution.md` (do not sweep unrelated work into the delivery commit). This provides reliable "known-good" baselines for future debugging.
+Whenever e2e tests and unit tests both pass completely (full green), you MUST record this in the daily dev log at `docs/logs/{year}/{month}-{day}.md` with test counts/package summary, include that full-green verification status explicitly in the git commit message, and then commit all in-scope changes per `docs/age-guides/roadmap-goal-execution.md` (do not sweep unrelated work into the delivery commit). This provides reliable "known-good" baselines for future debugging.
 
 ---
 
@@ -88,7 +88,7 @@ After completing any significant **CODE CHANGE**, you MUST:
 
 ### Plan Authoring And Execution
 
-When creating, revising, executing, or auditing a file under `docs/plans/`, you MUST read `docs/guides/plan-authoring-and-execution.md` first. Plans are execution docs with explicit status, scope, exit criteria, and validation checklists. Re-audit the live repo before claiming completion.
+When creating, revising, executing, or auditing a file under `docs/plans/`, you MUST read `docs/age-guides/plan-authoring-and-execution.md` first. Plans are execution docs with explicit status, scope, exit criteria, and validation checklists. Re-audit the live repo before claiming completion.
 
 ---
 
@@ -109,17 +109,17 @@ When creating, revising, executing, or auditing a file under `docs/plans/`, you 
 
 Classify the task before acting; then read the matching guide/owner doc first. The detailed `By Task` table below remains the authoritative high-frequency route list.
 
-| You are about to...                                  | Read first                                                                                                                                                                                                        |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| follow the default workflow or a dated record        | `docs/index.md` §Recommended Default Path · `docs/logs/00-log-writing-guide.md`                                                                                                                                   |
-| draft, execute, or close a plan                      | `docs/guides/plan-authoring-and-execution.md`（含 Local Additions）· `docs/backlog/00-roadmap-authoring-guide.md` · `docs/guides/roadmap-goal-execution.md` · `tools/commit-plan.mjs` · latest `docs/logs/` entry |
-| run roadmap execution in explicit fast/parallel mode | `docs/guides/parallel-roadmap-execution.md` + `docs/guides/roadmap-goal-execution.md`                                                                                                                             |
-| clarify a fuzzy requirement                          | `.agents/skills/nop-grillme/SKILL.md`                                                                                                                                                                             |
-| commit, rebase, search history                       | `.agents/skills/nop-git/SKILL.md`                                                                                                                                                                                 |
-| place or name any document                           | `docs/guides/doc-organization.md`                                                                                                                                                                                 |
-| review or audit a slice                              | `docs/audits/00-audit-execution-guide.md` · `docs/skills/README.md`                                                                                                                                               |
-| find a how-to guide                                  | `docs/guides/README.md`                                                                                                                                                                                           |
-| understand docs ownership or routing                 | `docs/index.md` · `docs/context/source-of-truth-and-precedence.md`                                                                                                                                                |
+| You are about to...                                  | Read first                                                                                                                                                                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| follow the default workflow or a dated record        | `docs/index.md` §Recommended Default Path · `docs/logs/00-log-writing-guide.md`                                                                                                                                           |
+| draft, execute, or close a plan                      | `docs/age-guides/plan-authoring-and-execution.md`（含 Local Additions）· `docs/backlog/00-roadmap-authoring-guide.md` · `docs/age-guides/roadmap-goal-execution.md` · `tools/commit-plan.mjs` · latest `docs/logs/` entry |
+| run roadmap execution in explicit fast/parallel mode | `docs/age-guides/parallel-roadmap-execution.md` + `docs/age-guides/roadmap-goal-execution.md`                                                                                                                             |
+| clarify a fuzzy requirement                          | `.agents/skills/nop-grillme/SKILL.md`                                                                                                                                                                                     |
+| commit, rebase, search history                       | `.agents/skills/nop-git/SKILL.md`                                                                                                                                                                                         |
+| place or name any document                           | `docs/age-guides/doc-organization.md`                                                                                                                                                                                     |
+| review or audit a slice                              | `docs/audits/00-audit-execution-guide.md` · `docs/skills/README.md`                                                                                                                                                       |
+| find a how-to guide                                  | `docs/guides/README.md`                                                                                                                                                                                                   |
+| understand docs ownership or routing                 | `docs/index.md` · `docs/context/source-of-truth-and-precedence.md`                                                                                                                                                        |
 
 ## Documentation Routing
 
@@ -137,7 +137,7 @@ Classify the task before acting; then read the matching guide/owner doc first. T
 | Change CSS, Tailwind utilities, or design tokens                                      | `docs/architecture/styling-system.md` → "Renderer Styling Contract" section   | `docs/architecture/renderer-markers-and-selectors.md`                                                                                   |
 | Work on Flow Designer canvas, nodes, edges, or interactions                           | `docs/architecture/flow-designer/design.md`                                   | `docs/architecture/flow-designer/collaboration.md`, `docs/architecture/flow-designer/canvas-adapters.md`                                |
 | Work on Report Designer or Spreadsheet Editor                                         | `docs/architecture/report-designer/design.md`                                 | `docs/architecture/report-designer/config-schema.md`, `docs/architecture/report-designer/inspector-design.md`                           |
-| Draft, execute, or audit a plan under `docs/plans/`                                   | `docs/guides/plan-authoring-and-execution.md`                                 | `docs/guides/log-writing.md`                                                                                                            |
+| Draft, execute, or audit a plan under `docs/plans/`                                   | `docs/age-guides/plan-authoring-and-execution.md`                             | `docs/age-guides/log-writing.md`                                                                                                        |
 | Change form validation, error display, or field participation                         | `docs/architecture/form-validation.md`                                        | `docs/architecture/flux-runtime-module-boundaries.md`                                                                                   |
 | Add new actions, event handlers, or `xui:import` usage                                | `docs/architecture/action-scope-and-imports.md`                               | `docs/architecture/renderer-runtime.md`                                                                                                 |
 | Change package boundaries, create a new package, or move code                         | `docs/architecture/flux-runtime-module-boundaries.md`                         | `docs/architecture/frontend-baseline.md`                                                                                                |
@@ -308,7 +308,7 @@ Default path: **one task → one agent conversation → one review-and-close cha
 
 - The same conversation may chain through plan → review → implement → self-check → sign-off → archive. Switch "hats" between stages (see Fresh Context below).
 - **Fresh Context**: When doing plan audit, closure audit, or independent re-review, input only the three-piece set: **task plan + diff summary + verification output**. Do not paste the full implementation process history.
-- **Human gates**: Agent MUST NOT self-approve plan creation, closure, or merge. Ad-hoc commits still require an explicit ask; the one exception is the accepted-plan delivery commit via `tools/commit-plan.mjs --commit` (`docs/guides/roadmap-goal-execution.md`). This section makes the gate explicit for plans and audits too. Closure audit in particular MUST NOT run in the execution session: the executor must not self-audit, must not tick the closure-audit gate, and must not leave it `[ ]` as a "human gate" placeholder. The executor must spawn a fresh sub-agent session to audit until pass; if no independent agent is available, the plan stays open.
+- **Human gates**: Agent MUST NOT self-approve plan creation, closure, or merge. Ad-hoc commits still require an explicit ask; the one exception is the accepted-plan delivery commit via `tools/commit-plan.mjs --commit` (`docs/age-guides/roadmap-goal-execution.md`). This section makes the gate explicit for plans and audits too. Closure audit in particular MUST NOT run in the execution session: the executor must not self-audit, must not tick the closure-audit gate, and must not leave it `[ ]` as a "human gate" placeholder. The executor must spawn a fresh sub-agent session to audit until pass; if no independent agent is available, the plan stays open.
 - **Chain vs gate**: Small bug fixes, docs, single-file changes may chain (implement → self-check → prepare review materials). Cross-module, contract, or architecture changes require explicit human gates between stages.
 - Avoid opening multiple conversations for the same task — context splits make closure and accountability harder to align.
 
@@ -319,5 +319,5 @@ After fixing any non-trivial bug, you MUST:
 1. **Evaluate whether regression tests are needed.** If the bug had a non-obvious root cause, could be reintroduced by refactoring, or crossed package boundaries, add a test.
 2. **Add tests that verify the correct result**, not just the absence of an error.
 3. **Prefer adding new regression tests instead of rewriting or weakening existing ones.** Preserve prior coverage whenever possible.
-4. **Record complex bugs** in `docs/bugs/` following `docs/guides/bug-fix-note.md`.
+4. **Record complex bugs** in `docs/bugs/` following `docs/age-guides/bug-fix-note.md`.
 5. **Re-run the full test suite** after adding new tests to confirm nothing is broken.

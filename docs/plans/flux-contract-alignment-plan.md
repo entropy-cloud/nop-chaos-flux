@@ -8,7 +8,7 @@ verify: [typecheck, test]
 # flux-contract-alignment 渲染器契约与实现对齐（flux-guide 第二轮修订发现汇总）
 
 > Source: 2026-12-19 flux-guide 第二轮修订（commit `a48b7f973`）中 20 个逐页源码核对代理上报的 22+ 条「源码本身可疑」清单；每条均已带源码路径:行号证据。
-> Related: `docs/plans/595-schema-validation-enforcement-plan.md`（extensionless-import 同类前例）、`docs/guides/plan-authoring-and-execution.md`
+> Related: `docs/plans/595-schema-validation-enforcement-plan.md`（extensionless-import 同类前例）、`docs/age-guides/plan-authoring-and-execution.md`
 
 ## Current Baseline
 

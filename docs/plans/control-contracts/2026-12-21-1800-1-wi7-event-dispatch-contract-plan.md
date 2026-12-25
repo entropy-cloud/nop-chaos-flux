@@ -47,7 +47,7 @@ verify: [typecheck-affected, build-affected, lint, tests, anchors, guide-audit, 
 
 - Type: `architecture change`（公共常量词表与编译校验契约收窄；无运行时行为扩展）
 - Owner Docs: `docs/architecture/field-onchange-event-dispatch.md`、`docs/architecture/nested-schema-field-classification.md`、`flux-guide/README.md` §5
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 执行。
 
 ## Infrastructure And Config Prereqs
 

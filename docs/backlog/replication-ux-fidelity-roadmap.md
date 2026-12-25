@@ -75,7 +75,7 @@
 
 ## 7. Phase Details
 
-> 每个工作项 = 一个 execution plan（U0 先行；U1-U5 可两批并行；U6-U9 串行）。plan 内 phase 划分、Exit Criteria、Failure Paths 按 `docs/guides/plan-authoring-and-execution.md`；发现处置遵循 Anti-Slacking（live 缺陷不得降级 follow-up）。
+> 每个工作项 = 一个 execution plan（U0 先行；U1-U5 可两批并行；U6-U9 串行）。plan 内 phase 划分、Exit Criteria、Failure Paths 按 `docs/age-guides/plan-authoring-and-execution.md`；发现处置遵循 Anti-Slacking（live 缺陷不得降级 follow-up）。
 
 - **U0**：交付基准卡 + 方法定标 + 分组裁决。Exit：基准卡落档（mobile 族逐页对标卡 ≥3 页、令牌表、TSX 对照要点）；四 skill 分工表；U1-U5 plan 拆分与依赖图落档。
 - **U1**：mobile 族三页（最重差距面先行）。Exit：三页并排比对记录 + A-H 评分卡终态达标 + e2e 绿 + 修复 diff 清单。

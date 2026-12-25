@@ -87,17 +87,17 @@ AI 或维护者读完本文即知哪些工作项未开始（`todo`）、已计�
 
 > 10 项复用点整体无缺失；按 `editor-initiation.md §3 line 64` 完整口径：**2 类需新造面**（① 图元定义属性 schema 统一抽取，E2.2 设计 / E5.3 落地；② 编辑态交互覆盖物族 + undo 事务语义，E2.1/E2.4 设计 / E5-E7 落地）+ **3 处衔接语义扩展**（① 引擎层编辑操作→diff 事务语义 + undo 栈衔接，E2.4 设计 / E7.2 落地；② 组态 JSON 序列化编辑会话暂存/提交语义，E2.1 设计 / E5.1 落地；③ 事件派发链编辑态预览派发策略，E2.1 设计裁定）+ 句柄面增删命令（E5.4 落地）+ 编辑态测量档位（E1.2 落地）。
 
-| #   | 复用点                                            | 三态                                                       | live 证据（`packages/flux-renderers-industrial/src/`）                                 |
-| --- | ------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| 1   | 引擎层（ScadaCanvasEngine）                       | 已落地（**需扩展**：编辑操作→diff 事务语义 + undo 栈衔接） | `engine/scada-engine.ts`（18 项命令面 + applyDiff 增量）                               |
-| 2   | ConfigAdapter nodeById O(1) 索引                  | 已落地                                                     | `engine/config-adapter.ts:16`                                                          |
-| 3   | 图元注册表（registerScadaSymbol + 24 内置）       | 已落地（**需扩展**：属性 schema 统一抽取）                 | `symbols/symbol-registry.ts` + `register-builtin.ts:35-60`                             |
-| 4   | 组态 JSON 序列化（parse/validate/serialize/diff） | 已落地（**需扩展**：编辑会话暂存/提交语义）                | `serialization/{parse,validate,serialize,diff}.ts`                                     |
-| 5   | 组件句柄面（9 方法）                              | 已落地（**需扩展**：增删图元命令）                         | `renderer/hooks/use-scada-handles.ts:10-20`                                            |
-| 6   | sky 交互覆盖物（InteractionOverlay）              | 已落地（**需扩展**：编辑态覆盖物族）                       | `engine/interaction-overlay.ts`                                                        |
-| 7   | 测试句柄 `window.__flux_scada_<cid>`              | 已落地                                                     | `engine/test-handle.ts`                                                                |
-| 8   | 点表/绑定/动画引擎                                | 已落地                                                     | `binding/`（point-store / dirty-collector / animator）                                 |
-| 9   | 事件声明与派发链                                  | 已落地（**需扩展**：编辑态事件是否预览派发策略）           | `renderer/hooks/use-scada-events.ts`                                                   |
+| #   | 复用点                                            | 三态                                                       | live 证据（`packages/flux-renderers-industrial/src/`）                                           |
+| --- | ------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1   | 引擎层（ScadaCanvasEngine）                       | 已落地（**需扩展**：编辑操作→diff 事务语义 + undo 栈衔接） | `engine/scada-engine.ts`（18 项命令面 + applyDiff 增量）                                         |
+| 2   | ConfigAdapter nodeById O(1) 索引                  | 已落地                                                     | `engine/config-adapter.ts:16`                                                                    |
+| 3   | 图元注册表（registerScadaSymbol + 24 内置）       | 已落地（**需扩展**：属性 schema 统一抽取）                 | `symbols/symbol-registry.ts` + `register-builtin.ts:35-60`                                       |
+| 4   | 组态 JSON 序列化（parse/validate/serialize/diff） | 已落地（**需扩展**：编辑会话暂存/提交语义）                | `serialization/{parse,validate,serialize,diff}.ts`                                               |
+| 5   | 组件句柄面（9 方法）                              | 已落地（**需扩展**：增删图元命令）                         | `renderer/hooks/use-scada-handles.ts:10-20`                                                      |
+| 6   | sky 交互覆盖物（InteractionOverlay）              | 已落地（**需扩展**：编辑态覆盖物族）                       | `engine/interaction-overlay.ts`                                                                  |
+| 7   | 测试句柄 `window.__flux_scada_<cid>`              | 已落地                                                     | `engine/test-handle.ts`                                                                          |
+| 8   | 点表/绑定/动画引擎                                | 已落地                                                     | `binding/`（point-store / dirty-collector / animator）                                           |
+| 9   | 事件声明与派发链                                  | 已落地（**需扩展**：编辑态事件是否预览派发策略）           | `renderer/hooks/use-scada-events.ts`                                                             |
 | 10  | benchmark 测量基座                                | 已落地（**需扩展**：编辑态测量档位）                       | `apps/playground/src/pages/scada-perf-scale-demo.tsx` + `tests/e2e/flux/scada-perf.flux-spec.ts` |
 
 ### 总览
@@ -289,7 +289,7 @@ flowchart TD
 ## Cross-Cutting
 
 - **文档共识审查（mandatory，覆盖全部 AI 编写的文档）**：本 mission 中 AI 编写的**所有文档**——设计文档（E2）、plan（`docs/plans/`）、review gate 结论（E1/E3/E6/E8/E10）、spike 报告（E0）、benchmark 报告、每日日志、讨论记录——定稿前必须由**独立子 agent（fresh session，不复用编写者上下文）反复审查改进直到达成共识**。
-  - **与既有审查体系的关系（不叠加）**：plan 的 draft review / closure audit（`docs/guides/plan-authoring-and-execution.md`）不受本条款替代；review gate（E1/E3/E6/E8/E10）即对应阶段文档共识审查的**终轮复核**（如 E3.1 同时是 E2 设计文档共识审查的终轮），不再额外开一轮。
+  - **与既有审查体系的关系（不叠加）**：plan 的 draft review / closure audit（`docs/age-guides/plan-authoring-and-execution.md`）不受本条款替代；review gate（E1/E3/E6/E8/E10）即对应阶段文档共识审查的**终轮复核**（如 E3.1 同时是 E2 设计文档共识审查的终轮），不再额外开一轮。
   - **共识判据**：连续一轮独立审查产生 **0 个新增修正项**即达成共识。
   - **修正项裁决**：审查者的修正项要么采纳落地，要么作为「待定项」提交人工或推迟到下一 review gate 裁定；编写者不得单方拒绝。
   - **轮次上限**：同一文档共识循环 ≤3 轮；超限升级人工裁决。

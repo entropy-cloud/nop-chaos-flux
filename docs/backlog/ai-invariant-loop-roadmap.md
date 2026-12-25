@@ -134,7 +134,7 @@ flowchart LR
 - work item = 一个 plan；Cycle = 一轮完整 7 步（I0 仅 Cycle 1）。
 - 审计记录入 `docs/audits/ai-invariants/`，本文件只维护 Work Item Status + Loop Rule + Follow-up Backlog，不维护第二动态块。
 - AI 不重排既有 work item 优先级；**Loop Rule 派生的下一 Cycle work item 是唯一允许的自动新增路径**（附触发证据），其他新增需人工确认。
-- 每个 work item plan 遵循 `docs/guides/plan-authoring-and-execution.md`，Test Strategy = "Must automate"（不变式门禁本身即测试）。
+- 每个 work item plan 遵循 `docs/age-guides/plan-authoring-and-execution.md`，Test Strategy = "Must automate"（不变式门禁本身即测试）。
 - **类别清扫不可豁免**：I4 只修实例不修类别 = closure 拒绝（这是本图存在的全部意义）。
 
 ## Follow-up Backlog

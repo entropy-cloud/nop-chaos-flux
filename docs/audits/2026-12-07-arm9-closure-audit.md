@@ -1,7 +1,7 @@
 # arm9 独立 fresh cold Closure Audit（2026-12-07）
 
 > 审计者：独立 fresh 子代理（review-only，cold replay：roadmap + 主索引 + 各报告 + live repo，未读执行过程；除本文件外零改动）。
-> 依据：`docs/guides/plan-authoring-and-execution.md` Closure Audit Rule + arm8 closure 先例。
+> 依据：`docs/age-guides/plan-authoring-and-execution.md` Closure Audit Rule + arm8 closure 先例。
 > 审计对象：`docs/backlog/audit-remediation-r9-roadmap.md`（arm9 审计-修复轮）。
 
 ## Verdict：`fail`（1 Blocker；修复后复审可达 pass-with-minors）

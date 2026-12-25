@@ -91,12 +91,12 @@ Findings are the product of every audit. Their format and disposition path are f
 
 ### Severity Scale
 
-| Level | Meaning | Calibration |
-| --- | --- | --- |
-| `P0` | blocker — wrong/unsafe behavior likely, or a format-law violation | always blocks the verdict |
-| `P1` | major — contract/scope gap that will resurface as rework or a live defect | blocks unless explicitly adjudicated with rationale |
-| `P2` | minor — clarity, consistency, robustness | never blocks; must still get a carrier |
-| `P3` | nit | may be recorded without a carrier when purely cosmetic |
+| Level | Meaning                                                                   | Calibration                                            |
+| ----- | ------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `P0`  | blocker — wrong/unsafe behavior likely, or a format-law violation         | always blocks the verdict                              |
+| `P1`  | major — contract/scope gap that will resurface as rework or a live defect | blocks unless explicitly adjudicated with rationale    |
+| `P2`  | minor — clarity, consistency, robustness                                  | never blocks; must still get a carrier                 |
+| `P3`  | nit                                                                       | may be recorded without a carrier when purely cosmetic |
 
 Verdict calibration: `pass` = zero P0 and zero unadjudicated P1. Minors never block.
 
@@ -132,4 +132,4 @@ Audit records are the highest-volume record class — store them under a year su
 - `docs/audits/2026/2026-05-21-1420-draft-review-checkout-flow.md` <!-- doc-ref: example reason="filename illustration" -->
 - `docs/audits/2026/2026-05-22-0900-closure-audit-order-list.md` <!-- doc-ref: example reason="filename illustration" -->
 
-Create the `{year}/` directory with the first record of the year (see `docs/guides/doc-organization.md` Volume Partitioning).
+Create the `{year}/` directory with the first record of the year (see `docs/age-guides/doc-organization.md` Volume Partitioning).

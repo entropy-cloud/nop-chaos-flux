@@ -22,7 +22,7 @@ verify: [r0-verify]
 
 - **R.0 第 1 轮（本 plan）**：
   1. **修复 `daemon-client.ts` headersTimeout 缺陷（Must automate，先红后绿）**：为 daemon `POST /run` 等 undici fetch 调用显式禁用/放大 `headersTimeout` 与 `bodyTimeout`（对齐 `Agent` 选项，如 `new undici.Agent({ headersTimeout: 0, bodyTimeout: 0 })` 或等价 dispatcher），使超 5 分钟的 daemon 运行不再被客户端侧掐断；单测以 fake timer/短超时注入证明修复（默认 300s 阈值在测试中不可等待，用可注入 dispatcher 或模拟超时路径断言不触发客户端中断）。
-  2. **缺陷回归测试（`docs/bugs/` 评估）**：按 `docs/guides/bug-fix-note.md` 评估是否值得落 bug note（该缺陷根因隐蔽——undici 默认值而非显式配置，且只在 >5 分钟场景暴露，倾向落一条简短 bug note 记录根因与修复，供未来类似 fetch 常驻连接场景参考）。
+  2. **缺陷回归测试（`docs/bugs/` 评估）**：按 `docs/age-guides/bug-fix-note.md` 评估是否值得落 bug note（该缺陷根因隐蔽——undici 默认值而非显式配置，且只在 >5 分钟场景暴露，倾向落一条简短 bug note 记录根因与修复，供未来类似 fetch 常驻连接场景参考）。
   3. **全量收敛复测（横切 7 判据数据）**：修复后跑全量 249 `--dir`（经 daemon，无 preload 补丁）实测 wall 与 B1.1 基线（646.06s）对比；跑 3 组镜像 ABBA（`--engine both --rounds 3 --warmup 1`）与 B1.1 镜像中位（crud 6.95s / kanban 7.70s / input-suggest 8.07s）对比；将两方向边际提升百分比记入第 1 轮记录，作为收敛判据第 1 个数据点。
   4. **`--compare` ratchet 对照**：以修复后实测结果跑 `node scripts/check-flux-cli-perf-baseline.mjs --compare <results.json>`，确认 9 项受控指标均在 `maxAllowedMs` 内（无回退），并记录是否有 tightening 机会。
 
@@ -55,7 +55,7 @@ Skill: none
 
 - [x] Proof: 先写失败单测/最小复现：① 静态断言 `daemon-client.ts` 的 fetch 调用携带显式禁用/放大超时的 dispatcher（当前实现缺失即红）；② 行为级：以可注入 dispatcher（或 mock fetch 记录 `dispatcher`/信号选项）断言 `POST /run` 请求携带 `headersTimeout: 0`（或等效极大值）与 `bodyTimeout: 0`。（`daemon-client.test.ts` 4 tests 先红 5/5 → 后绿）
 - [x] Fix: 在 `daemon-client.ts` 为 daemon HTTP 调用配置 undici `Agent`（`headersTimeout: 0`、`bodyTimeout: 0`，或满足契约的等效方案），确保 >5 分钟 `POST /run` 不再客户端中断；同查 `daemon-server.ts` 侧响应链路无对称超时。（`daemonDispatcherOptions` + 共享 `Agent` dispatcher 应用于 `/health`、`/run`、`/shutdown`；`daemon-server.ts` 为 Node `http.Server` 默认值，仅约束请求接收（小 JSON body），响应发送无服务端超时——无对称问题，零修改）
-- [x] Add: 按 `docs/guides/bug-fix-note.md` 落一条简短 bug note（根因：undici 默认 `headersTimeout=300s` 隐性作用于常驻长连接 POST；修复与测试在案），或如实记录「不落 note」的评估结论。（`docs/bugs/100-daemon-client-undici-headers-timeout-abort-fix.md`）
+- [x] Add: 按 `docs/age-guides/bug-fix-note.md` 落一条简短 bug note（根因：undici 默认 `headersTimeout=300s` 隐性作用于常驻长连接 POST；修复与测试在案），或如实记录「不落 note」的评估结论。（`docs/bugs/100-daemon-client-undici-headers-timeout-abort-fix.md`）
 
 Exit Criteria:
 

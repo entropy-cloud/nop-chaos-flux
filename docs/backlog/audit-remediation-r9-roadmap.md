@@ -57,7 +57,7 @@
 | MA3.1a–MA3.1b | `docs/architecture/styling-system.md`, `docs/architecture/playground-experience.md`                                                                                  | M0                   | `ui-ux-audit-prompt.md`, `complex-component-display-operability-audit-prompt.md` |
 | MR1.0         | `docs/audits/arm9-index.md`, `docs/references/reopened-design-decisions-and-audit-adjudications.md`                                                                  | MA1.1–MA3.1b         | `implementation-contract-review-prompt.md`                                       |
 | MV            | `docs/audits/arm9-index.md`, `docs/audits/00-audit-execution-guide.md`                                                                                               | MR0.1, MR1.0, R1..Rn | `diff-standards-and-spec-review-prompt.md`                                       |
-| MG            | `docs/guides/bug-fix-note.md`, `docs/logs/00-log-writing-guide.md`                                                                                                   | MV                   | `doc-evaluation.md`                                                              |
+| MG            | `docs/age-guides/bug-fix-note.md`, `docs/logs/00-log-writing-guide.md`                                                                                               | MV                   | `doc-evaluation.md`                                                              |
 
 ## Work Item Details
 

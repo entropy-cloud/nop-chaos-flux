@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-15
 > Source: `docs/analysis/2026-05-15-deep-audit-full/10-styling.md`
-> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/283-deep-audit-2026-05-14-styling-ui-and-accessibility-plan.md`
+> Related: `docs/age-guides/plan-authoring-and-execution.md`, `docs/plans/283-deep-audit-2026-05-14-styling-ui-and-accessibility-plan.md`
 
 ## Purpose
 

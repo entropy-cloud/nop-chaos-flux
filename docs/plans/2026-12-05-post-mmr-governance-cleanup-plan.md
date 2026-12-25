@@ -39,7 +39,7 @@ verify: [static-gates, typecheck, full-check]
 ## Task Route
 
 - Type: `docs/baselines bookkeeping`（Phase 3 含少量死导出删除——test-support/类型导出，无文件级删除〔R1 B1 裁决后〕，非契约面）
-- Owner Docs: `docs/research/2026-11-22-flux-metamodel-refactor-roadmap.md`（编排收口对象）；`tools/plan-status.mjs` 帮助文本与 `docs/guides/plan-authoring-and-execution.md`（status 值域事实源）；`scripts/check-oversized-code-files.mjs`（豁免注记载体）
+- Owner Docs: `docs/research/2026-11-22-flux-metamodel-refactor-roadmap.md`（编排收口对象）；`tools/plan-status.mjs` 帮助文本与 `docs/age-guides/plan-authoring-and-execution.md`（status 值域事实源）；`scripts/check-oversized-code-files.mjs`（豁免注记载体）
 - Skill Selection Basis: 机械账务+基线收缩，形态单一；不需要 grillme。
 
 ## Infrastructure And Config Prereqs

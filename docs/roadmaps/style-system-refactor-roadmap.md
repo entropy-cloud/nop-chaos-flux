@@ -203,7 +203,7 @@ flowchart LR
 
 ## Rules
 
-- 每个 WI 对应一份位于 `docs/plans/style-system-refactor/` 的计划，计划遵循 `docs/guides/plan-authoring-and-execution.md`，由独立执行者实施、不同独立审计者关闭。
+- 每个 WI 对应一份位于 `docs/plans/style-system-refactor/` 的计划，计划遵循 `docs/age-guides/plan-authoring-and-execution.md`，由独立执行者实施、不同独立审计者关闭。
 - 只有计划通过独立关闭审计后，才能把对应 WI 的复选框改为 `[x]`；本文件不添加状态列、日期或完成标记。
 - 每个计划必须写明受影响路径、owner docs、具体验证命令和视觉基线对比证据；只计划不修改的范围必须在 Non-Goals 中明确。
 - 视觉差异分类只有三种：等价（可对比通过）、已批准提升（记录原因与前后基线）、回退（阻止合并并修复）。

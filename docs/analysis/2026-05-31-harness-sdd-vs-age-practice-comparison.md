@@ -111,7 +111,7 @@ AGE 模板定义了 8 级升级路径：prose → audit prompt → checklist →
 
 卷一任务单已有测试策略，卷三 §11.5 定义了三级测试策略档位（必须自动化 / 建议有测 / 不适用），并明确“改对外 API、路由或鉴权时不得选不适用”。nop-chaos-flux 原有 Bug Fix Test Coverage Rule，但此前没有全局测试策略档位。AGE 模板同样没有显式档位。
 
-**已落地改进**：在 `AGENTS.md` 的 Verification Checklist 之前增加 `## Test Strategy Tiers` 章节，并在 `docs/guides/plan-authoring-and-execution.md` 的 plan template / drafting rules 中增加 `## Test Strategy` 三档声明。
+**已落地改进**：在 `AGENTS.md` 的 Verification Checklist 之前增加 `## Test Strategy Tiers` 章节，并在 `docs/age-guides/plan-authoring-and-execution.md` 的 plan template / drafting rules 中增加 `## Test Strategy` 三档声明。
 
 ### 4.2.1 技术图谱实现层缺口
 
@@ -387,26 +387,26 @@ AGE `docs/skills/` 的强项不是 runtime packaging，而是被安置在这个�
 
 基于对比分析，以下改进值得在 nop-chaos-flux 中落地：
 
-| #   | 改进                                                                                  | 来源                          | 落地点                                                | 优先级 | 状态      |
-| --- | ------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------- | ------ | --------- |
-| 1   | 计划模板增加 `## Failure Paths` 可选章节                                              | 卷三 §11.4                    | `docs/guides/plan-authoring-and-execution.md` | 高     | ✅ 已完成 |
-| 2   | AGENTS.md 增加 `## Test Strategy Tiers` 章节                                          | 卷三 §11.5                    | `AGENTS.md`                                           | 高     | ✅ 已完成 |
-| 3   | AGENTS.md 增加 `## Collaboration Discipline` 章节                                     | 卷三 §14                      | `AGENTS.md`                                           | 中     | ✅ 已完成 |
-| 4   | AGE 方法论文档增加时间尺度分离的理论说明                                              | §4.3 分析                     | `docs/articles/` 或 AGE 模板                          | 低     | 待定      |
-| 5   | 签收环节增加语义承诺泄漏检查                                                          | PHS $H_{repo}$ 类比           | Closure Audit 流程                                    | 高     | 待定      |
-| 6   | 任务审核增加 J/R 判别（搬运 vs 消解）                                                 | PHS J-flow vs R-flow          | Plan Audit 流程                                       | 高     | 待定      |
-| 7   | 计划关闭时检查残留 $p$（变化义务是否被吸收）                                          | PHS $q$/$p$ 对偶              | Closure Audit 流程                                    | 中     | 待定      |
-| 8   | 测试策略增加承诺对齐（每个必自动化测试对应哪条语义承诺）                              | PHS $H_{proof}$               | `## Test Strategy` 章节                               | 中     | 待定      |
-| 9   | Closure audit 增加空间均匀性检查                                                      | PHS 空间均匀性                | Closure Audit 流程                                    | 低     | 待定      |
-| 10  | 将三卷系列的技术图谱纳入对比，避免把卷三过程轨误当全文框架                            | 卷一/卷二复核                 | 本分析文档                                            | 高     | ✅ 已完成 |
-| 11  | 在 AGE/PHS 对比中区分“实现导航拓扑”与“语义权威拓扑”                                   | 卷二 + PHS                    | §6.6/§6.7                                             | 高     | ✅ 已完成 |
-| 12  | 将 Skill 定位修正为“闭环后可选记忆”，不是图谱/任务替代品                              | 卷一                          | §3.6/§6.6                                             | 中     | ✅ 已完成 |
-| 13  | 明确 AGE 与 nop-chaos-flux 都缺少卷二式机器技术图谱等价层                             | 卷二 + AGE/nop 复核           | §3.2.1 / §4.2.1                                       | 高     | ✅ 已完成 |
-| 14  | 增加 AGE freshness/autonomy 作为一等仓库状态的比较                                    | AGE context docs              | §5.2.1                                                | 高     | ✅ 已完成 |
-| 15  | 澄清 article repo 的 `prompts/` 是配图/发布 prompt，不是 operational AI coding skills | article repo prompts          | §6.6                                                  | 中     | ✅ 已完成 |
-| 16  | 区分 public narrative repo 与实际方法论实现/模板 repo                                 | article repo README           | Source note                                           | 中     | ✅ 已完成 |
-| 17  | 将《渐进式 Spec》纳入对比，补充 complexity-adaptive Spec 和 code_copilot 框架         | 微信文档                      | §1/§2/§5A/§6.8                                        | 高     | ✅ 已完成 |
-| 18  | 在计划流程中考虑“需求复杂度 → 流程重量”声明，避免小任务过度流程化                     | 渐进式 Spec §2.3              | plan template 或 AGENTS.md                            | 中     | 待定      |
-| 19  | 在每个 execution item 完成后显式检查是否有 knowledge/log 沉淀价值                     | 渐进式 Spec §2.4/§2.6         | When Executing / docs logs                            | 中     | 待定      |
-| 20  | 增加工具透明度底线：模型版本、context、原始输出、token/cost 可追踪                    | 渐进式 Spec §3.2              | AGENTS.md 或 docs/context                             | 低     | 待定      |
-| 21  | 明确禁止照搬“每 task 自动 commit”，保留本项目显式提交闸                               | 渐进式 Spec §3.3 vs AGENTS.md | 本分析文档                                            | 高     | ✅ 已完成 |
+| #   | 改进                                                                                  | 来源                          | 落地点                                            | 优先级 | 状态      |
+| --- | ------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------- | ------ | --------- |
+| 1   | 计划模板增加 `## Failure Paths` 可选章节                                              | 卷三 §11.4                    | `docs/age-guides/plan-authoring-and-execution.md` | 高     | ✅ 已完成 |
+| 2   | AGENTS.md 增加 `## Test Strategy Tiers` 章节                                          | 卷三 §11.5                    | `AGENTS.md`                                       | 高     | ✅ 已完成 |
+| 3   | AGENTS.md 增加 `## Collaboration Discipline` 章节                                     | 卷三 §14                      | `AGENTS.md`                                       | 中     | ✅ 已完成 |
+| 4   | AGE 方法论文档增加时间尺度分离的理论说明                                              | §4.3 分析                     | `docs/articles/` 或 AGE 模板                      | 低     | 待定      |
+| 5   | 签收环节增加语义承诺泄漏检查                                                          | PHS $H_{repo}$ 类比           | Closure Audit 流程                                | 高     | 待定      |
+| 6   | 任务审核增加 J/R 判别（搬运 vs 消解）                                                 | PHS J-flow vs R-flow          | Plan Audit 流程                                   | 高     | 待定      |
+| 7   | 计划关闭时检查残留 $p$（变化义务是否被吸收）                                          | PHS $q$/$p$ 对偶              | Closure Audit 流程                                | 中     | 待定      |
+| 8   | 测试策略增加承诺对齐（每个必自动化测试对应哪条语义承诺）                              | PHS $H_{proof}$               | `## Test Strategy` 章节                           | 中     | 待定      |
+| 9   | Closure audit 增加空间均匀性检查                                                      | PHS 空间均匀性                | Closure Audit 流程                                | 低     | 待定      |
+| 10  | 将三卷系列的技术图谱纳入对比，避免把卷三过程轨误当全文框架                            | 卷一/卷二复核                 | 本分析文档                                        | 高     | ✅ 已完成 |
+| 11  | 在 AGE/PHS 对比中区分“实现导航拓扑”与“语义权威拓扑”                                   | 卷二 + PHS                    | §6.6/§6.7                                         | 高     | ✅ 已完成 |
+| 12  | 将 Skill 定位修正为“闭环后可选记忆”，不是图谱/任务替代品                              | 卷一                          | §3.6/§6.6                                         | 中     | ✅ 已完成 |
+| 13  | 明确 AGE 与 nop-chaos-flux 都缺少卷二式机器技术图谱等价层                             | 卷二 + AGE/nop 复核           | §3.2.1 / §4.2.1                                   | 高     | ✅ 已完成 |
+| 14  | 增加 AGE freshness/autonomy 作为一等仓库状态的比较                                    | AGE context docs              | §5.2.1                                            | 高     | ✅ 已完成 |
+| 15  | 澄清 article repo 的 `prompts/` 是配图/发布 prompt，不是 operational AI coding skills | article repo prompts          | §6.6                                              | 中     | ✅ 已完成 |
+| 16  | 区分 public narrative repo 与实际方法论实现/模板 repo                                 | article repo README           | Source note                                       | 中     | ✅ 已完成 |
+| 17  | 将《渐进式 Spec》纳入对比，补充 complexity-adaptive Spec 和 code_copilot 框架         | 微信文档                      | §1/§2/§5A/§6.8                                    | 高     | ✅ 已完成 |
+| 18  | 在计划流程中考虑“需求复杂度 → 流程重量”声明，避免小任务过度流程化                     | 渐进式 Spec §2.3              | plan template 或 AGENTS.md                        | 中     | 待定      |
+| 19  | 在每个 execution item 完成后显式检查是否有 knowledge/log 沉淀价值                     | 渐进式 Spec §2.4/§2.6         | When Executing / docs logs                        | 中     | 待定      |
+| 20  | 增加工具透明度底线：模型版本、context、原始输出、token/cost 可追踪                    | 渐进式 Spec §3.2              | AGENTS.md 或 docs/context                         | 低     | 待定      |
+| 21  | 明确禁止照搬“每 task 自动 commit”，保留本项目显式提交闸                               | 渐进式 Spec §3.3 vs AGENTS.md | 本分析文档                                        | 高     | ✅ 已完成 |

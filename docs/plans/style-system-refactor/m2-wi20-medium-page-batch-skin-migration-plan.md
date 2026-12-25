@@ -2,7 +2,8 @@
 status: active
 mission: style-system-refactor
 work-item: M2-WI20
-verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
+verify:
+  [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
 ---
 
 # M2-WI20 中型页面批次 skin 迁移（notion / landing / airtable）
@@ -121,7 +122,7 @@ Exit Criteria:
 
 ## Closure Process
 
-- (Decision) 执行分工：本计划由**独立 executor subagent**执行（读计划 + owner docs，不携带起草对话）；关闭由**独立 closure auditor subagent**（≠ executor、≠ drafter）按 Fresh Context 三件套（计划 + diff 摘要 + 验证输出）审计并写 `## Closure` accepted receipt；coordinator 在 audit 通过后 tick roadmap WI20 复选框（唯一 roadmap 写入）并核对 roadmap M2 头部"最后更新"行。dispatch/receipt 行按 `docs/guides/plan-authoring-and-execution.md` receipt 语法落盘，`plan-status --check` 干净后才算收口。
+- (Decision) 执行分工：本计划由**独立 executor subagent**执行（读计划 + owner docs，不携带起草对话）；关闭由**独立 closure auditor subagent**（≠ executor、≠ drafter）按 Fresh Context 三件套（计划 + diff 摘要 + 验证输出）审计并写 `## Closure` accepted receipt；coordinator 在 audit 通过后 tick roadmap WI20 复选框（唯一 roadmap 写入）并核对 roadmap M2 头部"最后更新"行。dispatch/receipt 行按 `docs/age-guides/plan-authoring-and-execution.md` receipt 语法落盘，`plan-status --check` 干净后才算收口。
 - (Decision) **人类验收门（roadmap M2 裁剪决定 4）**：Phase 4 的真实渲染走查材料（截图 + 交互态对比）作为 WI20 关闭前的过程性人类验收输入，由 coordinator 转交人类；closure auditor 在 receipt 中记录该输入已提交（人类批准本身不阻塞 auditor 独立审计的启动，但 roadmap tick 由 coordinator 在收到走查输入确认后执行）。
 - (Decision) Closure note（coordinator 执行）：若关闭时实测 unlayered 收缩与 WI21（sundial/replication.css）或 WI23（pih + styles-theme-utilities）scope 行的计数文字出现漂移，coordinator 负责在 roadmap WI21/WI23 scope 文本做计数对齐（不改 scope 边界，只对齐数字）；M2 头部目标终态实测数同步。
 

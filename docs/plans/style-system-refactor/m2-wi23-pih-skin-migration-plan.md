@@ -2,7 +2,8 @@
 status: active
 mission: style-system-refactor
 work-item: M2-WI23
-verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
+verify:
+  [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
 ---
 
 # M2-WI23 pih 页面 skin 迁移（pih-replica.css 226 unlayered，最大单页；styles-theme-utilities 段 MOOT）
@@ -109,7 +110,7 @@ Exit Criteria:
 
 ## Closure Process
 
-- (Decision) 执行分工：本计划由**独立 executor subagent**执行（读计划 + owner docs，不携带起草对话）；关闭由**独立 closure auditor subagent**（≠ executor、≠ drafter）按 Fresh Context 三件套（计划 + diff 摘要 + 验证输出）审计并写 `## Closure` accepted receipt；coordinator 在 audit 通过后 tick roadmap WI23 复选框（唯一 roadmap 写入）并核对 roadmap M2 头部"最后更新"行。dispatch/receipt 行按 `docs/guides/plan-authoring-and-execution.md` receipt 语法落盘，`plan-status --check` 干净后才算收口。
+- (Decision) 执行分工：本计划由**独立 executor subagent**执行（读计划 + owner docs，不携带起草对话）；关闭由**独立 closure auditor subagent**（≠ executor、≠ drafter）按 Fresh Context 三件套（计划 + diff 摘要 + 验证输出）审计并写 `## Closure` accepted receipt；coordinator 在 audit 通过后 tick roadmap WI23 复选框（唯一 roadmap 写入）并核对 roadmap M2 头部"最后更新"行。dispatch/receipt 行按 `docs/age-guides/plan-authoring-and-execution.md` receipt 语法落盘，`plan-status --check` 干净后才算收口。
 - (Decision) **人类验收门（roadmap M2 裁剪决定 4）**：Phase 3 走查材料（pih wide/narrow + hover/浮层交互对比）作为 WI23 关闭前过程性人类验收输入，由 coordinator 转交人类；closure auditor 在 receipt 中记录该输入已提交（人类批准不阻塞 auditor 启动，roadmap tick 在收到确认后执行）。
 - (Decision) Closure note（coordinator 执行）：(a) **roadmap WI23 行 scope 文本对齐**：删除 "`styles-theme-utilities` 若 WI19 未清部分" 段（WI18 已清零，台账 0 规则 normative-approved (b) 实证）——不改边界，仅文字收口；(b) WI24 行 `literalColorTokens 2561`、WI25 行 `arbitraryUtilityTokens 1862` 基数若与本 WI 关闭时实测漂移，coordinator 对齐 scope 数字（不改边界）；(c) M2 头部 "剩余 unlayered 页面 pih/styles-theme-utilities" 表述同步为归零终态；(d) WI22 报告的 `linear-issues-fetch-failure` 注册漂移候选在 WI23 tick 时一并处置（非本 WI 范围）。
 

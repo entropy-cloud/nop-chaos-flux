@@ -50,7 +50,7 @@ verify: [anchors, guide-audit, docs-garbled]
 
 - Type: `verification or audit work`（契约对账与 owner 文档修订，docs-only）
 - Owner Docs: `docs/architecture/api-data-source.md`、`docs/architecture/flux-page-dict-loading-and-precompile.md`、`docs/references/naming-conventions.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 与 `docs/guides/doc-organization.md` 执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 与 `docs/age-guides/doc-organization.md` 执行。
 
 ## Infrastructure And Config Prereqs
 

@@ -12,25 +12,19 @@ Use a roadmap when the work needs multiple plans (a plan is capped at 2–6 phas
 - A **milestone** (`### M<n> — <title>`) is an organizational container and never carries a status.
 - A **work item** is the atomic markable unit: a column-0 checkbox line (`- [ ]` / `- [x]`). Only work items carry status.
 
-## Execution Model (v2)
+## Execution Ownership
 
-Every plan born from a roadmap is:
-
-1. **Executed by an independent subagent** — the executor reads the plan and the owner docs, implements, verifies, and ticks phase items. It does not modify the roadmap.
-2. **Audited by a different independent subagent** — the closure auditor re-checks behavior, proof, and doc alignment, then records the closure receipt. The auditor must not be the executor.
-3. After the closure audit passes, the **roadmap checkbox is ticked** — by the auditor's pass (or by the coordinating session recording that pass). This is the only step that writes roadmap status.
-
-Independent acceptance is required; reviewer unavailability leaves a plan open (see `docs/guides/plan-authoring-and-execution.md`).
+How a roadmap work item flows through independent draft review, independent execution, and closure audit — and who writes the checkbox tick — is owned by `roadmap-goal-execution.md` (coordinator loop and completion updates) and `plan-authoring-and-execution.md` (actor independence and receipt grammar). This guide owns only the format carrier: the roadmap checkbox is the single status write on a roadmap, and it is written only after closure acceptance (see Update Triggers). Do not restate the independence rules here — that would create a second authority.
 
 ## Work-Item Sizing And The Work-Item ↔ Plan Mapping
 
 Size a work item so that it corresponds to **one plan with 2–6 phases**. The mapping rules:
 
-| Situation | Allowed? | Rule |
-| --- | --- | --- |
-| One work item → one plan | Yes (the normal case) | default shape |
-| Several work items → one plan | Yes | only when they share one result surface and one closure criteria set (e.g. three small fixes landing in the same module slice) |
-| One work item → several plans | **No — forbidden** | if a work item needs multiple plans, it is too large: **split the work item in the roadmap**, then map the split items normally |
+| Situation                     | Allowed?              | Rule                                                                                                                            |
+| ----------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| One work item → one plan      | Yes (the normal case) | default shape                                                                                                                   |
+| Several work items → one plan | Yes                   | only when they share one result surface and one closure criteria set (e.g. three small fixes landing in the same module slice)  |
+| One work item → several plans | **No — forbidden**    | if a work item needs multiple plans, it is too large: **split the work item in the roadmap**, then map the split items normally |
 
 Signs a work item is oversized: its plan would need more than 6 phases; more than one independent closure criteria set; more than one deliverable pass to land.
 
@@ -52,7 +46,7 @@ Create the subdirectory when the roadmap is created. Plans of one roadmap never 
 
 **Roadmap files carry no date prefix.** A roadmap is a living status surface, not a one-shot record: missions reference it by stable `roadmapPath`, plans carry its slug in `mission:` frontmatter, and routing tables link it by name. Its currency lives in the checkbox state; a date-stamped name would rot the references without adding information. (Plans, by contrast, are one-shot records — they get dated names.)
 
-**Single-home execution.** One roadmap has one execution home and selector at a time. This avoids duplicate dispatch, not all shared-file conflicts. Pending human/AI edits follow the built-in-tool completion-update procedure in `roadmap-goal-execution.md`; worktree log naming follows `docs/guides/log-writing.md`.
+**Single-home execution.** One roadmap has one execution home and selector at a time. This avoids duplicate dispatch, not all shared-file conflicts. Pending human/AI edits follow the built-in-tool completion-update procedure in `roadmap-goal-execution.md`; worktree log naming follows `docs/age-guides/log-writing.md`.
 
 ## Roadmap Structure
 
@@ -78,7 +72,7 @@ Canonical milestone fragment:
 
 - Work-item id = first token after the checkbox, convention `WI<n>`, **numbers increment file-globally** (milestones do not reset the counter; duplicates are rejected by the structural check).
 - Trailing parentheticals (`Owner:` / `Deliverable:` / `deps:` / evidence pointers) are the sanctioned metadata slots; they never replace the `WI<n> <short label>` head. `Owner:` points to an existing doc that will own the resulting truth; `Deliverable:` points to an artifact to be produced — a pre-existing input document is never evidence of completion.
-- The legacy status-suffix form is retired: `- WI1 …: `done`` suffixes and status tables give way to column-0 checkboxes (old roadmaps remain readable as plain text). "Draft-reviewed and queued" is carried by the delivering plan's frontmatter `status`, not by a roadmap value.
+- The legacy status-suffix form is retired: `- WI1 …: `done``suffixes and status tables give way to column-0 checkboxes (old roadmaps remain readable as plain text). "Draft-reviewed and queued" is carried by the delivering plan's frontmatter`status`, not by a roadmap value.
 - Column-0 checkboxes outside milestone blocks are structural errors. Indented lines and code-fenced examples never count.
 
 ## Frontmatter And Audit Record
@@ -93,12 +87,14 @@ audit-rounds: 0
 
 ```md
 ## Deep Audit Record
+
 - dispatch audit #audit-2026-08-25-063133-example-roadmap-1-1a2b3c4d to ses_auditor_1
 - accepted #audit-2026-08-25-063133-example-roadmap-1-1a2b3c4d findings=none: conclusion (written by that auditor)
 ```
 
-- The accepted line MUST carry `findings=none|items` (distinct from plan-closure accepted lines, which carry no `findings=` lexeme). `findings=items` findings land as unchecked roadmap work items **in the same edit that records the receipt** — recording findings without landing carriers is a format violation (closure gate: findings without a carrier = 0, see `docs/guides/audit-execution.md` Finding Format And Disposition). Closing them = ticking the checkbox.
-- Same dispatch/conclusion pairing and append-only rules as plan records (see `docs/guides/plan-authoring-and-execution.md`).
+- The accepted line MUST carry `findings=none|items` (distinct from plan-closure accepted lines, which carry no `findings=` lexeme). `findings=items` findings land as unchecked roadmap work items **in the same edit that records the receipt** — recording findings without landing carriers is a format violation (closure gate: findings without a carrier = 0, see `docs/age-guides/audit-execution.md` Finding Format And Disposition). Closing them = ticking the checkbox, only after the carrier plan's own closure audit passes.
+- Same dispatch/conclusion pairing and append-only rules as plan records (see `docs/age-guides/plan-authoring-and-execution.md`).
+- **This section is the only sanctioned in-roadmap history surface, and it carries mission-level audit receipts only.** Batch narratives, progress notes, dated status entries and "what happened" prose belong in `docs/logs/` and plans — this section never becomes a second changelog (see Anti-Patterns).
 
 ## Completion By Checkbox Search
 
@@ -125,20 +121,20 @@ Zero unchecked boxes = the roadmap is complete (then run the completion summary,
 
 ## Update Triggers
 
-| Event | Update | Precondition |
-| --- | --- | --- |
-| Plan draft review passes | nothing on the roadmap | — |
-| Closure audit passes | tick `- [ ]` → `- [x]` | audit receipt recorded in the plan |
-| Closure reveals a reuse opportunity | update Reuse section + the work item | closure complete |
-| New or adjusted owner doc | check impact on work items | — |
-| A pending work item needs multiple plans | **split the work item** (this guide) | approved objective/autonomy preserved; in-flight scope changes reconciled explicitly |
-| Roadmap completes (last work item ticked) | run the completion bugs/lessons summary (section below) | last work item closure audit passed |
+| Event                                     | Update                                                  | Precondition                                                                         |
+| ----------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Plan draft review passes                  | nothing on the roadmap                                  | —                                                                                    |
+| Closure audit passes                      | tick `- [ ]` → `- [x]`                                  | audit receipt recorded in the plan                                                   |
+| Closure reveals a reuse opportunity       | update Reuse section + the work item                    | closure complete                                                                     |
+| New or adjusted owner doc                 | check impact on work items                              | —                                                                                    |
+| A pending work item needs multiple plans  | **split the work item** (this guide)                    | approved objective/autonomy preserved; in-flight scope changes reconciled explicitly |
+| Roadmap completes (last work item ticked) | run the completion bugs/lessons summary (section below) | last work item closure audit passed                                                  |
 
 ## Completion: Bugs And Lessons Summary
 
 When the last work item of a roadmap is ticked, close the roadmap with a completion summary pass over the whole delivery instead of just walking away:
 
-1. **Summarize what needs recording.** Walk the delivered work items and decide whether they surfaced fixed non-obvious regressions, discovered-but-unfixed findings, or durable reusable lessons. Record fixed regressions per `docs/guides/bug-fix-note.md` (under `docs/bugs/`), register unfixed findings in the project's defect ledger, and record lessons under `docs/lessons/`.
+1. **Summarize what needs recording.** Walk the delivered work items and decide whether they surfaced fixed non-obvious regressions, discovered-but-unfixed findings, or durable reusable lessons. Record fixed regressions per `docs/age-guides/bug-fix-note.md` (under `docs/bugs/`), register unfixed findings in the project's defect ledger, and record lessons under `docs/lessons/`.
 2. **Record the items that meet the bar, without duplicating existing records.** Search existing `docs/bugs/` and `docs/lessons/` entries first and write only genuinely new ones; a recurrence of an already-recorded pattern is promoted via the skill/checklist route instead of a second note.
 3. **State the outcome.** Record the summary conclusion — including "nothing new to record" when that is the honest result — in the dev-log entry for the roadmap closure.
 
@@ -166,4 +162,4 @@ When multiple roadmaps exist, list all of them in `docs/roadmaps/README.md` with
 - Plans of this roadmap living outside `docs/plans/<roadmap-slug>/`
 - Any second status channel; dotted milestone headings (`M0.3`); per-milestone WI counter resets
 - AI changing business scope/acceptance authority or breaking dependencies without approval
-- Changelog sections or dated update entries inside the roadmap file (it is a status surface, not a history log — evidence pointers ride on the work-item line)
+- Changelog sections or dated update entries inside the roadmap file (it is a status surface, not a history log — evidence pointers ride on the work-item line; the append-only `## Deep Audit Record` is the single sanctioned exception and carries mission-level audit receipts only)

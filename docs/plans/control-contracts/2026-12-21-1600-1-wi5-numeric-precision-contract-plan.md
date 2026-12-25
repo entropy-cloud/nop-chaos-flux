@@ -49,7 +49,7 @@ verify: [anchors, guide-audit, docs-garbled]
 
 - Type: `verification or audit work`（数值精度契约与已知限制文档化，docs-only）
 - Owner Docs: `docs/components/input-number/design.md`、`docs/components/input-table/design.md`、`docs/architecture/field-binding-and-renderer-contract.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 执行。
 
 ## Infrastructure And Config Prereqs
 

@@ -58,7 +58,7 @@
 | MA3.1–MA3.3 | `docs/architecture/styling-system.md`, `docs/architecture/playground-experience.md`, `docs/audits/2026-12-08-arm10-MA3.*.md`                                                         | M0                   | `ui-ux-audit-prompt.md`, `interaction-state-audit-prompt.md`（深挖附录）                                  |
 | MR1.0       | `docs/audits/arm11-index.md`, `docs/references/reopened-design-decisions-and-audit-adjudications.md`                                                                                 | MA1.1–MA3.3          | `implementation-contract-review-prompt.md`                                                                |
 | MV          | `docs/audits/arm11-index.md`, `docs/audits/00-audit-execution-guide.md`                                                                                                              | MR0.1, MR1.0, R1..Rn | `diff-standards-and-spec-review-prompt.md`                                                                |
-| MG          | `docs/guides/bug-fix-note.md`, `docs/logs/00-log-writing-guide.md`                                                                                                                   | MV                   | `doc-evaluation.md`                                                                                       |
+| MG          | `docs/age-guides/bug-fix-note.md`, `docs/logs/00-log-writing-guide.md`                                                                                                               | MV                   | `doc-evaluation.md`                                                                                       |
 
 ## Work Item Details
 

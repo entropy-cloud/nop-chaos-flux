@@ -67,7 +67,7 @@ Each phase has one status:
 | `planned` | Has an execution plan              | Waiting for implementation  |
 | `done`    | Completed and passed closure audit | Update owner docs and logs  |
 
-Status transitions are driven by the plan lifecycle (see `docs/guides/plan-authoring-and-execution.md`):
+Status transitions are driven by the plan lifecycle (see `docs/age-guides/plan-authoring-and-execution.md`):
 
 - After draft review passes: `todo` -> `planned`
 - After closure audit passes: `planned` -> `done`. Do NOT mark `done` before closure audit passes.

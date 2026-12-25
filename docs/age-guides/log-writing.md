@@ -42,7 +42,7 @@ docs/logs/{year}/{month}-{day}-{roadmap-slug}.md         # roadmap-scoped (paral
 
 - User decision: <what was ruled, and the anchor it changes> (overrides/updates: `docs/design/xxx.md`)
 - AI decision: <approach chosen> over <alternative> — <one-line why>
-- Repeat: <error/oscillation observed> — <action taken: lesson per `docs/guides/lesson-note.md`, then skill/check-script promotion when it recurs>
+- Repeat: <error/oscillation observed> — <action taken: lesson per `docs/age-guides/lesson-note.md`, then skill/check-script promotion when it recurs>
 - Verification: <suite> full-green (recorded in plan `docs/plans/<slug>/...` — details there)
 ```
 
