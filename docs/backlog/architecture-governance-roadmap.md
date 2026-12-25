@@ -9,7 +9,7 @@
 
 ## 授权边界（本轨）
 
-触及的保护区域：无代码保护区主线（GV-2/3/4a/4b 主要动 `scripts/` 门禁与基线、渲染器源码拆分沿 slots-split 先例走 plan-first）；GV-1 触 `docs/guides/` 与 `tools/plan-status.mjs` 相邻面（非保护区，改动须指南维护者可见）；GV-4b 拆分动作触 renderer definition fields / 组件源码——沿 slots-split 双门禁先例（独立 draft review + 维护者授权落字）。公开导出增删不在本轨范围。
+触及的保护区域：无代码保护区主线（GV-2/3/4a/4b 主要动 `scripts/` 门禁与基线、渲染器源码拆分沿 slots-split 先例走 plan-first）；GV-1 触 `docs/age-guides/` 与 `tools/plan-status.mjs` 相邻面（非保护区，改动须指南维护者可见）；GV-4b 拆分动作触 renderer definition fields / 组件源码——沿 slots-split 双门禁先例（独立 draft review + 维护者授权落字）。公开导出增删不在本轨范围。
 
 ## 选型裁定（skill 步骤 0/1）
 

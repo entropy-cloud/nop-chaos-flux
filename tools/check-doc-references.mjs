@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const home = fileURLToPath(new URL('../', import.meta.url));
-export const DOC_ROOTS = ['docs/architecture', 'docs/design', 'docs/references', 'docs/context', 'docs/age-guides', 'docs/guides', 'docs/skills', 'docs/requirements', '.agents/skills'];
+export const DOC_ROOTS = ['docs/architecture', 'docs/design', 'docs/references', 'docs/context', 'docs/age-guides', 'docs/skills', 'docs/requirements', '.agents/skills'];
 export const DOC_FILES = ['AGENTS.md', 'docs/index.md'];
 const lineRefPattern = /\b([A-Za-z0-9_./-]+\.(?:js|mjs|cjs|ts|tsx|jsx|json|md|vue|py|java|go|rs|sh|css|scss|html|yml|yaml)):(\d+)(?:-\d+)?\b/g;
 

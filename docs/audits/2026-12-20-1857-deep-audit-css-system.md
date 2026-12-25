@@ -120,7 +120,7 @@ WI19–WI23 用真实 Chrome computed probe（0 diff）证明了每条保留规�
 
 | # | 严重度 | 发现 | 处置 |
 | - | ------ | ---- | ---- |
-| D1 | High | 无权威 theming/skin 教程：做出一个新主题/皮肤需综合 2 份 owner 文档 6 个小节 + WI4/WI5/WI6/WI14/WI19 审计快照；`theme-compatibility.md:477` 官方 follow-up（宿主接入示例）至今未完成 | 新增 `docs/guides/theming-and-skins-tutorial.md`（权威 CN 教程，含 30 分钟 reskin 实例，关闭 :477 follow-up） |
+| D1 | High | 无权威 theming/skin 教程：做出一个新主题/皮肤需综合 2 份 owner 文档 6 个小节 + WI4/WI5/WI6/WI14/WI19 审计快照；`theme-compatibility.md:477` 官方 follow-up（宿主接入示例）至今未完成 | 新增 `docs/references/theming-and-skins-tutorial.md`（权威 CN 教程，含 30 分钟 reskin 实例，关闭 :477 follow-up） |
 | D2 | High | cascade 层模型对 schema 作者不可见：flux-guide 全树 0 处 `@layer`/`layers.css`；全 docs 无"谁赢"速查表；`14-theming.md:156` 把 twMerge 合并序说成"后者胜"与级联层胜负混淆（误导） | `flux-guide/14-theming.md` 补层序与"谁赢"表、修正 twMerge 表述 |
 | D3 | Med | `14-theming.md` 宿主接入片段过时：CSS 入口漏 `layers.css` 首导入、漏 `@nop-chaos/flux/style.css` 门面、`ui/base.css` vs `styles.css` 与 owner 文档不一致（`theme-compatibility.md:193` 自录此债） | 修 `14-theming.md` 并关闭 :193 deferred |
 | D4 | Med | `theme-compatibility.md` 配方埋没：导入顺序藏在 Dark Mode Contract 小节、密度在 WI4 小节；Host Integration Model（:297）缺管线要求 | 并入 D1 教程 + 该文档加导航段 |

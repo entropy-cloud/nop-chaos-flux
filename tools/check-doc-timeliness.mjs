@@ -37,7 +37,7 @@ const NORMATIVE_TARGETS = [
   "docs/design",
   "docs/context",
   "docs/requirements",
-  "docs/guides",
+  "docs/age-guides",
   "docs/skills",
   "template/AGENTS.md",
   "template/docs",
