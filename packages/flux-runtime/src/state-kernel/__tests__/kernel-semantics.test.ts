@@ -1,15 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import { shallowEqual } from '@nop-chaos/flux-core';
 import { createStateKernel } from '../kernel.js';
+// Registers the test-level 'stage-a' backend (Decision D1 replica).
+import './stage-a-kernel-replica.js';
 import type { StateKernel } from '../kernel-contract.js';
 
-function createKernel(): StateKernel {
-  return createStateKernel();
+// WI11 backend-switch harness (plan 2026-12-24-0900-1 Phase 2): the frozen
+// S-01..S-15 suite runs unmodified against both record-storage backends via
+// the test-level `options.backend` seam. Production default is untouched
+// here; the frozen `kernel-contract.ts` surface is untouched. The backend is
+// bound per describe closure — no module-top mutable harness state (test
+// module-top containers are a registered scanner surface).
+const BACKENDS = ['stage-a', 'signal'] as const;
+
+function describeBothBackends(
+  name: string,
+  body: (createKernel: () => StateKernel) => void,
+): void {
+  for (const backend of BACKENDS) {
+    describe(`${name} [backend=${backend}]`, () => {
+      body(() => createStateKernel({ backend }));
+    });
+  }
 }
 
 // S-01 — design §6.5 (glitch-free): batch 内连续写互依赖双路径，batch 结束前零
 // 中间态通知，受影响 listener 恰好一次。
-describe('S-01 batch glitch-free', () => {
+describeBothBackends('S-01 batch glitch-free', (createKernel) => {
   it('S-01 holds intermediate state silent and notifies each affected listener exactly once', () => {
     const kernel = createKernel();
     const observed: string[] = [];
@@ -41,7 +58,7 @@ describe('S-01 batch glitch-free', () => {
 
 // S-02 — design §6.5 (glitch-free): computed 链 A→B→C 级联写入后单次读取
 // C.get() 得到一致终态，不暴露中间值。
-describe('S-02 computed chain consistent final state', () => {
+describeBothBackends('S-02 computed chain consistent final state', (createKernel) => {
   it('S-02 single read of C yields the consistent final state across an A→B→C chain', () => {
     const kernel = createKernel();
     kernel.set('a', 1);
@@ -65,7 +82,7 @@ describe('S-02 computed chain consistent final state', () => {
 });
 
 // S-03 — design §6.5 (等值剪枝): watch 重跑 Object.is 相等 listener 不触发。
-describe('S-03 watch equality pruning (default Object.is)', () => {
+describeBothBackends('S-03 watch equality pruning (default Object.is)', (createKernel) => {
   it('S-03 does not invoke the listener when the re-evaluated value is Object.is-equal', () => {
     const kernel = createKernel();
     kernel.set('x', '1');
@@ -103,7 +120,7 @@ describe('S-03 watch equality pruning (default Object.is)', () => {
 
 // S-04 — design §6.5 (等值剪枝): computed 上游写入但重算值相等时，下游订阅者
 // 不收到通知、引用保持稳定。
-describe('S-04 computed equality pruning', () => {
+describeBothBackends('S-04 computed equality pruning', (createKernel) => {
   it('S-04 keeps the reference stable and skips downstream notification on equal recompute', () => {
     const kernel = createKernel();
     kernel.set('n', 1);
@@ -131,7 +148,7 @@ describe('S-04 computed equality pruning', () => {
 
 // S-05 — design §6.5 (动态依赖): watch fn 条件分支切换后，旧分支依赖的写入
 // 不再触发、新分支依赖的写入触发。
-describe('S-05 watch dynamic dependencies', () => {
+describeBothBackends('S-05 watch dynamic dependencies', (createKernel) => {
   it('S-05 stops firing on old-branch writes and fires on new-branch writes after the switch', () => {
     const kernel = createKernel();
     let branch: 'a' | 'b' = 'a';
@@ -160,7 +177,7 @@ describe('S-05 watch dynamic dependencies', () => {
 
 // S-06 — design §6.5 (动态依赖): 依赖集在重跑时整体替换（新增+移除路径混合），
 // 订阅面与最新一次求值读取集严格一致。
-describe('S-06 dependency set fully replaced per evaluation', () => {
+describeBothBackends('S-06 dependency set fully replaced per evaluation', (createKernel) => {
   it('S-06 matches the latest read set exactly for watch and computed.dependencies', () => {
     const kernel = createKernel();
     let useAdded = false;
@@ -197,7 +214,7 @@ describe('S-06 dependency set fully replaced per evaluation', () => {
 
 // S-07 — design §6.5 (batch): 嵌套 batch 归并到最外层边界，每个受影响 listener
 // 只通知一次。
-describe('S-07 nested batch collapses', () => {
+describeBothBackends('S-07 nested batch collapses', (createKernel) => {
   it('S-07 collapses nested batches into the outermost boundary with one notify', () => {
     const kernel = createKernel();
     let calls = 0;
@@ -221,7 +238,7 @@ describe('S-07 nested batch collapses', () => {
 
 // S-08 — design §6.5 (batch): batch 内 listener 级联写入排队到下一个 batch
 // 边界，按登记序 BFS 处理，不递归（无栈溢出/无重入通知）。
-describe('S-08 cascaded listener writes queue to the next batch boundary', () => {
+describeBothBackends('S-08 cascaded listener writes queue to the next batch boundary', (createKernel) => {
   it('S-08 processes cascades BFS in registration order without recursion', () => {
     const kernel = createKernel();
     const order: string[] = [];
@@ -259,7 +276,7 @@ describe('S-08 cascaded listener writes queue to the next batch boundary', () =>
 
 // S-09 — design §6.5 (dispose): subscribeDeps 退订后同 key 写入不再通知该
 // listener，且不影响其它订阅者。
-describe('S-09 subscribeDeps unsubscribe', () => {
+describeBothBackends('S-09 subscribeDeps unsubscribe', (createKernel) => {
   it('S-09 cuts only the unsubscribed listener', () => {
     const kernel = createKernel();
     let first = 0;
@@ -284,7 +301,7 @@ describe('S-09 subscribeDeps unsubscribe', () => {
 
 // S-10 — design §6.5 (dispose): watch/computed.subscribe dispose 后对象被切断
 // 依赖（后续写入不触发其求值）。
-describe('S-10 dispose cuts dependencies', () => {
+describeBothBackends('S-10 dispose cuts dependencies', (createKernel) => {
   it('S-10 disposed watch no longer re-runs its fn', () => {
     const kernel = createKernel();
     let runs = 0;
@@ -325,7 +342,7 @@ describe('S-10 dispose cuts dependencies', () => {
 
 // S-11 — design §6.5 (cycle): computed fn 重入自身 → fail-fast 抛错，不死循环、
 // kernel 状态保持一致。
-describe('S-11 computed cycle fail-fast', () => {
+describeBothBackends('S-11 computed cycle fail-fast', (createKernel) => {
   it('S-11 throws on self re-entry and keeps kernel state consistent', () => {
     const kernel = createKernel();
     const computed: ReturnType<StateKernel['computed']> = kernel.computed(() =>
@@ -343,7 +360,7 @@ describe('S-11 computed cycle fail-fast', () => {
 
 // S-12 — design §6.5 (untracked): fn 内对 kernel 外部数据的访问不进入依赖集，
 // 其变化不触发通知。
-describe('S-12 untracked external reads', () => {
+describeBothBackends('S-12 untracked external reads', (createKernel) => {
   it('S-12 external mutations never trigger the watch', () => {
     const kernel = createKernel();
     let external = 0;
@@ -367,7 +384,7 @@ describe('S-12 untracked external reads', () => {
 // S-13 — design §6.5 (untracked) + §6 不变量 9: materializeVisible() 全量读
 // 等价于 wildcard 依赖（保守），任意写入触发。kernel 侧的对应读取形态是
 // wildcard 读（get('*')），与 collector 的 recordWildcard 对齐。
-describe('S-13 wildcard read is a conservative full dependency', () => {
+describeBothBackends('S-13 wildcard read is a conservative full dependency', (createKernel) => {
   it('S-13 any kernel write triggers a wildcard-reading watch', () => {
     const kernel = createKernel();
     let evaluations = 0;
@@ -394,7 +411,7 @@ describe('S-13 wildcard read is a conservative full dependency', () => {
 
 // S-14 — design §6.5 (自定义 equals): 显式 shallowEqual equals 下 props/meta
 // 对象引用跨渲染保持稳定。
-describe('S-14 explicit shallowEqual keeps object references stable', () => {
+describeBothBackends('S-14 explicit shallowEqual keeps object references stable', (createKernel) => {
   it('S-14 keeps the same reference across shallow-equal recomputations', () => {
     const kernel = createKernel();
     kernel.set('disabled', false);
@@ -418,13 +435,12 @@ describe('S-14 explicit shallowEqual keeps object references stable', () => {
   });
 });
 
-// S-15 — design §6.5 (自定义 equals)。WI9 收窄口径：阶段 A 无 signal 后端，
-// 差分验收工件（legacy zustand 链对比）已随 legacy 退役（证据版本钉死
-// 06f3f751c），本套件保留 kernel 侧单后端 equals 剪枝断言；跨后端（signal）
-// 真形态断言宿主为 WI11。
-describe('S-15 equals pruning decisions (kernel, single backend)', () => {
+// S-15 — design §6.5 (自定义 equals)。WI11 落地口径：跨后端真形态断言在本
+// 套件转真——同一 equals 在 stage-a 与 signal 两后端给出相同剪枝决策
+// （差分验收工件 legacy zustand 链对比已随 WI9 退役，证据版本钉死 06f3f751c）。
+describeBothBackends('S-15 equals pruning decisions', (createKernel) => {
   it('S-15 prunes with Object.is and shallowEqual per the equals contract', () => {
-    const kernel = createStateKernel();
+    const kernel = createKernel();
 
     const runEqualsCase = <T>(
       label: string,
@@ -459,5 +475,38 @@ describe('S-15 equals pruning decisions (kernel, single backend)', () => {
       [{ v: 2 }, { v: 2 }, { v: 3 }],
     );
     expect(shallowCase).toEqual(['shallow:notify', 'shallow:notify']);
+  });
+
+  it('S-15 cross-backend half: identical equals pruning decisions across stage-a and signal', () => {
+    const collectDecisions = (backend: (typeof BACKENDS)[number]): string[] => {
+      const kernel = createStateKernel({ backend });
+      const decisions: string[] = [];
+      kernel.watch(
+        () => kernel.get('num') as number,
+        () => {
+          decisions.push('is:notify');
+        },
+        Object.is,
+      );
+      kernel.watch(
+        () => kernel.get('obj') as Record<string, unknown>,
+        () => {
+          decisions.push('shallow:notify');
+        },
+        shallowEqual,
+      );
+      ([2, 2, 3] as number[]).forEach((value) => {
+        kernel.set('num', value);
+      });
+      ([{ v: 2 }, { v: 2 }, { v: 3 }] as Record<string, unknown>[]).forEach((value) => {
+        kernel.set('obj', value);
+      });
+      return decisions;
+    };
+
+    const stageADecisions = collectDecisions('stage-a');
+    const signalDecisions = collectDecisions('signal');
+    expect(stageADecisions).toEqual(['is:notify', 'is:notify', 'shallow:notify', 'shallow:notify']);
+    expect(signalDecisions).toEqual(stageADecisions);
   });
 });

@@ -1359,13 +1359,13 @@ importers:
       '@nop-chaos/flux-i18n':
         specifier: workspace:*
         version: link:../flux-i18n
+      alien-signals:
+        specifier: ~3.2
+        version: 3.2.1
     devDependencies:
       '@nop-chaos/flux-react-bindings':
         specifier: workspace:*
         version: link:../flux-react-bindings
-      zustand:
-        specifier: ^5.0.12
-        version: 5.0.12(@types/react@19.3.0)(immer@11.1.4)(react@19.2.4)(use-sync-external-store@1.6.0(react@19.2.4))
 
   packages/flux-test-driver:
     devDependencies:
@@ -4672,6 +4672,9 @@ packages:
 
   ajv@8.20.0:
     resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
+
+  alien-signals@3.2.1:
+    resolution: {integrity: sha512-I8FjmltrfnDFoZedi5CG8DghVYNhzb/Ijluz7tCSJH0xpd0484Kowhbb1XDYOxfJpU1p5wnM2X54dA+IfGyD1g==}
 
   angular-html-parser@10.11.0:
     resolution: {integrity: sha512-3vERzJ65UFDr3C7uozLJwsNcQS3FS784dSh583oDgDTTZMgXe3/pdyXgKndxiP5R2lvYRfW6gSl145Hnyf2OFA==}
@@ -11211,6 +11214,8 @@ snapshots:
       fast-uri: 3.1.0
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
+
+  alien-signals@3.2.1: {}
 
   angular-html-parser@10.11.0: {}
 

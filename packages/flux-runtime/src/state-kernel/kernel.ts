@@ -1,9 +1,44 @@
-import { createStore } from 'zustand/vanilla';
 import type { RendererEnv, ScopeChange, ScopeDependencySet } from '@nop-chaos/flux-core';
 import { isPlainObject, normalizeRootPaths, reportRuntimeHostIssue } from '@nop-chaos/flux-core';
 import { createScopeDependencyCollector } from '@nop-chaos/flux-formula';
 import { filterScopeChangeByIgnoredRoots, scopeChangeHitsDependencies } from '../scope-change.js';
+import { createSignalRecordStorage } from './kernel-signal-backend.js';
+import type { KernelRecordStorage } from './kernel-signal-backend.js';
 import type { Computed, Equal, LocalCell, StateKernel } from './kernel-contract.js';
+
+/**
+ * WI11 backend seam (test-level only — NOT part of the frozen
+ * `kernel-contract.ts` surface, never exported from a barrel). `'stage-a'`
+ * is the Phase-A record storage, registered ONLY by the test-local replica
+ * (`__tests__/stage-a-kernel-replica.ts`, Decision D1) — production `src/`
+ * carries zero stage-A implementation; `'signal'` is the Phase-B
+ * alien-signals `ScopeSignalRegistry` storage. Production default is
+ * governed by `DEFAULT_BACKEND`.
+ */
+type KernelBackendId = 'signal' | 'stage-a';
+
+type RecordStorageFactory = () => KernelRecordStorage;
+
+const backendFactories = new Map<KernelBackendId, RecordStorageFactory>([
+  ['signal', createSignalRecordStorage],
+]);
+
+/**
+ * INTERNAL test-local backend registration (WI11 D1 differential carrier).
+ * Not exported from any barrel; consumed only by
+ * `__tests__/stage-a-kernel-replica.ts` once the stage-A storage leaves
+ * `src/` (Phase 5 zustand removal). Production code never calls this.
+ */
+export function registerKernelRecordBackendForTests(
+  id: Exclude<KernelBackendId, 'signal'>,
+  factory: () => KernelRecordStorage,
+): void {
+  backendFactories.set(id, factory);
+}
+
+// WI11 Phase 3: production default is the signal backend (alien-signals
+// ScopeSignalRegistry storage); 'stage-a' remains a test-level option.
+const DEFAULT_BACKEND: KernelBackendId = 'signal';
 
 interface SubscriberEntry {
   deps: ScopeDependencySet | undefined;
@@ -44,8 +79,12 @@ interface ComputedState<T> {
   ownedComputeds: Set<ComputedState<unknown>>;
 }
 
-export function createStateKernel(options?: { env?: RendererEnv }): StateKernel {
-  const store = createStore<{ records: Record<string, unknown> }>(() => ({ records: {} }));
+export function createStateKernel(options?: { env?: RendererEnv; backend?: KernelBackendId }): StateKernel {
+  const storage = (backendFactories.get(options?.backend ?? DEFAULT_BACKEND) ?? (() => {
+    throw new Error(
+      `[state-kernel] unknown backend "${String(options?.backend)}"; test-local backends must be registered via registerKernelRecordBackendForTests (see __tests__/stage-a-kernel-replica.ts)`,
+    );
+  }))();
   const subscribers: SubscriberEntry[] = [];
   const rootBuckets = new Map<string, Set<SubscriberEntry>>();
   const alwaysBucket = new Set<SubscriberEntry>();
@@ -164,12 +203,9 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
       );
       return;
     }
-    const records = store.getState().records;
-    if (Object.is(records[key], value)) {
-      return;
+    if (storage.write(key, value)) {
+      pendingKeys.add(key);
     }
-    store.setState({ records: { ...records, [key]: value } });
-    pendingKeys.add(key);
     if (batchDepth === 0 && !flushing) {
       flush();
     }
@@ -416,16 +452,16 @@ export function createStateKernel(options?: { env?: RendererEnv }): StateKernel 
   const kernel: StateKernel = {
     get<T>(key: string): T {
       recordRead(key);
-      return store.getState().records[key] as T;
+      return storage.read(key) as T;
     },
     has(key: string): boolean {
-      return Object.prototype.hasOwnProperty.call(store.getState().records, key);
+      return storage.has(key);
     },
     set<T>(key: string, value: T): void {
       writeRecord(key, value);
     },
     update(key: string, patch: Record<string, unknown>): void {
-      const current = store.getState().records[key];
+      const current = storage.read(key);
       const base = isPlainObject(current) ? (current as Record<string, unknown>) : {};
       writeRecord(key, { ...base, ...patch });
     },

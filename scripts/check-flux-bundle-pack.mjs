@@ -170,6 +170,11 @@ export async function verifyTarball({ tarballPath }) {
   }
 
   const peerDependencies = manifest.peerDependencies ?? {};
+  // WI11 (2026-12-25): zustand removed from flux-runtime peers with the
+  // signal kernel switch; flux-bundle RETAINS the zustand peer — its dist
+  // surface bundles the flux-xlang-debug editor chunk whose runtime
+  // `zustand/vanilla` import stays host-owned-external (out-of-scope
+  // subsystem face), so the host contract still requires zustand.
   for (const peerName of ['@nop-chaos/ui', 'lucide-react', 'react', 'react-dom', 'zustand']) {
     if (!(peerName in peerDependencies)) {
       throw new Error(`Packed manifest missing required peer dependency: ${peerName}`);
