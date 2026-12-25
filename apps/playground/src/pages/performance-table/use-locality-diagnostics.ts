@@ -110,11 +110,22 @@ export function useLocalityDiagnosticsRunners(input: LocalityDiagnosticsRunnersI
     const rowPath = `perfRows.${targetIndex}`;
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => {
+        // CF-1 rework (WI7 owner, 2026-12-25): the kernel scope writes run
+        // BEFORE the host state transition. Executing them inside
+        // `startTransition` made the kernel's synchronous subscriber
+        // notifications (useSyncExternalStore forceStoreRerender) interrupt
+        // the transition's render in real Chrome — the pending host
+        // `setPerfRows` transition never committed, so the host-side page
+        // snapshot never synced and the visible table kept the old row values
+        // (e2e "target value did not change"; happy-dom's scheduler masked
+        // it). The kernel writes are synchronous anyway; only the host state
+        // update needs the transition. Verified: reorder + rebuilt packages →
+        // e2e locality green; original ordering → red (A/B ×2).
+        diagnosticsPage.scope.update(`${rowPath}.username`, expectedTargetValue);
+        diagnosticsPage.scope.update(`${rowPath}.score`, nextScore);
+        diagnosticsPage.scope.update(`${rowPath}.scoreBand`, nextScoreBand);
+        diagnosticsPage.scope.update(`${rowPath}.notes`, nextNotes);
         startTransition(() => {
-          diagnosticsPage.scope.update(`${rowPath}.username`, expectedTargetValue);
-          diagnosticsPage.scope.update(`${rowPath}.score`, nextScore);
-          diagnosticsPage.scope.update(`${rowPath}.scoreBand`, nextScoreBand);
-          diagnosticsPage.scope.update(`${rowPath}.notes`, nextNotes);
           setPerfRows((currentRows) => {
             const nextRows = currentRows.slice();
             nextRows[targetIndex] = {

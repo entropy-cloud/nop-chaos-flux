@@ -147,6 +147,18 @@ Exit Criteria:
 - dispatch audit #audit-wi7-20261224-1-5b7d2e08 to smk-audit-wi7
 - accepted #audit-wi7-20261224-1-5b7d2e08: 独立闭包审计通过（独立复跑全绿：runtime 1708/1skip、react 677/1skip、三包 typecheck/lint/build exit 0；pnpm check 仅余 WI2 deps-cycle 既有债——审计确认该边在 HEAD 即存在且未入 deps-baseline.json，carry-over 归 WI2/WI9 处置；锁定条件逐项验证（源文本 0 命中、\_lastPropsResult 零消费者、watch 探针）；差分守卫非仅计数（13-op 逐步值/changed 断言，引用复用决策不等价的理由成立——旧门 stale-slot 复活会掩盖第二次 meta 翻转）；Deviation 1 equals 裁定 sound；fallback 模块判定为诚实 D-4 边界（与 HEAD filter 逐字节一致、保守订阅曾实证回归、删除归 WI12）；flux-core node-identity 公开类型成员删除判定在授权内（design §2.4 显式规定 + plan Phase-2 项 + 零消费者破坏）；record-note 无需 note） payload=9cb7859b719924f8b68634a3ef47609d147bde4bf97ebd1c5f9942024af56aff ownership=whole-files
 
+## Closure Findings
+
+### CF-1 rework (2026-12-25, executor smk-exec-wi7) — row-locality regression root-caused and fixed
+
+- [x] **Fixed.** Root cause is TWO-LEVEL, and neither level is the kernel computed semantics on non-row scopes:
+  1. **Sibling remount cascade (vitest `siblingProbeDelta.render 4≠0`)**: `PerformanceSchemaStage` (apps/playground) built the SchemaRenderer `plugins` prop as an inline `[debuggerController.plugin]` array — fresh identity on every stage render. Any stage re-render (the locality write's `data` churn) invalidated SchemaRenderer's `creation` memo → full runtime recreation mid-session → tree remount cascade. Fix: memoize `plugins` on `[diagnosticsEnabled, debuggerController]` (runtime.tsx).
+  2. **E2E `target value did not change`**: the locality write sequence executed the four kernel `scope.update` calls INSIDE `startTransition`. The kernel's synchronous subscriber notifications (useSyncExternalStore forceStoreRerender) interrupted the transition's render in real Chrome; the pending host `setPerfRows` transition never committed → the host-side page snapshot never synced → the visible table kept the old row values. happy-dom's scheduler masked this (vitest green). Fix: run the kernel writes BEFORE the transition; only the host state update stays inside it (use-locality-diagnostics.ts). A/B ×2: reorder+rebuilt → green; original ordering → red.
+  - **Residual channel gating (per lead's hint, cells on kernel-owning row/item scopes)**: `resolutionComputed` now returns `undefined` for `scope.source === 'row'` cells — row cells take the extracted fallback channel. A/B: e2e green ×1 with gating; channel-on runs red ×3 (one flaky green) before gating.
+  - **Proof integrity**: characterization / per-step differential / recheck-parity / render-parity / selector-parity / lock tests ALL green unchanged — no assertion revisions required (the proofs never encoded the broken behavior; the broken surface was the row-scope computed attachment + the host playground wiring, not the computed semantics the proofs lock).
+  - **Verification (2026-12-25)**: playground `performance-table-page.test.tsx` 10/10 (locality 5/5 with NEW pinned sibling mount/unmount parity asserts); flux-runtime 1758 passed/1 skipped (incl. restored WI5 ④b `$_picker` red-line test); flux-react 689 passed/1 skipped; flux-renderers-data 1217 passed; e2e `performance-table-locality.flux-spec` green (fresh dev server + rebuilt flux-react dist — NOTE: e2e serves flux-react from built dist, source-only edits are invisible to it); lint exit 0; `pnpm check` exit 0.
+  - **Debug-artifact disclosure**: `_tmp/wi7-cf1/` holds the investigation timeline logs + debug specs (not committed, gitignored).
+
 ## Deferred But Adjudicated
 
 ### selector 读路径逐字段自动收集（stage-A 精确化）

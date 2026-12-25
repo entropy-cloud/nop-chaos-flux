@@ -209,6 +209,8 @@ Exit Criteria:
 
 ## Closure Findings
 
+- [x] CF-2（WI8 acceptance 转办，owner WI5）— style-ratchet 扫描器把 `packages/flux-renderers-content/src/item-scope.ts` 抛错串 `[cards:item-scope]`（`[` + `:` 结构标记）计入 arbitraryUtilityTokens（1842>1841），并级联 `test:scripts` 2 红。修复：错误串改写为无括号对的 `cards:item-scope: owner scope lacks …`（未弱化 ratchet、未动扫描器）。复绿证据：`node scripts/check-style-system-ratchet.mjs` exit 0（arbitraryUtilityTokens=1841=基线）；`pnpm test:scripts` exit 0（436 passed / 2 skipped，含 check-style-system-ratchet.test）；`flux-runtime` lint exit 0、typecheck 0 error；`flux-renderers-content` 触达文件 typecheck 干净（content 包残余 1 error 位于 WI7 在飞 `node-resolution-fallback-subscribe.ts`，非本计划文件）。
+
 ## Closure
 
 - dispatch audit #audit-wi5-20261224-1-c08a4d17 to smk-audit-wi5

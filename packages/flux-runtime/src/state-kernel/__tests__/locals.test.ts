@@ -195,6 +195,23 @@ describe('WI5 locals channel — $_* LocalCell storage', () => {
     // Visible aggregation keeps the path reachable (action-input surface).
     expect(getIn(scope.materializeVisible(), '$_crud.query.keyword')).toBe('abc');
   });
+
+  it('④b $_picker.selection byte-path reads/writes through the LocalCell storage (§6.5 ERP red-line 5)', () => {
+    const scope = createScopeRef({ id: 'picker', path: '$', initialData: {} });
+    registerLocalsCell(scope, '$_picker', { selection: [] });
+
+    expect(scope.get('$_picker.selection')).toEqual([]);
+    scope.update('$_picker.selection', ['row-7']);
+    expect(scope.get('$_picker.selection')).toEqual(['row-7']);
+    expect(scope.has('$_picker.selection')).toBe(true);
+    // Byte-path: the schema-visible `$_picker.selection` path never leaks into
+    // the business snapshot (readOwn/readVisible key-set exclusion).
+    expect(Object.keys(scope.readOwn()).sort()).toEqual([]);
+    expect('$_picker' in scope.readOwn()).toBe(false);
+    scope.merge({ $_picker: { selection: [] } });
+    expect(scope.get('$_picker.selection')).toEqual([]);
+    expect(Object.keys(scope.readOwn()).sort()).toEqual([]);
+  });
 });
 
 describe('WI5 locals channel — attach + key-set reverse assertions', () => {
