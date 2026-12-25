@@ -418,18 +418,13 @@ describe('S-14 explicit shallowEqual keeps object references stable', () => {
   });
 });
 
-// S-15 — design §6.5 (自定义 equals)。本计划的 Decision 收窄口径：阶段 A 无
-// signal 后端，落为「同一 equals（Object.is 与 shallowEqual）在 kernel 实现
-// 与现网 zustand store 链路（subscribe + scopeChangeHitsDependencies 过滤形
-// 态）给出相同剪枝决策」；WI11 升级为真跨后端断言。
-describe('S-15 equals pruning decisions match the legacy zustand chain', () => {
-  it('S-15 produces identical pruning decisions for Object.is and shallowEqual', async () => {
-    const { createLegacyZustandScopeStore } = await import('../../scope-store.js');
-    const { scopeChangeHitsDependencies } = await import('../../scope-change.js');
-    const { getIn } = await import('@nop-chaos/flux-core');
-
+// S-15 — design §6.5 (自定义 equals)。WI9 收窄口径：阶段 A 无 signal 后端，
+// 差分验收工件（legacy zustand 链对比）已随 legacy 退役（证据版本钉死
+// 06f3f751c），本套件保留 kernel 侧单后端 equals 剪枝断言；跨后端（signal）
+// 真形态断言宿主为 WI11。
+describe('S-15 equals pruning decisions (kernel, single backend)', () => {
+  it('S-15 prunes with Object.is and shallowEqual per the equals contract', () => {
     const kernel = createStateKernel();
-    const legacyStore = createLegacyZustandScopeStore({ a: 1, obj: { v: 1 } });
 
     const runEqualsCase = <T>(
       label: string,
@@ -437,44 +432,25 @@ describe('S-15 equals pruning decisions match the legacy zustand chain', () => {
       equals: (a: T, b: T) => boolean,
       writes: unknown[],
     ) => {
-      const kernelDecisions: string[] = [];
-      const legacyDecisions: string[] = [];
+      const decisions: string[] = [];
 
       kernel.watch(
         () => kernel.get(path) as T,
         () => {
-          kernelDecisions.push(`${label}:notify`);
+          decisions.push(`${label}:notify`);
         },
         equals,
       );
 
-      const deps = { paths: [path], wildcard: false, broadAccess: false };
-      let prev = getIn(legacyStore.getSnapshot(), path) as T;
-      legacyStore.subscribe((change) => {
-        if (!scopeChangeHitsDependencies(change, deps)) {
-          return;
-        }
-        const next = getIn(legacyStore.getSnapshot(), path) as T;
-        if (equals(next, prev)) {
-          return;
-        }
-        prev = next;
-        legacyDecisions.push(`${label}:notify`);
-      });
-
-      writes.forEach((value, index) => {
+      writes.forEach((value) => {
         kernel.set(path, value);
-        const snapshot = legacyStore.getSnapshot();
-        const next = { ...snapshot, [path]: value };
-        legacyStore.setSnapshot(next, { paths: [path], kind: 'update', revision: index + 1 });
       });
 
-      return { kernelDecisions, legacyDecisions };
+      return decisions;
     };
 
     const objectIsCase = runEqualsCase<number>('is', 'a', Object.is, [2, 2, 3]);
-    expect(objectIsCase.kernelDecisions).toEqual(['is:notify', 'is:notify']);
-    expect(objectIsCase.legacyDecisions).toEqual(['is:notify', 'is:notify']);
+    expect(objectIsCase).toEqual(['is:notify', 'is:notify']);
 
     const shallowCase = runEqualsCase<Record<string, unknown>>(
       'shallow',
@@ -482,7 +458,6 @@ describe('S-15 equals pruning decisions match the legacy zustand chain', () => {
       shallowEqual,
       [{ v: 2 }, { v: 2 }, { v: 3 }],
     );
-    expect(shallowCase.kernelDecisions).toEqual(['shallow:notify', 'shallow:notify']);
-    expect(shallowCase.legacyDecisions).toEqual(['shallow:notify', 'shallow:notify']);
+    expect(shallowCase).toEqual(['shallow:notify', 'shallow:notify']);
   });
 });

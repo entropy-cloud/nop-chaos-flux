@@ -1,5 +1,6 @@
 {
-  "schema": 1,
+  "schema": 2,
+  "ageVersion": "0.2.0",
   "sourceHash": "59291f22dd03aa1a95ab56a86fed053b7a35d6374e52f7df139900908b01d999",
   "options": {
     "withPi": false,

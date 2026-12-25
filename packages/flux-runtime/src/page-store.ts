@@ -1,12 +1,12 @@
-import { createStore } from 'zustand/vanilla';
 import type { PageStoreApi, PageStoreState } from '@nop-chaos/flux-core';
 import { setIn } from '@nop-chaos/flux-core';
+import { createKernelRecordStore } from './state-kernel/kernel-record-store.js';
 
 export function createPageStore(initialData: Record<string, any>): PageStoreApi {
-  const store = createStore<PageStoreState>(() => ({
+  const store = createKernelRecordStore<PageStoreState>({
     data: initialData,
     refreshTick: 0,
-  }));
+  });
 
   return {
     getState() {

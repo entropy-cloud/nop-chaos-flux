@@ -1,4 +1,3 @@
-import { createStore } from 'zustand/vanilla';
 import type {
   FieldState,
   FormStoreCommitDiagnostic,
@@ -24,6 +23,7 @@ import {
   createDiagnosticsSnapshot,
   createDiagnosticsState,
 } from './form-store-commit-diagnostics.js';
+import { createKernelRecordStore } from './state-kernel/kernel-record-store.js';
 import {
   collectChangedValuePaths,
   collectWriteSpineChangedPaths,
@@ -48,7 +48,7 @@ export function createFormStore(
   initialValues: Record<string, any>,
   options?: { runtimeId?: string },
 ): FormStoreApi {
-  const store = createStore<InternalFormStoreState>(() => ({
+  const store = createKernelRecordStore<InternalFormStoreState>({
     values: initialValues,
     fieldStates: {},
     submitting: false,
@@ -56,7 +56,7 @@ export function createFormStore(
     summary: {
       ...emptySummary(),
     },
-  }));
+  });
 
   const pathListeners = new Map<string, Set<() => void>>();
   const descendantPathListeners = new Map<string, Set<() => void>>();

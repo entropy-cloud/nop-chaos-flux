@@ -1,11 +1,11 @@
-import { createStore } from 'zustand/vanilla';
 import type { SurfaceEntry, SurfaceStoreApi, SurfaceStoreState } from '@nop-chaos/flux-core';
+import { createKernelRecordStore } from './state-kernel/kernel-record-store.js';
 
 export function createSurfaceStore(): SurfaceStoreApi {
-  const store = createStore<SurfaceStoreState>(() => ({
+  const store = createKernelRecordStore<SurfaceStoreState>({
     entries: [],
     uncontrolledOpenById: {},
-  }));
+  });
 
   return {
     getState() {

@@ -1,6 +1,6 @@
 import type { ScopeChange, ScopeStore } from '@nop-chaos/flux-core';
 import { sanitizeSnapshot } from '../scope-sanitize.js';
-import { createDefaultChange, normalizeScopeChange, notifyStoreWriteObservers } from '../scope-store.js';
+import { createDefaultChange, normalizeScopeChange, notifyStoreWriteObservers } from '../scope-store-shared.js';
 import { createStateKernel } from './kernel.js';
 import type { StateKernel } from './kernel-contract.js';
 
