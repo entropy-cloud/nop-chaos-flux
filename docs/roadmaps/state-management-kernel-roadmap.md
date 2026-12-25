@@ -31,7 +31,7 @@ audit-rounds: 0
 
 ### M3 — 退役与文档同步
 
-- [ ] WI9 旧 state 层退役（旧 store 实现删除）（Owner: `docs/architecture/state-management-kernel.md`, `docs/architecture/flux-runtime-module-boundaries.md`; scope: 删除旧 zustand 版 `createScopeStore`/`createFormStore`/`createPageStore`/`createSurfaceStore` 与 `create*Store` 调用点归零；**`zustand` 依赖在阶段 A 保持（kernel zustand 实现仍用），不在本 WI 移除**；`useSyncExternalStoreWithSelector` fork 确认无调用者后退役；无兼容层/开关/fallback; Deliverable: 删除清单 + grep 证据; deps: WI8）
+- [x] WI9 旧 state 层退役（旧 store 实现删除）（Owner: `docs/architecture/state-management-kernel.md`, `docs/architecture/flux-runtime-module-boundaries.md`; scope: 删除旧 zustand 版 `createScopeStore`/`createFormStore`/`createPageStore`/`createSurfaceStore` 与 `create*Store` 调用点归零；**`zustand` 依赖在阶段 A 保持（kernel zustand 实现仍用），不在本 WI 移除**；`useSyncExternalStoreWithSelector` fork 确认无调用者后退役；无兼容层/开关/fallback; Deliverable: 删除清单 + grep 证据; deps: WI8）
 - [ ] WI10 owner 文档同步与收口（Owner: `docs/architecture/dependency-tracking.md`, `docs/architecture/renderer-runtime.md`, `docs/architecture/flux-runtime-module-boundaries.md`, `docs/architecture/scope-ownership-and-isolation.md`, `docs/handbook/quick-reference.md`; scope: `dependency-tracking.md` §1 改为 kernel 实现；`renderer-runtime.md` 订阅描述（`NodeRendererResolved` 用 `watch`）；`flux-runtime-module-boundaries.md` 增 `src/state-kernel/` 归属；`scope-ownership-and-isolation.md` 的 `ItemScope`/`locals` 规则；`quick-reference.md` 的 store 节；`docs/context/codebase-map.md` 热点行；全仓 grep 过期描述零残留; Deliverable: owner 文档修订 + 过期描述审计; deps: WI9）
 
 ### M4 — 阶段 B（可选，signal 实现，需 gate）

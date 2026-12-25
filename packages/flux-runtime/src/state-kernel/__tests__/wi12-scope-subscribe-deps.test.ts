@@ -16,10 +16,11 @@ function kernelScope(initial: Record<string, unknown>): ScopeRef {
 }
 
 /**
- * WI12 (plan 2026-12-24-0500-1 Phase 1): unit lock for the internal unified
- * subscription entry — kernel path, kernel-less path, ignoreRoots tri-state,
- * registration order, unsubscribe isolation, and the spread-copied member
- * form (`{ ...realScope, ...mock }` fixtures) resolving `this` to the copy.
+ * WI12 (plan 2026-12-24-0500-1 Phase 1) unit lock, WI9 D-3 single-form
+ * convergence: the kernel-less path case retired with the dual-form channel.
+ * Remaining locks: kernel path, ignoreRoots tri-state, registration order,
+ * unsubscribe isolation, and the spread-copied member form
+ * (`{ ...realScope, ...mock }` fixtures) resolving `this` to the copy.
  */
 describe('wi12 scope-subscribe-deps entry', () => {
   it('wi12 kernel path: hit writes notify with the business change, miss writes do not', () => {
@@ -36,39 +37,6 @@ describe('wi12 scope-subscribe-deps entry', () => {
 
     unsubscribe();
     scope.update('count', 2);
-    expect(listener).toHaveBeenCalledTimes(1);
-  });
-
-  it('wi12 kernel-less path: store.subscribe + internal hit/filter', () => {
-    let emit: ((change: ScopeChange) => void) | undefined;
-    const scope = {
-      id: 'wi12-entry-kernel-less',
-      path: '$',
-      get: () => undefined,
-      has: () => false,
-      store: {
-        subscribe(listener: (change: ScopeChange) => void) {
-          emit = listener;
-          return () => {
-            if (emit === listener) {
-              emit = undefined;
-            }
-          };
-        },
-      },
-    } as unknown as ScopeRef;
-
-    const listener = vi.fn();
-    const unsubscribe = subscribeScopeDeps(scope, { deps: { paths: ['count'], wildcard: false, broadAccess: false } }, listener);
-
-    emit?.({ paths: ['other'], kind: 'update', revision: 1 });
-    expect(listener).not.toHaveBeenCalled();
-
-    emit?.({ paths: ['count'], kind: 'update', revision: 2 });
-    expect(listener).toHaveBeenCalledTimes(1);
-
-    unsubscribe();
-    emit?.({ paths: ['count'], kind: 'update', revision: 3 });
     expect(listener).toHaveBeenCalledTimes(1);
   });
 

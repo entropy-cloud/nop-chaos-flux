@@ -186,12 +186,12 @@ scope.update(path, value)
 
 ## 3. 现有 store 的映射（保留接口，替换内部）
 
-| 现有接口                                          | 保留方法签名                                                                                          | 内部实现                                                        | 退役物                        |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------- |
-| `ScopeStore`（`flux-core/src/types/scope.ts:25`） | `getSnapshot/getLastChange/setSnapshot/subscribe`                                                     | kernel 适配（`createKernelScopeStore`）                         | `createScopeStore`（zustand） |
-| `FormStoreApi`（`types/runtime.ts:134`）          | 全部方法保留（`subscribeToPath(s)`、`batchUpdate` 等）                                                | kernel（`fieldStates` 按 path 的 `local`/`computed`）           | `createFormStore`（zustand）  |
-| `PageStoreApi`（`:324`）                          | `getState/subscribe/setData/updateData/refresh`                                                       | 内核视图（page = form store 的 `scopeBinding:'none'` 特例保留） | `createPageStore`             |
-| `SurfaceStoreApi`（`:332`）                       | `getState/subscribe/push/upsert/remove/setUncontrolledOpen/getUncontrolledOpen/clearUncontrolledOpen` | kernel（`entries` signal/数组 + 按 id 视图）                    | `createSurfaceStore`          |
+| 现有接口                                          | 保留方法签名                                                                                          | 内部实现                                                        | 退役物                                                   |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------- |
+| `ScopeStore`（`flux-core/src/types/scope.ts:25`） | `getSnapshot/getLastChange/setSnapshot/subscribe`                                                     | kernel 适配（`createKernelScopeStore`）                         | `createScopeStore`（zustand）——已退役（WI9，2026-12-25） |
+| `FormStoreApi`（`types/runtime.ts:134`）          | 全部方法保留（`subscribeToPath(s)`、`batchUpdate` 等）                                                | kernel（`fieldStates` 按 path 的 `local`/`computed`）           | `createFormStore`（zustand）——已退役（WI9，2026-12-25）  |
+| `PageStoreApi`（`:324`）                          | `getState/subscribe/setData/updateData/refresh`                                                       | 内核视图（page = form store 的 `scopeBinding:'none'` 特例保留） | `createPageStore`——已退役（WI9，2026-12-25）             |
+| `SurfaceStoreApi`（`:332`）                       | `getState/subscribe/push/upsert/remove/setUncontrolledOpen/getUncontrolledOpen/clearUncontrolledOpen` | kernel（`entries` signal/数组 + 按 id 视图）                    | `createSurfaceStore`——已退役（WI9，2026-12-25）          |
 
 - zustand 依赖面：flux 状态核是 `packages/flux-runtime` 与 `packages/flux-bundle`（facade peer）；这两处的 `zustand` 依赖**在整个阶段 A 保持**（阶段 A 的 kernel 实现就是 zustand；只是从 store 层直接形态退到 kernel 适配层内部）；**在阶段 B（WI11）换 signal 实现后才移除**。WI9 只删旧 zustand store 实现（`createScopeStore`/`createFormStore`/`createPageStore`/`createSurfaceStore`），**不动 `zustand` 依赖**。**范围外**：`flux-renderers-graph`、`flux-renderers-scheduling`（gantt/barcode）、`spreadsheet-core`、`report-designer-core`、`word-editor-core`、`flux-xlang-debug` 等子系统自有的 zustand 用法（`graph-store.ts`/`gantt-store.ts`/`debug-store.ts` 等）不在本次退役范围，另行评估；因此 `zustand` 不会从根 workspace 消失。
 - `create*Store`（scope/form/page/surface）调用点最终归零：`scope-store.ts`、`form-store.ts`、`page-store.ts`、`surface-store.ts` 的 zustand 版删除。
@@ -256,6 +256,8 @@ scope.update(path, value)
 | 13  | **ERP 之外场景回归**：`variant-field`/`object-field`/`array-field`/`combo`/`condition-builder` 在 ERP 0 次，但 playground/component-lab 有测试，必须回归 |
 
 ## 6.5 行为等价差分测试清单（WI1 冻结；实现与执行归 WI2，先写失败测试）
+
+**状态注记（WI9，2026-12-25）**：阶段 A 差分为验收工件，其 legacy 侧（旧 zustand store 链路）已随 WI9 legacy 退役删除（kernel-differential 整套件 + S-15 legacy 半边），验收证据版本钉死 06f3f751c；跨后端（signal）真形态断言宿主为 WI11。
 
 **差分方法**：同一操作序列（初始化 → 一组写/batch/订阅/销毁步骤）分别在旧实现与 kernel 实现上运行，逐节点对比 `resolveNodeProps` 输出序列——两个实现产出的 props/meta 序列必须逐项一致，且 kernel 实现的订阅触发次数**不增**（语义等价 + 订阅面不放大）。旧实现即现网 zustand store 链路；kernel 实现即 WI2 起的 kernel 适配层。
 

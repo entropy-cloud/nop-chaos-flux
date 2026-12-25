@@ -1,5 +1,6 @@
 /**
- * WI12 unified subscription entry (plan 2026-12-24-0500-1, Decision D-1/D-5).
+ * WI12 unified subscription entry (plan 2026-12-24-0500-1, Decision D-1/D-5;
+ * WI9 D-3 single-form convergence).
  *
  * `subscribeScopeDeps(scope, { deps, ignoreRoots? }, listener)` replaces the
  * per-module handwritten "store.subscribe + filter" blocks in the remaining
@@ -10,17 +11,20 @@
  * modules) or through the scope-attached `subscribeDeps` member installed by
  * `scope-kernel-extensions.ts` (flux-react modules).
  *
- * Store forms:
- * - kernel-backed store (`store.__kernel__` present): registers through the
- *   kernel's internal change channel (D-5). The effective change is the
- *   store-level business change (`getLastChange()`), identical to what
- *   `store.subscribe` delivered before the migration; `ignoreRoots` is
- *   additionally applied by the kernel flush loop per entry (D-5) and by the
+ * Store forms (WI9 D-3: single channel):
+ * - every store presents the kernel internal change channel. Kernel-backed
+ *   stores (`store.__kernel__` = state kernel) register through the kernel's
+ *   `__subscribeChange__` channel directly. Stores whose notification surface
+ *   is their own gated `subscribe` backplane (store-backed scope adapters,
+ *   composite scopes, local-store projections) expose that backplane as their
+ *   store-level change channel — the channel attach below is the store
+ *   presenting its existing notification surface, not a second subscription
+ *   form in this module.
+ * - The effective change is the store-level business change
+ *   (`getLastChange()`), identical to what `store.subscribe` delivered before
+ *   the migration; `ignoreRoots` is applied per entry (D-5) and by the
  *   wrapper below against the effective change (idempotent — the filter
  *   returns the same object when nothing is trimmed).
- * - kernel-less store (form/page adapters until WI9/WI11): legacy
- *   `store.subscribe` + the kernel-internal hit/filter helpers — the exact
- *   semantics the handwritten consumer blocks had.
  *
  * Ordering contract preserved: ignore-roots filter → dependency hit test →
  * listener; synchronous, registration-ordered notification; the shared
@@ -63,12 +67,54 @@ export function scopeChangeHits(
   return scopeChangeHitsDependencies(change, dependencies);
 }
 
-function resolveKernel(store: unknown): (StateKernel & { __subscribeChange__?: KernelInternalChangeChannel }) | undefined {
-  const kernel = (store as { __kernel__?: StateKernel } | undefined)?.__kernel__;
-  if (kernel && typeof (kernel as { __subscribeChange__?: unknown }).__subscribeChange__ === 'function') {
-    return kernel as StateKernel & { __subscribeChange__: KernelInternalChangeChannel };
+const STORE_CHANGE_CHANNEL_KEY = Symbol.for('flux.state-kernel.store-change-channel');
+
+type StoreChangeChannelHost = {
+  [STORE_CHANGE_CHANNEL_KEY]?: KernelInternalChangeChannel;
+  __kernel__?: StateKernel & { __subscribeChange__?: KernelInternalChangeChannel };
+  getLastChange?: () => ScopeChange | undefined;
+  subscribe?: (listener: (change: ScopeChange) => void) => () => void;
+};
+
+/**
+ * Resolve the store's change channel (WI9 D-3): the native kernel channel
+ * when the store is kernel-backed, otherwise the store's own `subscribe`
+ * backplane presented as its change channel (attached once, non-enumerable,
+ * so spread wrappers and identity stays stable).
+ */
+function resolveChangeChannel(
+  store: StoreChangeChannelHost | undefined,
+): { channel: KernelInternalChangeChannel; getLastChange: () => ScopeChange | undefined } | undefined {
+  const kernel = store?.__kernel__;
+  if (kernel && typeof kernel.__subscribeChange__ === 'function') {
+    return {
+      channel: kernel.__subscribeChange__,
+      getLastChange: () => store?.getLastChange?.(),
+    };
   }
-  return undefined;
+
+  const subscribe = store?.subscribe;
+  if (!subscribe) {
+    return undefined;
+  }
+
+  let channel = store[STORE_CHANGE_CHANNEL_KEY];
+  if (!channel) {
+    channel = (spec: { onFlush: (change: ScopeChange) => void }): (() => void) =>
+      subscribe((change: ScopeChange) => {
+        spec.onFlush(change);
+      });
+    Object.defineProperty(store!, STORE_CHANGE_CHANNEL_KEY, {
+      value: channel,
+      enumerable: false,
+      configurable: true,
+      writable: true,
+    });
+  }
+  return {
+    channel,
+    getLastChange: () => store?.getLastChange?.(),
+  };
 }
 
 export function subscribeScopeDeps(
@@ -76,53 +122,31 @@ export function subscribeScopeDeps(
   options: SubscribeScopeDepsOptions,
   listener: (change: ScopeChange) => void,
 ): () => void {
-  const store = scope.store as
-    | (ScopeRef['store'] & {
-        __kernel__?: StateKernel & { __subscribeChange__?: KernelInternalChangeChannel };
-        getLastChange?: () => ScopeChange | undefined;
-        subscribe?: (listener: (change: ScopeChange) => void) => () => void;
-      })
-    | undefined;
+  const store = scope.store as StoreChangeChannelHost | undefined;
 
-  const kernel = resolveKernel(store);
-  if (kernel && typeof store?.getLastChange === 'function') {
-    const subscribeChange = kernel.__subscribeChange__ as KernelInternalChangeChannel;
-    return subscribeChange({
-      ...(options.ignoreRoots ? { ignoreRoots: options.ignoreRoots } : {}),
-      onFlush: (kernelChange: ScopeChange) => {
-        // The flush change is snapshot/lastChange-keyed; consumers subscribed
-        // through the scope store to business-path changes, so apply the
-        // filter and hit test against the same business change the legacy
-        // store.subscribe delivered.
-        const change = store.getLastChange?.() ?? kernelChange;
-        const filtered = options.ignoreRoots
-          ? filterScopeChangeByIgnoredRoots(change, options.ignoreRoots)
-          : change;
-        if (!filtered) {
-          return;
-        }
-        if (!scopeChangeHitsDependencies(filtered, options.deps)) {
-          return;
-        }
-        listener(filtered);
-      },
-    });
-  }
-
-  const subscribe = store?.subscribe;
-  if (!subscribe) {
+  const resolved = resolveChangeChannel(store);
+  if (!resolved) {
     return () => undefined;
   }
-  return subscribe((change: ScopeChange) => {
-    const filtered = options.ignoreRoots
-      ? filterScopeChangeByIgnoredRoots(change, options.ignoreRoots)
-      : change;
-    if (!filtered) {
-      return;
-    }
-    if (!scopeChangeHitsDependencies(filtered, options.deps)) {
-      return;
-    }
-    listener(filtered);
+
+  return resolved.channel({
+    ...(options.ignoreRoots ? { ignoreRoots: options.ignoreRoots } : {}),
+    onFlush: (flushChange: ScopeChange) => {
+      // The flush change is snapshot/lastChange-keyed (or the store's own
+      // delivered change); consumers subscribed to business-path changes, so
+      // apply the filter and hit test against the business change the store
+      // notification surface carries.
+      const change = resolved.getLastChange() ?? flushChange;
+      const filtered = options.ignoreRoots
+        ? filterScopeChangeByIgnoredRoots(change, options.ignoreRoots)
+        : change;
+      if (!filtered) {
+        return;
+      }
+      if (!scopeChangeHitsDependencies(filtered, options.deps)) {
+        return;
+      }
+      listener(filtered);
+    },
   });
 }
