@@ -966,8 +966,9 @@ navigation↔editing two-state machine with a type-dispatched editor matrix.
   persistent editing state).
 - Write channels (CX-10 compliant): with `quickSaveItemAction ?? quickSaveAction`
   present, commit dispatches the save action on a field-override draft row
-  scope (`field`/`$slot.record` overrides — `createDraftScopeStore` shared with
-  the quickEdit controller), guarded by a save-generation counter and a record
+  scope (`field`/`$slot.record` overrides — a WI3 `projectScope` projection
+  shared with the quickEdit controller; the legacy `createDraftScopeStore`
+  wrapper was merged into the state-kernel ProjectedScope in WI3), guarded by a save-generation counter and a record
   snapshot; success merges into the row scope, explicit `ok:false` or a throw
   notifies and keeps the draft + editing state (`gd-cell-edit-save-fail`).
   Absent actions, commit takes the pure client scope-write channel

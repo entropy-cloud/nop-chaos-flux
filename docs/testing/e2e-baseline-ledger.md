@@ -490,3 +490,16 @@ Error: locator.click: Error: strict mode violation: getByRole('button', { name: 
 - **pih 无 spec**：按 WI23 §4/§5 adjudicated substitution 处理——HEAD 未变（`eed49638b`，pih-replica.css 最后交付 commit 769c12b8a = M2-WI23），WI23 computed probe 九态 × wide/narrow 0 差异记录复用，无需重录。
 - **交互态关键帧抽查**：sundial-replica-visual / replication-wms-pda-receiving / linear-replica-interactions / notion-replica-interactions / complex-pages-interaction-state 五 spec `--video` 录制 CDP 关键帧（每 run 3 帧 JPEG + video.json，落 `_tmp/flux-runs/<runId>/`，gitignored）；关键帧仅作人工/多模态走查材料，不作 pass/fail。
 - 绿面（本批全部 exit 0）：style-system-baseline、notion/airtable/linear/deepseek/cal/antdpro visual、landing-bisheng-replica、airtable-replica-interactions、linear-replica-keyboard、complex-pages-replica-interaction-state、replication-mall-distribution、replication-ai-knowledge-chat、replication-ai-ticket-console（flake 先例 pass）。
+
+## 2026-12-25 增补（state-management-kernel M2-WI8 残余对账登记，owner=WI10 收口）
+
+WI8 验收 r1 全量测量（198 passed / 61 failed 批次复用浏览器口径，2026-12-25，见 `docs/logs/2026/12-25.md` WI8 条目）的逐红对账落账；三族登记如下（**登记 ≠ 验收**——批次数字为测量记录，验收口径仍为逐 spec fresh-browser）：
+
+1. **component-lab schema console-gate 假阳性族**（新增登记，ledger 此前未在册）：`unknown-property "body" for renderer type kanban/table` —— component-lab 演示页 schema 的日志被零 console.error 门捕获，与 flux 产品行为无关。同族成员：`table-column-drag`、`ai-hitl`、`kanban-keyboard-reorder` 等。**先在性证据（A/B 实证）**：pre-kernel HEAD 复跑 ai-hitl / kanban-keyboard-reorder 同签名红（WI8 r1 Phase 3 ③，2026-12-25），table-column-drag 同族同根因（schema 日志形态一致）。分类：**测试基建/schema 语料既有假阳性**，非 kernel 引入；owner：component-lab schema 语料清洗（同 PH-9 F2 `unknown-property` 语料族后继）。
+2. **airtable-replica-visual case05-record-modal 既有视觉漂移**（更新登记）：`--visual compare` 单独跑 diffRatio **0.005059 > 0.0001** 阈值红；**A/B 实证 pre-kernel HEAD 完全同 diffRatio → 既有视觉漂移，非 kernel 引入**（WI8 r1 Phase 3 ④，2026-12-25）。注意：case05 基线曾于 2026-12-18/19 经批准提升与 AA 等价刷新（见上方 M1-WI6/WI11/WI16 节），本漂移为该重基线之后的又一次 pre-kernel 漂移——按 AGENTS 视觉基线流程处置（不就地重录；重基线归 WI16 后继全项目视觉验收）。
+3. **批次 61 红逐例对账表（WI8 r1 全量 198/61，批次复用浏览器口径）**——61 红按四族互斥归属：
+   - **ledger 在册既有红族**（本页 2026-12-19 WI16 16-red 对账清单 + 2026-12-20 M2-WI26 对账同签名）：a11y-axe-baseline、calendar-interaction-state、complex-pages-interaction-state、control-adjacency-baseline、flow-designer-ux-visual、notion/antdpro/cal/linear/stripe-replica-interactions、stripe/sundial-replica-visual、scada-ux-visual、table-density、visual-helpers-smoke、renderer-lab-interaction-state、replication-5 家族等；
+   - **批次调用模式族**（pixel/visual spec 未带 `--visual compare` 的批次复用浏览器调用红，单独跑绿）：style-system-baseline、deepseek-harness-visual 等；
+   - **console-gate 假阳性族**（见第 1 条）：ai-hitl、kanban-keyboard-reorder、table-column-drag 等；
+   - **视觉漂移族**（见第 2 条）：airtable-replica-visual case05。
+   - 样本外批次红的逐例对账以本四族框架为准；WI8 r2 scoped 复跑（31 spec fresh-browser，26/31）残余 6 红全部落入在册族/第 1/2 条登记族，**零 kernel 引入新红**（`performance-table-locality` 已随 CF-1 修复转绿，见 2026-12-25 CF-1 rework 条目）。

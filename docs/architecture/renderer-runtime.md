@@ -51,7 +51,7 @@ The runtime baseline carries this one step further for compiled node resolution:
 
 - dynamic value execution records the scope paths it actually read
 - scope subscriptions carry `ScopeChange.paths`
-- `NodeRenderer` only re-runs `resolveNodeMeta()` / `resolveNodeProps()` when the incoming changed paths intersect the node's last dependency set
+- `NodeRendererResolved` resolves props/meta through the scope's kernel `computed` channel (WI7, design §2.4) with an explicit `shallowEqual`-based equals — an upstream write re-runs resolution, but content-identical re-resolutions do not notify the node (equality pruning); the kernel `watch` channel auto-collects the read paths, so there is no handwritten changed-paths intersection filter on this pipeline. Scopes whose store carries no kernel (form/page adapter stores) and row/item cells (CF-1 gating) fall back to the extracted dependency-filtered subscription module with the same pruning contract
 - wildcard or broad-access reads remain conservatively invalidated on any scope change
 - compile-time-owned structural fields that intentionally execute outside ordinary `propsProgram` resolution still have to participate in that invalidation contract; the current live baseline keeps node-level `when` on compiled structural fields and treats dynamic structural `loop` / `recurse` `itemData` conservatively as props invalidation inputs so repeated subtrees rerender when their parent lexical inputs change
 - runtime owners must expose explicit teardown for long-lived resources; the current `RendererRuntime` surface includes `dispose()` to stop owned data sources, reactions, imported namespace registrations, and in-flight requests when a host unmounts or replaces a runtime instance
@@ -1039,7 +1039,7 @@ Current scope-hook semantics are:
 
 - `useCurrentImportFrame()` is part of the current public `@nop-chaos/flux-react` root hook surface. It exposes the nearest active import frame for import-aware renderers and host bridges; lower-level import-frame context objects remain internal/unstable implementation detail.
 - `useScopeSelector()` subscribes to the lexical-scope-visible snapshot, so child renderers react when parent scope data changes.
-- `useScopeSelector(..., { paths })` is the active path-aware scope subscription option for render-time derived reads; callers that know the dependency paths should provide them instead of subscribing to every lexical scope write.
+- `useScopeSelector(..., { paths })`: the selector itself subscribes through the kernel `watch` channel, which auto-collects the paths the selector actually reads (WI7). The `paths` option is the optional PRE-subscription hint channel, not a replacement obligation: stage-A kernel keying is snapshot-level, so the hint keeps the precise hit semantics (a change that misses the hint paths never notifies), and the watch-collected dependency set is the fallback that stays correct when no hint is provided. Callers that know the dependency paths may still provide them.
 - `useOwnScopeSelector()` subscribes only to the current scope's own snapshot, for paths that intentionally ignore parent-scope churn.
 - `readOwn()` remains a current-layer-only API; selector inheritance should come from hook choice, not hidden fields on own snapshots.
 

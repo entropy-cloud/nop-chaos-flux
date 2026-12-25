@@ -382,8 +382,18 @@ Important boundary note:
   - lexical lookup behavior
   - scope materialization and update behavior
 - `packages/flux-runtime/src/form-store.ts`
-  - form store state updates (`createFormStore`; page/surface store updates live in `page-store.ts` / `surface-store.ts`)
-  - WI9 状态注记（2026-12-25）：`scope-store.ts`/`form-store.ts`/`page-store.ts`/`surface-store.ts` 的 zustand 版实现已退役——内部统一 kernel 承载（`state-kernel/kernel-record-store.ts`），共享 observer 注册表/change helpers 抽至 `scope-store-shared.ts`（deps 循环消解）；`scope-subscribe-deps.ts` 收敛 kernel 单态订阅通道；全面收口归 WI10
+  - form store state updates (`createFormStore`; page/surface store updates live in `page-store.ts` / `surface-store.ts`) — the legacy zustand bodies of `scope-store.ts`/`form-store.ts`/`page-store.ts`/`surface-store.ts` were retired in WI9; all four are kernel-backed facades over `state-kernel/kernel-record-store.ts` (shared observer registry / change helpers live in `scope-store-shared.ts`, which dissolved the scope-store↔kernel-scope-store dependency cycle)
+- `packages/flux-runtime/src/state-kernel/` — the state-management kernel (owner: `docs/architecture/state-management-kernel.md`)
+  - `kernel.ts` — StateKernel zustand-backed implementation (`get/set/update/batch`, `subscribeDeps`, `watch`, `computed`, `local`)
+  - `kernel-contract.ts` — internal contract types (WI1 freeze; never exported from the package barrel)
+  - `kernel-record-store.ts` — kernel record container backing the form/page/surface store facades (WI9; per-store revision record = always-notify-on-commit, cached snapshot identity)
+  - `kernel-scope-store.ts` — kernel adapter for `ScopeStore` (snapshot/lastChange/subscribe face)
+  - `projected-scope.ts` — parameterized ProjectedScope + readonly binding (WI3 merged wrapper; reached via the internal `project()` extension)
+  - `item-scope.ts` — unified `createItemScope` per-item scope keyed cache (WI4; reached via the internal `__createItemScope__` extension)
+  - `locals.ts` — unified locals channel (`$slot` frames, `$form/$crud/$page` readonly views, `$_crud.*`/`$_picker.*` LocalCell storage; WI5)
+  - `surface.ts` — unified `scope.surface(kind, options)` child-scope construction + per-runtime child-scope factory registry (WI6)
+  - `scope-kernel-extensions.ts` — attaches `computed`/`watch`/`subscribeDeps`/`hitsDependencies` to scope objects (WI7/WI12 internal extensions)
+  - `scope-subscribe-deps.ts` — single change channel for dependency subscriptions (WI12 entry; WI9 single-form convergence)
 - `packages/flux-runtime/src/form-runtime-owner-traversal.ts`
   - owner validation traversal (`runOwnerValidationForm` / `runOwnerValidationSubtree`) behind an explicit `OwnerTraversalContext` seam; the aggregate error state (errors/fieldErrors/validatedPaths) is local to the traversal entry; shared `pushDependentValidationFailure` publisher (code-health wave 1)
 - `packages/flux-runtime/src/form-store-owned.ts`
@@ -392,8 +402,6 @@ Important boundary note:
   - page store creation and state updates (data, refresh tick)
 - `packages/flux-runtime/src/surface-store.ts`
   - surface store creation and state updates (entry stack, uncontrolled-open tracking)
-- `packages/flux-runtime/src/state-kernel/projected-scope.ts`
-  - parameterized ProjectedScope implementation for scope projections (WI3 merged wrapper; reached via the internal `project()` scope extension)
 - `packages/flux-runtime/src/form-runtime-state.ts`
   - initial form field-state derivation
 - `packages/flux-runtime/src/form-runtime-array.ts`

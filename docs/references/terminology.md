@@ -50,7 +50,7 @@ Defined in `node-identity.ts`, it carries:
 - `meta` — per-meta-key runtime value states for dynamic meta resolution
 - `props` — optional runtime value state for dynamic props resolution
 - `metaDependencies` / `propsDependencies` — tracked scope dependency sets for invalidation
-- resolved caches (`resolvedMeta`, `resolvedProps`, `_staticPropsResult`, `_lastPropsResult`)
+- resolved caches (`resolvedMeta`, `resolvedProps`, `_staticPropsResult`; the WI7 dedicated `_lastPropsResult` bookkeeping slot was removed — shallowEqual reuse now rides the kernel `computed` explicit-equals channel)
 
 This type was formerly exposed as `CompiledNodeRuntimeState` via a type alias.
 

@@ -865,12 +865,26 @@ interface ScopeRef {
 
 ## ScopeStore / createScopeRef — defined in `@nop-chaos/flux-runtime`
 
-> Both factories live in `packages/flux-runtime/src/scope.ts` (`createScopeStore` :22,
-> `createScopeRef` :432) and are consumed from `@nop-chaos/flux-runtime` — not flux-core.
+> Both factories are re-exported from `packages/flux-runtime/src/scope.ts`. The legacy
+> zustand store bodies were retired in WI9 (2026-12-25): `createScopeStore` is now a thin
+> kernel-backed adapter (`packages/flux-runtime/src/scope-store.ts` →
+> `state-kernel/kernel-scope-store.ts`), and `createScopeRef` builds runtime scopes with the
+> WI7 kernel extensions attached (`scope.computed` / `scope.watch` / `scope.subscribeDeps` /
+> `scope.surface` / locals channel).
 
 ```ts
 createScopeStore(initialData: Record<string, any>): ScopeStore
 createScopeRef(input: { id; path; initialData?; parent?; store?; isolate?; source?; update?; onDispose? }): ScopeRef
+```
+
+Kernel-face quick look (ScopeView internal extensions, not public `ScopeRef` API):
+
+```ts
+scope.computed(fn, equals?)        // derived cell; lazy + equality pruning (Object.is default)
+scope.watch(fn, listener, equals?) // auto dependency collection + equality pruning
+scope.subscribeDeps({ deps?, ignoreRoots? }, listener) // dependency-hit subscription
+scope.surface(kind, { params, data, isolate? })        // dialog/drawer/sheet child scope
+scope.local(initial)               // writable LocalCell (not in business snapshot)
 ```
 
 ---

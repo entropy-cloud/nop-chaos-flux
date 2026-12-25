@@ -577,6 +577,10 @@ export function createRendererRuntime(input: CreateRendererRuntimeInput): Render
       ownedActionScopes.clear();
       executeApiRequest.dispose?.();
       requestInFlight.dispose();
+      // WI10: drop this runtime's surface child-scope factory registration so
+      // the module-level registry does not retain a disposed runtime (and its
+      // full object graph) through the factory closure.
+      __registerSurfaceChildScopeFactory(runtimeId, undefined);
       schemaCompiler.releaseSnapshots?.();
       if (ownsModuleCache) {
         moduleCache.clear();

@@ -42,11 +42,12 @@ If this document conflicts with `docs/architecture/frontend-programming-model.md
 [Write]
   scope.update("user.name", "Bob")
     -> ScopeChange { paths: ["user.name"] }
-    -> Zustand store notifies subscribers
+    -> state kernel commits the write; store subscribers are notified through
+       the kernel internal change channel (`packages/flux-runtime/src/state-kernel/scope-subscribe-deps.ts`)
 
 [Invalidation]
-  scope.store.subscribe(change => {
-    scopeChangeHitsDependencies(change, dependencies)
+  subscribeScopeDeps(scope, { deps: dependencies }, change => {
+    scopeChangeHitsDependencies(change, dependencies)  // kernel-internal hit test
       -> normalizeRoot("user.name") === normalizeRoot("user")
       -> true -> trigger refresh
   })
@@ -138,13 +139,15 @@ Returns a merged `ScopeDependencySet` with deduplicated, sorted lexical roots.
 
 ### 1.5 Scope Change Propagation
 
-Source: `packages/flux-runtime/src/scope.ts`
+Source: `packages/flux-runtime/src/state-kernel/` (`kernel.ts`, `kernel-record-store.ts`, `kernel-scope-store.ts`)
 
-`createScopeStore()` wraps a Zustand vanilla store. On `setSnapshot(next, change)`:
+Scope state is carried by the state kernel (WI2 kernel adapter; the legacy zustand vanilla store body was retired in WI9). `createScopeStore()` (`scope-store.ts`) survives as a thin kernel-backed adapter — the creation entry consumers call did not change, only the implementation beneath it. On a write commit (`setSnapshot(next, change)`):
 
-1. Zustand detects the state change (new `snapshot` reference).
+1. The kernel records the write and publishes the business change (`getLastChange()`); a per-store revision record guarantees every commit flushes (always-notify-on-commit semantics, locked by the characterization suites).
 2. The `subscribe` listener filters no-op updates (same snapshot AND same lastChange reference).
 3. Calls `listener(state.lastChange)`.
+
+Subscriptions do not attach to the store directly: the kernel internal subscription entry `subscribeScopeDeps(scope, { deps, ignoreRoots? }, listener)` (`packages/flux-runtime/src/state-kernel/scope-subscribe-deps.ts`) is the single change channel. Kernel-backed stores register through the kernel's `__subscribeChange__` channel; store-backed scope adapters, composite scopes, and local-store projections — which carry no native kernel — present their existing gated `subscribe` backplane as the store-level change channel (WI9 D-3 single-form convergence; the attach is the store presenting its notification surface, not a second subscription form). The effective change delivered to the hit test is the store-level business change, identical to what a raw `store.subscribe` delivered before the migration.
 
 Child scopes via `createCompositeScopeStore` subscribe to both their own store and the parent store, so parent scope writes propagate to all child scope subscribers.
 
@@ -171,27 +174,21 @@ Examples:
 
 ### 1.7 Source Invalidation
 
-Source: `packages/flux-runtime/src/async-data/source-registry.ts`
+Source: `packages/flux-runtime/src/async-data/source-registry.ts` (subscription entry: `packages/flux-runtime/src/state-kernel/scope-subscribe-deps.ts`)
 
-On registration, each source subscribes to `scope.store`:
+On registration, each source opens its subscription through the kernel internal entry `subscribeScopeDeps` (WI12: the handwritten `store.subscribe` + filter block moved into the state-kernel subscription channel). The entry stays a wildcard candidate because the dashboard-filter diagnostics must run BEFORE the dependency hit test — the hit gate stays inside the callback via the kernel-internal hit channel, and the dependency set is read fresh on every change:
 
 ```typescript
-const unsubscribe = scope.store?.subscribe((change) => {
-  // Remove the source's own published root before dependency matching.
-  const observedChange = targetPath
-    ? filterScopeChangeByIgnoredRoots(change, [targetPath])
-    : change;
-  if (!observedChange) {
-    return;
-  }
-  // Skip if change doesn't hit dependencies
-  if (!scopeChangeHitsDependencies(observedChange, dependencies)) return;
-  // Trigger refresh
-  void controller.refresh();
-});
+const unsubscribe = subscribeScopeDeps(
+  scope,
+  // Entry-level ignoreRoots (targetPath/statusPath) removes the source's own
+  // published root before the hit test (pre-notify candidate filtering, D-5).
+  { ...(ignoredRootsSet ? { ignoreRoots: ignoredRootsSet } : {}) },
+  observedChangeHandler, // dashboard diagnostics -> hit gate -> controller.refresh()
+);
 ```
 
-> WI12 update (2026-12-24): the handwritten block above moved into the state-kernel internal subscription entry (`state-kernel/scope-subscribe-deps.ts` — entry-level `ignoreRoots` filtering before the hit test, wildcard candidate channel). The ignore-roots → dashboard diagnostics → dependency hit → async refresh ordering is unchanged.
+The ignore-roots → dashboard-filter diagnostics → dependency hit → async refresh ordering is unchanged (the dashboard diagnostics still run inside the source's callback, ahead of the hit test, via a wildcard entry + in-callback gating).
 
 For formula sources, `collectRuntimeDependencies(runtimeState)` is called after each evaluation and replaces the stored dependency set only when the schema does not declare explicit `dependsOn` roots.
 
@@ -199,18 +196,17 @@ For action-backed remote sources, each request re-evaluates the ajax request con
 
 ### 1.8 Reaction Invalidation
 
-Source: `packages/flux-runtime/src/async-data/reaction-runtime.ts`
+Source: `packages/flux-runtime/src/async-data/reaction-runtime.ts` (subscription entry: `packages/flux-runtime/src/state-kernel/scope-subscribe-deps.ts`)
 
-On registration, each reaction evaluates `watch` once, stores the resulting dependency set, and then subscribes to `scope.store`. Explicit `dependsOn` roots override runtime fallback collection when present.
+On registration, each reaction evaluates `watch` once, stores the resulting dependency set, and opens its subscription through `subscribeScopeDeps` (WI12: the handwritten hit gate moved into the state-kernel subscription entry; the dependency set is re-collected per evaluation and the entry re-registers on identity change — D-4). Explicit `dependsOn` roots override runtime fallback collection when present.
 
 ```typescript
-const unsubscribe = scope.store?.subscribe((change) => {
-  if (!scopeChangeHitsDependencies(change, dependencies)) return;
+const unsubscribe = subscribeScopeDeps(scope, { deps: dependencies }, (change) => {
+  if (abortController.signal.aborted) return;
+  if (!subscribed) return;
   scheduleReaction(change.paths);
 });
 ```
-
-> WI12 update (2026-12-24): the handwritten hit gate above moved into the state-kernel internal subscription entry (`state-kernel/scope-subscribe-deps.ts`); the dependency set is re-collected per evaluation and the entry re-registers on identity change (D-4). Microtask batching/debounce semantics below are unchanged.
 
 `scheduleReaction` uses microtask batching:
 
