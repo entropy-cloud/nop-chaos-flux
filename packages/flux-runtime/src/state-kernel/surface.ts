@@ -70,6 +70,11 @@ export function __registerDefaultSurfaceChildScopeFactory(factory: SurfaceChildF
   surfaceFactories.set(DEFAULT_FACTORY_KEY, factory);
 }
 
+/** Test-only registry size probe (WI10 dispose-unregister regression pin; not barrel-exported). */
+export function __getSurfaceChildScopeFactoryRegistrySizeForTests(): number {
+  return surfaceFactories.size;
+}
+
 function resolveChildFactory(parent: ScopeRef): SurfaceChildFactory {
   const runtimeId = (parent.store as { __runtimeId__?: string } | undefined)?.__runtimeId__;
   return (

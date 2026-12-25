@@ -154,6 +154,7 @@ isolate: true            -> own-scope only
 - `loop item` 默认继承 parent lexical scope
 - `loop item` 再叠加 item-local bindings，例如 `item`、`index`、optional `key`
 - 若存在 `itemData`，也在同一 item-local patch 中注入
+- list/cards 的 item scope 走同一 `createItemScope` 统一构造（真 scope、按 itemKey 缓存，取代旧的"每 mount 建/销毁"）；loop/recurse/tabs 保持 fragment scope 形态不建真 store，其 bindings 走同一 locals 结构（`$slot.{item,index,key}`）
 
 推荐心智模型：
 
@@ -216,10 +217,12 @@ table shell 本身默认遵循普通规则：
 row scope 是 table owner 派生出来的高频子 scope：
 
 - 默认 `isolate: true`
-- 基础 row carrier 包含 **expanded record fields**（纯业务数据） + `$slot: { record, index }`（系统元数据）
+- row/项 scope 统一经 `createItemScope(ownerScope, { collectionPath, itemKey, index, record, isolated?, locals? })` 构造（WI4，state-kernel 内部扩展 `__createItemScope__` 通道承载；`record` 展开为 **expanded record fields** 纯业务数据进 payload；按 `itemKey` 键控缓存/复用，更新走 changed-roots merge，结构变化重算缓存）
+- `$slot: { record, index }` 是 locals 帧（WI5 locals 通道），不是 own-payload 业务字段：`readOwn()` 只含业务字段，`$slot` 经 `get('$slot')` 读取
 - `record` 和 `index` 不暴露在顶层，避免混淆系统变量与业务字段名
 - 如有需要，可额外包含 `$slot.rowKey`、`$slot.viewIndex`、以及少量显式投影的外部字段（通过 `rowData` 注入）
 - 所有 `$` 前缀名为系统变量，业务字段不允许以 `$` 开头，因此展开的 record 字段与系统变量零碰撞
+- `$slot.{record,index}`（table 行）与 `$slot.{item,index,key}`（loop/tabs fragment）的既有 schema 契约逐字保留
 
 推荐新增的 authoring 方向：
 
@@ -331,15 +334,15 @@ createScope(
 - `page` / `form` / table row 的条目已基于当前 live codebase 审计
 - `dialog` / `drawer` 的 `data` 语义仍是推荐 baseline，而不是已落地的 live feature
 
-| 节点                            | data 语义                                                                                                                                                                    | scope 创建者                                                                         | isolate 支持         |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------- |
-| `page`                          | 初始化 page root scope                                                                                                                                                       | page renderer/host 在 mount 时创建 `PageRuntime` + page scope                        | 无（不适用）         |
-| `form`                          | 初始化 form own scope / initial values                                                                                                                                       | form renderer 在 mount 时创建 `FormRuntime` + form scope                             | 无（不适用）         |
-| `dialog`                        | 初始化 dialog own scope                                                                                                                                                      | dialog host/renderer 在每次打开时创建 `SurfaceRuntime` + surface scope               | `isolate?: boolean`  |
-| `drawer`                        | 初始化 drawer own scope                                                                                                                                                      | 与 dialog 相同，共用 `SurfaceRuntime`/`SurfaceStore` 模型，`kind: 'drawer'`          | `isolate?: boolean`  |
-| fragment `render({ bindings })` | 创建 fragment child scope                                                                                                                                                    | `RenderNodes` 在收到 `options.bindings` 时创建 child scope；不由 `NodeRenderer` 创建 | `isolate?: boolean`  |
-| table row                       | 隔离 row scope；payload 包含 expanded record fields + `$slot: { record, index }`，`record` 和 `index` 不暴露在顶层，可再增加 `$slot.rowKey`/`$slot.viewIndex`/`rowData` 投影 | table renderer 在每行渲染时创建；默认 `isolate: true`                                | 默认 `isolate: true` |
-| loop item                       | 继承 parent lexical scope，叠加 item-local bindings                                                                                                                          | loop renderer 在每项渲染时创建；默认非隔离                                           | 无（不适用）         |
+| 节点                            | data 语义                                                                                                                                                                                                           | scope 创建者                                                                         | isolate 支持         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------- |
+| `page`                          | 初始化 page root scope                                                                                                                                                                                              | page renderer/host 在 mount 时创建 `PageRuntime` + page scope                        | 无（不适用）         |
+| `form`                          | 初始化 form own scope / initial values                                                                                                                                                                              | form renderer 在 mount 时创建 `FormRuntime` + form scope                             | 无（不适用）         |
+| `dialog`                        | 初始化 dialog own scope                                                                                                                                                                                             | dialog host/renderer 在每次打开时创建 `SurfaceRuntime` + surface scope               | `isolate?: boolean`  |
+| `drawer`                        | 初始化 drawer own scope                                                                                                                                                                                             | 与 dialog 相同，共用 `SurfaceRuntime`/`SurfaceStore` 模型，`kind: 'drawer'`          | `isolate?: boolean`  |
+| fragment `render({ bindings })` | 创建 fragment child scope                                                                                                                                                                                           | `RenderNodes` 在收到 `options.bindings` 时创建 child scope；不由 `NodeRenderer` 创建 | `isolate?: boolean`  |
+| table row                       | 隔离 row scope，经 `createItemScope` 统一构造；payload 含 expanded record fields + `$slot: { record, index }` locals 帧，`record` 和 `index` 不暴露在顶层，可再增加 `$slot.rowKey`/`$slot.viewIndex`/`rowData` 投影 | table renderer 在每行渲染时创建；默认 `isolate: true`                                | 默认 `isolate: true` |
+| loop item                       | 继承 parent lexical scope，叠加 item-local bindings（loop/tabs 为 fragment scope + `$slot.{item,index,key}` locals 帧，不建真 store；list/cards 走 `createItemScope` 真 scope 缓存）                                | loop renderer 在每项渲染时创建；默认非隔离                                           | 无（不适用）         |
 
 这些 owner 规则与 `docs/architecture/renderer-runtime.md` 的"Execution Boundary Ownership Matrix"保持一致：creator-owned boundaries 只由具体创建者创建和发布，不经过 `NodeRenderer` 通用层。
 

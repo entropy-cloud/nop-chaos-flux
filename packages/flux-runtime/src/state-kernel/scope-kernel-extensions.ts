@@ -36,9 +36,11 @@ export interface ScopeKernelView extends ScopeRef {
   ): (() => void) | undefined;
   /**
    * WI12 unified subscription entry (D-1): dependency-hit subscription with
-   * optional entry-level ignore-roots. Always present on runtime scopes; the
-   * kernel-less store form is handled inside the state-kernel-internal
-   * subscriber module.
+   * optional entry-level ignore-roots. Always present on runtime scopes; all
+   * store forms present the kernel internal change channel (WI9 D-3 single
+   * form — store-backed stores expose their gated `subscribe` backplane as
+   * the store-level change channel), resolved inside
+   * `scope-subscribe-deps.ts`.
    */
   subscribeDeps(options: SubscribeScopeDepsOptions, listener: (change: ScopeChange) => void): () => void;
   /**

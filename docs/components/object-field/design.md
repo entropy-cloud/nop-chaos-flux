@@ -46,7 +46,7 @@ interface ObjectFieldSchema extends BoundFieldSchemaBase {
 ## 7. 运行期状态归属
 
 - 字段值归父表单（`parentForm.values[name]`）或 scope owner（无 form 时）。
-- 子字段归属投影子表单（`createProjectedInlineForm({ parentForm, ownerRootPath: name, prefixPath: name + '.' })`）；无 form 时投影子 scope（`createProjectedOwnerScope`，路径 `${parentScope.path}.${name}`）。
+- 子字段归属投影子表单（`createProjectedFormStore` + `createProjectedFormRuntime`，WI3 后的投影子表单构造；legacy `createProjectedInlineForm` 包装已随 WI3 并入）；无 form 时投影子 scope（`projectOwnerScope`，form-advanced 侧对 state-kernel ProjectedScope 内部 `project()` 扩展的类型映射适配，路径 `${parentScope.path}.${name}`）。
 - `transformIn` 异步转换有 AbortController 防护（实例级 sequence，避免多实例互相干扰）。
 
 ## 8. 事件、动作与组件句柄能力
@@ -68,7 +68,7 @@ interface ObjectFieldSchema extends BoundFieldSchemaBase {
 ## 11. 实现拆分建议
 
 - **渲染层**：`ObjectFieldRenderer` 负责投影上下文组装与写回编排。
-- **投影机制**：`projected-owner-scope.ts`（子 scope）与 `createProjectedInlineForm`（子 form）为公共 helper，复合字段族共享，不重复实现。
+- **投影机制**：kernel ProjectedScope 统一实现（`packages/flux-runtime/src/state-kernel/projected-scope.ts`，内部 `project()` 扩展）+ form-advanced 侧 `projected-scope.ts`/`detail-view/projected-form-runtime.ts` 适配（子 scope / 子 form），复合字段族共享，不重复实现。
 - **值适配**：transformIn/transformOut 执行与 stale 抑制为独立逻辑（object-field.tsx:32-55, 175-180, 280-321），可抽 pure helper 沉淀。
 - 复杂度上升后适合抽取 local controller hook（参考 `docs/references/renderer-implementation-guidelines.md`）。
 
