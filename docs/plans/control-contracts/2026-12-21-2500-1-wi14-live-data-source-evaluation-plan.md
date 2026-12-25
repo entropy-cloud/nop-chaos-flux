@@ -49,7 +49,7 @@ verify: [anchors, guide, docs, format]
 
 - Type: `verification or audit work`（docs-only LiveDataSource 评估材料与 owner 文档）
 - Owner Docs: `docs/architecture/api-data-source.md`、`docs/architecture/renderer-env.md`、`docs/components/data-source/design.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 执行。
 
 ## Human Approval Gate (M4 人工裁定 / 业务范围)
 

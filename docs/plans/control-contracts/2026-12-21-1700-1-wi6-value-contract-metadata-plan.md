@@ -51,7 +51,7 @@ verify: [typecheck-affected, build-affected, lint, tests, anchors, guide-audit, 
 
 - Type: `architecture change`（RendererDefinition 静态契约元数据扩展；纯声明式，无运行时行为变更）
 - Owner Docs: `docs/architecture/capability-contract-model.md`、`docs/architecture/value-adaptation-and-detail-field.md`、`docs/components/date-range/design.md`、`docs/components/select/design.md`、`docs/components/input-file/design.md`、`docs/components/input-image/design.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 与 `docs/context/ai-autonomy-policy.md`（flux-core/RendererDefinition fields plan-first，已由本 plan + 独立 review 满足）执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 与 `docs/context/ai-autonomy-policy.md`（flux-core/RendererDefinition fields plan-first，已由本 plan + 独立 review 满足）执行。
 
 ## Infrastructure And Config Prereqs
 

@@ -36,7 +36,7 @@ verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests]
 
 - Type: `implementation-only change` (test infrastructure hardening)
 - Owner Docs: `docs/references/e2e-test-diagnostic-guide.md`, `docs/logs/` (decision entry at closure)
-- Skill Selection Basis: `Skill: none` — plan format per `docs/guides/plan-authoring-and-execution.md`; no reusable repo skill covers port derivation or fs-retry.
+- Skill Selection Basis: `Skill: none` — plan format per `docs/age-guides/plan-authoring-and-execution.md`; no reusable repo skill covers port derivation or fs-retry.
 
 ## Infrastructure And Config Prereqs
 

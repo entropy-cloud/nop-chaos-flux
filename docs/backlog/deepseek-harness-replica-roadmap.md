@@ -65,4 +65,4 @@ flowchart LR
 
 ## Rule
 
-按 `docs/backlog/00-roadmap-authoring-guide.md` 执行：AI 依序取 `todo` 项起草 plan（`docs/guides/plan-authoring-and-execution.md` ledger 格式），独立 draft review 通过后转 `planned`，closure audit 通过后置 `done`。
+按 `docs/backlog/00-roadmap-authoring-guide.md` 执行：AI 依序取 `todo` 项起草 plan（`docs/age-guides/plan-authoring-and-execution.md` ledger 格式），独立 draft review 通过后转 `planned`，closure audit 通过后置 `done`。

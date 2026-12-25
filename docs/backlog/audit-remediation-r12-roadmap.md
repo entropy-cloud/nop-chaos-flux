@@ -55,7 +55,7 @@
 | MA3.1–MA3.2 | `docs/architecture/styling-system.md`, 复刻页 owner docs                             | M0                             | `ui-ux-audit-prompt.md`                                 |
 | MA3.3       | `docs/audits/component-audit-checklist.md`                                           | M0                             | `complex-component-display-operability-audit-prompt.md` |
 | MR1.0/R\*   | 按 finding 归属                                                                      | MA1._ + MA2._ + MA3.\*         | —                                                       |
-| MV/MG       | `docs/guides/roadmap-goal-execution.md`                                              | MR0.1 + MR1.0 + R1..Rn 全 done | —                                                       |
+| MV/MG       | `docs/age-guides/roadmap-goal-execution.md`                                          | MR0.1 + MR1.0 + R1..Rn 全 done | —                                                       |
 
 ## Work Item Details
 

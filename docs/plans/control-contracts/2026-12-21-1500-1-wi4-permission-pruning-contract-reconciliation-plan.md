@@ -53,7 +53,7 @@ verify: [anchors, guide-audit, docs-garbled]
 
 - Type: `verification or audit work`（权限契约文档对账，docs-only；只写裁定的契约文档，不动 enforcement）
 - Owner Docs: `docs/architecture/security-design-requirements.md`、`docs/architecture/flux-page-dict-loading-and-precompile.md`、`docs/architecture/node-level-compile-time-transforms.md`、`docs/architecture/renderer-env.md`、`flux-guide/11-host-integration.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 执行。
 
 ## Infrastructure And Config Prereqs
 

@@ -64,7 +64,7 @@ verify: [anchors, guide, docs, format]
 
 - Type: `verification or audit work`（合并决策记录 + type alias 裁定材料，docs-only）
 - Owner Docs: `docs/components/amis-baseline-matrix.md`、`docs/references/flux-json-conventions.md`、`docs/architecture/release-strategy-decision.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 执行。
 
 ## Human Approval Gate (M5 业务/架构人工裁定)
 

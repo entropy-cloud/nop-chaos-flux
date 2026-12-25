@@ -53,7 +53,7 @@
 
 ## plans 抽样结果
 
-已读取/抽样：`docs/guides/plan-authoring-and-execution.md`、`docs/plans/431-deep-audit-2026-05-23-maintenance-surface-remediation-plan.md`、`docs/plans/435-open-ended-adversarial-review-2026-05-23-spreadsheet-search-host-contract-plan.md`、`docs/plans/430-eliminate-hardcoded-type-dispatch-plan.md`、`docs/plans/424-deep-audit-2026-05-20-remediation-routing-plan.md`。
+已读取/抽样：`docs/age-guides/plan-authoring-and-execution.md`、`docs/plans/431-deep-audit-2026-05-23-maintenance-surface-remediation-plan.md`、`docs/plans/435-open-ended-adversarial-review-2026-05-23-spreadsheet-search-host-contract-plan.md`、`docs/plans/430-eliminate-hardcoded-type-dispatch-plan.md`、`docs/plans/424-deep-audit-2026-05-20-remediation-routing-plan.md`。
 
 结果：active plans glob 中当前计划大多为 `Plan Status: completed`；除模板 guide 外的 plan 文件未发现未勾选 checklist；抽样计划的 status、phase/workstream status、closure gates 在文本层面基本一致；未在本轮抽样中确认新的计划状态失真。
 
@@ -171,7 +171,7 @@
 - **风险**: 维护者按 active owner doc 追加 Flow Designer snapshot、dialogs region 或 canvas bridge 回归测试时会落到已删除路径，削弱 plan 431 测试拆分后的 owner boundary，并使文档继续暗示旧“大杂烩 shell test”仍是当前验证入口。
 - **建议**: 将所有 `designer-page-shell.test.tsx` 引用改为拆分后的 focused tests；`dialogs` region 证明指向 `designer-page-rendering.test.tsx`，失败/submitAction 证明指向 `designer-page-failures.test.tsx`，statusPath 证明指向 `designer-page-status.test.tsx`，canvas bridge 证明优先指向 `canvas-bridge.test.tsx` / `index.xyflow.test.tsx`。
 - **误报排除**: 这不是重复报告 `[维度16-02]` 的 active-doc anchor gate 覆盖面问题；本条聚焦的是 plan 431 完成测试拆分后，Flow Designer owner docs 内部仍混用新旧测试 owner 路径。live `packages/flow-designer-renderers/src/*.test.tsx` 存在拆分后的替代测试，旧 shell test 不存在。
-- **参考文档**: `docs/plans/431-deep-audit-2026-05-23-maintenance-surface-remediation-plan.md`; `docs/guides/plan-authoring-and-execution.md`; `docs/architecture/flow-designer/collaboration.md`
+- **参考文档**: `docs/plans/431-deep-audit-2026-05-23-maintenance-surface-remediation-plan.md`; `docs/age-guides/plan-authoring-and-execution.md`; `docs/architecture/flow-designer/collaboration.md`
 - **复核状态**: 未复核
 
 ### [维度16-05] `package-splitting-strategy.md` 仍把已完成的 form-advanced 拆包写成未执行迁移路线
@@ -208,7 +208,7 @@
 - **风险**: 新组件或复合字段维护者会把已完成迁移误读为待执行计划，继续按旧步骤复制/移动模块，或误判 `flux-renderers-form` 与 `flux-renderers-form-advanced` 的当前 owner 边界。该文件还承担包归属决策入口，状态漂移会放大到后续组件落点判断。
 - **建议**: 将 Phase 3 改为 completed/current baseline：保留当前 `form-advanced → form` 依赖方向、实际注册 renderer 清单和维护判据；把历史迁移步骤移入 archive/历史计划引用，或明确标为已完成历史，不再以 unchecked migration route 形式出现在 active strategy 主路径。
 - **误报排除**: 这不是要求回写普通历史 completed plan；问题位于 active component strategy owner doc，而不是 `docs/archive/plans/113-...`。live package、package manifest 和 root registry 已证明 Phase 3 不再是待执行状态。
-- **参考文档**: `docs/components/index.md`; `docs/guides/plan-authoring-and-execution.md`; `docs/references/maintenance-checklist.md`
+- **参考文档**: `docs/components/index.md`; `docs/age-guides/plan-authoring-and-execution.md`; `docs/references/maintenance-checklist.md`
 - **复核状态**: 未复核
 
 ## 深挖第 4 轮追加
@@ -259,6 +259,7 @@
 
 - **文件+行号**: `docs/components/roadmap.md:79-101,154-157`; `docs/components/index.md:356-380`; `packages/flux-renderers-form/src/renderers/input.tsx:176-183`; `packages/flux-renderers-form/src/definitions.ts:14-18`
 - **证据片段**:
+
   ```md
   ### 3. 已文档化且当前尚未实现的 retained renderer
 
@@ -266,9 +267,11 @@
 
   - `input-number`
   ```
+
   ```md
   - 继续实现并验证当前已文档化但尚未实现的 retained renderer，优先顺序建议：... `input-number`、日期时间 family。
   ```
+
   ```ts
   {
     type: 'input-number',
@@ -279,6 +282,7 @@
     component: InputNumberRenderer,
   }
   ```
+
 - **严重程度**: P2
 - **现状**: `input-number` 已在 `flux-renderers-form` 注册并进入 `formRendererDefinitions`，且已有 `docs/components/input-number/design.md`、`example.json` 和 focused tests；但 active 组件导航/roadmap 仍把它放在“已文档化且当前尚未实现”的 retained renderer 队列，并在 P1 优先级中建议继续实现。
 - **风险**: 组件规划入口会误导维护者把已完成 renderer 当成待实现项，影响后续排期、manifest/status 维护和 AMIS retained baseline 判断；也会降低 `docs/components/index.md` / `roadmap.md` 作为 owner docs 的可信度。
@@ -369,7 +373,7 @@
 - **风险**: 包归属决策入口同时表达“已是最终结构”和“尚待创建”，会误导新 retained renderer 的落点判断；维护者可能把 wave 1/2 组件放到不存在包，或误判 workspace 已经具备这些拆分边界。
 - **建议**: 将 §2 标注为“target/future package structure”，并在当前 baseline 中明确 live packages 仅包含 `flux-renderers-basic/form/form-advanced/data/...`；Phase 1/2 保留为 future route，直到对应 package 真正创建后再改为 current baseline。
 - **误报排除**: 这不是重复 `[维度16-05]` 的 form-advanced Phase 3 已完成问题；本条聚焦尚未存在的 `flux-renderers-content` / `flux-renderers-layout` 被写入“最终包结构”的 current-vs-future 状态漂移。
-- **参考文档**: `docs/components/index.md`; `docs/components/roadmap.md`; `docs/guides/plan-authoring-and-execution.md`
+- **参考文档**: `docs/components/index.md`; `docs/components/roadmap.md`; `docs/age-guides/plan-authoring-and-execution.md`
 - **复核状态**: 未复核
 
 ## 深挖第 7 轮追加
@@ -544,6 +548,7 @@
 
 - **文件+行号**: `docs/architecture/renderer-runtime.md:438-442`; `packages/flux-renderers-basic/src/basic-renderer-definitions.ts:341-372`; `packages/flux-renderers-data/src/data-renderer-definitions.ts:100-108,192-220,313-324`; `packages/flux-code-editor/src/code-editor-renderer.tsx:207-313`
 - **证据片段**:
+
   ```md
   Current implementation baseline:
 
@@ -551,6 +556,7 @@
   - `packages/flux-core/src/types/renderer-authoring-contract.ts` ...
   - current pilot metadata is wired for `button`, `form`, `crud`, and `designer-page`
   ```
+
   ```ts
   type: 'tabs',
   propContracts: { orientation: ..., variant: ... },
@@ -559,12 +565,14 @@
     { handle: 'getValue', ... },
   ]
   ```
+
   ```ts
   type: 'chart',
   componentCapabilityContracts: [
     { handle: 'resize', ... },
   ]
   ```
+
   ```ts
   export const codeEditorRendererDefinition: RendererDefinition = {
     type: 'code-editor',
@@ -573,6 +581,7 @@
     eventContracts: { ... },
   }
   ```
+
 - **严重程度**: P2
 - **现状**: `renderer-runtime.md` 的 “Current implementation baseline” 仍把 renderer static metadata pilot 限定为 `button`、`form`、`crud`、`designer-page` 四个；但 live code 已在 `tabs`、`table`、`chart`、`code-editor` 等 renderer definition 上发布 `propContracts` / `eventContracts` / `componentCapabilityContracts`。
 - **风险**: 架构 owner doc 会误导维护者认为当前 metadata 仍只有早期四个 pilot，导致 authoring discovery、capability contract、组件设计文档同步时漏看已扩展的正式 metadata 面；后续审计或补齐工作也可能重复规划已落地的 renderer metadata。
@@ -587,6 +596,7 @@
 
 - **文件+行号**: `docs/components/package-splitting-strategy.md:595-608`; `packages/flux-renderers-basic/package.json:15-28`; `packages/flux-renderers-form/package.json:24-43`; `packages/flux-renderers-data/package.json:15-37`; `packages/flux-renderers-form-advanced/package.json:15-39`
 - **证据片段**:
+
   ```md
   包依赖 → | flux-core | flux-formula | flux-runtime | ...
   basic | x | x | x |
@@ -596,6 +606,7 @@
 
   - `x` = 有直接运行时 import 依赖。
   ```
+
   ```json
   "dependencies": {
     "@nop-chaos/flux-core": "workspace:*",
@@ -604,6 +615,7 @@
     "@nop-chaos/ui": "workspace:*"
   }
   ```
+
 - **严重程度**: P2
 - **现状**: active component owner doc 明确说矩阵中的 `x` 表示“有直接运行时 import 依赖”，但 live manifests 中 `basic` / `form` / `data` 的 runtime dependencies 并不包含 `flux-formula`、`flux-runtime`，`form` 也不包含 `flux-renderers-basic`。这些包里相关 imports 多数只出现在 tests/test-support，对应 manifest 也放在 `devDependencies`。同时 `form-advanced` 文档矩阵声称依赖 `flux-runtime`，live manifest 只把它放在 `devDependencies`，且源码存在非测试主路径 import，这一点已由其他维度作为 manifest 问题覆盖；本条聚焦 active owner doc 的依赖拓扑 truth table 本身不可信。
 - **风险**: 该文档是组件包归属和拆包边界入口；维护者按矩阵判断运行时依赖方向时，会误以为多个 renderer 包允许直接依赖 runtime/formula/basic，可能引入错误 package dependency、放宽边界审查，或在修 manifest 时被文档反向误导。

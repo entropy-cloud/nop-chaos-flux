@@ -170,7 +170,7 @@ R1 初稿曾声称"本表建门禁、arm2 只发现实例"——独立审查判�
 
 ### D 组：对外基线裁定（decision-only ×4，线性）
 
-> 四项裁定各自拥有独立 owner doc 与结果面，故各自成项（依 `docs/guides/plan-authoring-and-execution.md:62` Rule 22）。每项均为轻量 decision-only plan。
+> 四项裁定各自拥有独立 owner doc 与结果面，故各自成项（依 `docs/age-guides/plan-authoring-and-execution.md:62` Rule 22）。每项均为轻量 decision-only plan。
 
 - **PH-12 发布策略裁定**：43 包统一 `0.1.0` + 无 `.changeset` 的处置；先核验发布通道（npm scope / `publishConfig` / 凭据）实际状态。
 - **PH-13 schema 演进裁定**：schema 版本字段 + 旧 schema 兼容/迁移 hook 契约（现状仅 `flux-print-core` 有 `schemaVersion`）。

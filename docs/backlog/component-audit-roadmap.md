@@ -82,7 +82,7 @@
 
 1. **审计产出**：18 维核对 + 每组件审计卡（P0/P1/P2/P3 裁决留痕），所有发现带 `文件:行` 证据。
 2. **自动修复范围**：P0/P1 由执行 agent 在**同一个 plan 内**自动修复（不等批量、不推给 CR）；P2 若修复成本低（约 15 分钟内）也当场修复，否则记入审计卡 backlog 并由 CR 自动处理；P3 仅记录。
-3. **Test-first 纪律**：每个缺陷先写复现/回归测试（断言正确行为，非仅 not-throw），再实现修复；契约/公共层修复必须 "Must automate"（先写失败测试再实现，见 `docs/guides/plan-authoring-and-execution.md` Test Strategy 与 AGENTS.md Bug Fix Test Coverage Rule）。
+3. **Test-first 纪律**：每个缺陷先写复现/回归测试（断言正确行为，非仅 not-throw），再实现修复；契约/公共层修复必须 "Must automate"（先写失败测试再实现，见 `docs/age-guides/plan-authoring-and-execution.md` Test Strategy 与 AGENTS.md Bug Fix Test Coverage Rule）。
 4. **验证门禁**：每次修复后运行受影响包的 `pnpm --filter <pkg> typecheck/build/lint/test`；DOM/选择器契约变更追加 focused 契约测试与 e2e；全部通过才继续下一个发现。
 5. **审计卡更新**：修复后卡内发现标 `fixed` + 引用 commit/plan；卡状态流转 `open → fixing → fixed-pending-closure → closed`（P0/P1 未清零不得 `closed`）。
 6. **Closure 门禁**：work item 完成时由**独立子 agent**（fresh session）跑 closure audit；pass 后 roadmap 标 `done` 并按 `fix(component-audit): <description>` 提交。
@@ -225,7 +225,7 @@ graph LR
 - work item = 一个 plan；组件族为 plan 单位、组件为审计卡单位（组件级微 plan 是反模式，但若 work item 超单 plan 收口能力，C0 后人工确认拆分）。
 - 审计记录写入 `docs/audits/per-component/`，本文件只维护 Work Item Status 与组件清单，不维护第二动态块。
 - AI 不重排既有 work item 的优先级；**共性问题驱动的 `CX-n` 插入（或合并进现有同类项，CR 除外）是唯一允许的新增 work item 路径**（见「自动修复机制」§7），非共性问题不得新增；结构性重构（公共 API、包边界、编译期机制）插入后执行前需人工确认。
-- 变更策略：每个 C 阶段 plan 遵循 `docs/guides/plan-authoring-and-execution.md`，Test Strategy 至少 "Should have tests"；契约/公共层修复必须 "Must automate"（先写失败测试再实现）。
+- 变更策略：每个 C 阶段 plan 遵循 `docs/age-guides/plan-authoring-and-execution.md`，Test Strategy 至少 "Should have tests"；契约/公共层修复必须 "Must automate"（先写失败测试再实现）。
 - **自动修复不可豁免**：P0/P1 必须同 plan 内修复（见「自动修复机制」），仅当缺陷依赖未落地的跨 plan 机制（如 08-02 nested-schema 机制）时可在卡内标记「机制落地后复验」并延期。
 
 ## 扫描发现路由登记（multi-audit R1，2026-08-05）

@@ -2,7 +2,8 @@
 status: active
 mission: style-system-refactor
 work-item: M2-WI19
-verify: [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
+verify:
+  [plan-status, typecheck, build, lint, test-scripts, affected-tests, style-ratchet, visual-compare]
 ---
 
 # M2-WI19 小型页面批次 skin 迁移（stripe / bisheng / cal / antdpro / playground shell）
@@ -124,7 +125,7 @@ Exit Criteria:
 
 ## Closure Process
 
-- (Decision) 执行分工：本计划由**独立 executor subagent**执行（读计划 + owner docs，不携带起草对话）；关闭由**独立 closure auditor subagent**（≠ executor、≠ drafter）按 Fresh Context 三件套（计划 + diff 摘要 + 验证输出）审计并写 `## Closure` accepted receipt；coordinator 在 audit 通过后 tick roadmap WI19 复选框（唯一 roadmap 写入）。dispatch/receipt 行按 `docs/guides/plan-authoring-and-execution.md` receipt 语法落盘，`plan-status --check` 干净后才算收口。
+- (Decision) 执行分工：本计划由**独立 executor subagent**执行（读计划 + owner docs，不携带起草对话）；关闭由**独立 closure auditor subagent**（≠ executor、≠ drafter）按 Fresh Context 三件套（计划 + diff 摘要 + 验证输出）审计并写 `## Closure` accepted receipt；coordinator 在 audit 通过后 tick roadmap WI19 复选框（唯一 roadmap 写入）。dispatch/receipt 行按 `docs/age-guides/plan-authoring-and-execution.md` receipt 语法落盘，`plan-status --check` 干净后才算收口。
 - (Decision) Closure note（coordinator 执行）：若关闭时实测 unlayered 收缩与 WI20（notion/landing/airtable）或 WI23（pih + styles-theme-utilities）scope 行的计数文字出现漂移，coordinator 负责在 roadmap WI20/WI23 scope 文本做计数对齐（不改 scope 边界，只对齐数字）；M2 头部 "最后更新" 行与目标终态实测数同步。
 
 ## Draft Review Record

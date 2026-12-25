@@ -52,7 +52,7 @@
 
 ### Roadmap 规范（必需）
 - `docs/backlog/00-roadmap-authoring-guide.md`（roadmap 术语、结构、编写规则、反模式、Closed Loop）
-- `docs/guides/plan-authoring-and-execution.md`（plan 格式、状态、关闭契约）
+- `docs/age-guides/plan-authoring-and-execution.md`（plan 格式、状态、关闭契约）
 - `docs/audits/00-audit-execution-guide.md`（三个默认审计、审计对象与风格）
 - 现有 mission 配置范例（`docs/archive/missions-2026-11-22/components.json`、`docs/archive/missions-2026-11-22/scheduling.json`）
 
@@ -545,7 +545,7 @@ MR1-MR3 的修复工作项在 roadmap 设计时无法穷举——它们取决于
   "description": "nop-chaos-flux 全面审计与 P0/P1 彻底修复（流水线模式：P0 即时止血 + P1 维度内批量修复）。基于已有 25+ skill + 残留风险新维度 + 审计工具脚本，代码变更已授权（公共导出面除外）。",
   "roadmapPath": "docs/backlog/audit-remediation-roadmap.md",
   "plansDir": "docs/plans",
-  "planGuide": "docs/guides/plan-authoring-and-execution.md",
+  "planGuide": "docs/age-guides/plan-authoring-and-execution.md",
   "auditsDir": "docs/audits",
   "contextDir": "docs/context",
   "moduleDir": ".",

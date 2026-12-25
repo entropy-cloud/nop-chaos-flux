@@ -49,7 +49,7 @@ verify: [typecheck, build, lint, test]
 
 - Type: `architecture change`
 - Owner Docs: `docs/architecture/state-management-kernel.md`（§2.2 ScopeView 三概念、§3 store 映射表、Cross-Cutting 禁止事项）；`docs/roadmaps/state-management-kernel-roadmap.md`（WI3 定义 + Cross-Cutting）
-- Skill Selection Basis: 计划起草按 `docs/guides/plan-authoring-and-execution.md`（格式权威）；执行时 `Skill: none`（无匹配可复用 skill；git 提交阶段如适用再按 `.agents/skills/nop-git/SKILL.md`）
+- Skill Selection Basis: 计划起草按 `docs/age-guides/plan-authoring-and-execution.md`（格式权威）；执行时 `Skill: none`（无匹配可复用 skill；git 提交阶段如适用再按 `.agents/skills/nop-git/SKILL.md`）
 
 ## Infrastructure And Config Prereqs
 

@@ -58,7 +58,7 @@ verify: [anchors, guide, docs, format]
 
 - Type: `verification or audit work`（Table 企业契约裁定材料 + owner docs，docs-only）
 - Owner Docs: `docs/components/table/design.md`、`docs/components/crud/design.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 执行。
 
 ## Human Approval Gate (M5 企业契约/业务范围)
 

@@ -3,7 +3,7 @@
   "description": "nop-chaos-flux 第三轮全面审计与 P0/P1 修复（漂移+新增面审计；MA1 多维深度 + MA2 开放式对抗 + MA3 复杂页面 UI/UX A-O 首轮全量应用）。P0 即时通道 + P1 维度内批量。保护区代码变更已授权（ui/src/index.ts 导出面变更需 plan 内给出理由）。在飞 WIP 面避让。",
   "roadmapPath": "docs/backlog/audit-remediation-r3-roadmap.md",
   "plansDir": "docs/plans",
-  "planGuide": "docs/guides/plan-authoring-and-execution.md",
+  "planGuide": "docs/age-guides/plan-authoring-and-execution.md",
   "auditsDir": "docs/audits",
   "contextDir": "docs/context",
   "moduleDir": ".",

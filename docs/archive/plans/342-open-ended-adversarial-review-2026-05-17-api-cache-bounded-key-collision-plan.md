@@ -3,7 +3,7 @@
 > Plan Status: completed
 > Last Reviewed: 2026-05-17
 > Source: `docs/analysis/2026-05-17-open-ended-adversarial-review-01/round-02.md` (Finding 3)
-> Related: `docs/guides/plan-authoring-and-execution.md`, `docs/plans/330-deep-audit-2026-05-16-runtime-api-cache-identity-plan.md`, `docs/architecture/api-data-source.md`
+> Related: `docs/age-guides/plan-authoring-and-execution.md`, `docs/plans/330-deep-audit-2026-05-16-runtime-api-cache-identity-plan.md`, `docs/architecture/api-data-source.md`
 
 ## Purpose
 

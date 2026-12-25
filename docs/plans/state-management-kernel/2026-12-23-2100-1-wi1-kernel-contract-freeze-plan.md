@@ -40,7 +40,7 @@ verify: [typecheck, build, lint]
 
 - Type: `app-layer design change`（契约冻结，仅类型面 + 文档）
 - Owner Docs: `docs/architecture/state-management-kernel.md`（§2.1–§2.6 契约与本文类型签名一致性）
-- Skill Selection Basis: `docs/guides/plan-authoring-and-execution.md`（本格式）；无其它可复用 skill 适用。
+- Skill Selection Basis: `docs/age-guides/plan-authoring-and-execution.md`（本格式）；无其它可复用 skill 适用。
 
 ## Infrastructure And Config Prereqs
 

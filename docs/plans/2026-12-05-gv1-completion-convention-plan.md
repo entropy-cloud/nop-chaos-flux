@@ -39,7 +39,7 @@ verify: [scan, list, uf, knip, scripts, check]
 ## Task Route
 
 - Type: `implementation-only change`（docs + 编排工具层，无产品行为面）
-- Owner Docs: `docs/guides/plan-authoring-and-execution.md`（guide 落字点）· `docs/backlog/architecture-governance-roadmap.md`（GV-1 条目）· `docs/context/ai-autonomy-policy.md`
+- Owner Docs: `docs/age-guides/plan-authoring-and-execution.md`（guide 落字点）· `docs/backlog/architecture-governance-roadmap.md`（GV-1 条目）· `docs/context/ai-autonomy-policy.md`
 - Skill Selection Basis: `Skill: none`（编排簿记清理，无可复用技能面）
 
 ## Infrastructure And Config Prereqs
@@ -49,7 +49,7 @@ verify: [scan, list, uf, knip, scripts, check]
 
 ## Phase 1 — 完成态约定归一落字（guide + 工具层）
 
-Targets: `docs/guides/plan-authoring-and-execution.md`, `tools/plan-status.mjs`
+Targets: `docs/age-guides/plan-authoring-and-execution.md`, `tools/plan-status.mjs`
 Skill: none
 
 - [x] Add（Decision）：guide §Frontmatter Field Table `status` 行与 §Status Flow 各追加完成态归一裁决段——唯一合法完成态 = ledger 派生（active + Closure accepted 收据 + 计数域全勾 + verify pass 线）；frontmatter `completed` 永不写入；pre-ledger 无 frontmatter 计划为只读存档（不追溯改造、不允许新增）；发现非法 `status: completed` 实例即按语义归位（closure 已 accepted → `active`；实质闭口但收据语法缺记 → 补做独立 closure audit 后 `active`；等待外部人工输入 → `held` + hold 理由）。
@@ -128,7 +128,7 @@ Exit Criteria:
 - pass check gv1-coord-20261205-check exit=0 payload=f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d
   - de-export 修复后全链复跑 exit 0（224s，`_tmp/gv1-2026-12-05/full-check-rerun.log`）；payload=交付快照（base bde48598b，11 文件）
 
-- payload f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d base=bde48598be4293674b51633ed4c87b960da0011c paths=["docs/backlog/architecture-governance-roadmap.md","docs/guides/plan-authoring-and-execution.md","docs/logs/2026/12-05.md","docs/plans/2026-11-23-e3-batch-migration-wave12-plan.md","docs/plans/2026-11-24-e3-batch-migration-wave13-plan.md","docs/plans/2026-11-30-wt10-visual-parity-polish-plan.md","docs/plans/2026-12-05-gv1-completion-convention-plan.md","docs/plans/flux-delivery-hardening/2026-12-01-flux-upgrade-impact-plan.md","knip.json","packages/nop-debugger/src/panel/event-groups.ts","tools/plan-status.mjs"]
+- payload f5c76fbe125f49dfc764e63f0fb2916245f49ae7dd059bdb77628372ed7bfa9d base=bde48598be4293674b51633ed4c87b960da0011c paths=["docs/backlog/architecture-governance-roadmap.md","docs/age-guides/plan-authoring-and-execution.md","docs/logs/2026/12-05.md","docs/plans/2026-11-23-e3-batch-migration-wave12-plan.md","docs/plans/2026-11-24-e3-batch-migration-wave13-plan.md","docs/plans/2026-11-30-wt10-visual-parity-polish-plan.md","docs/plans/2026-12-05-gv1-completion-convention-plan.md","docs/plans/flux-delivery-hardening/2026-12-01-flux-upgrade-impact-plan.md","knip.json","packages/nop-debugger/src/panel/event-groups.ts","tools/plan-status.mjs"]
 
 ## Closure
 

@@ -62,7 +62,7 @@ verify: [anchors, guide, docs, format]
 
 - Type: `verification or audit work`（安全领域能力归属裁定材料与 owner 文档，docs-only）
 - Owner Docs: `docs/architecture/security-design-requirements.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 与 `docs/context/ai-autonomy-policy.md`（Auth/security ask-first，docs-only scope）执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 与 `docs/context/ai-autonomy-policy.md`（Auth/security ask-first，docs-only scope）执行。
 
 ## Infrastructure And Config Prereqs
 

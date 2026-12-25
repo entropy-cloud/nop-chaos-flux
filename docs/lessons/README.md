@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Writing convention and structure: follow `docs/guides/lesson-note.md`.
+Writing convention and structure: follow `docs/age-guides/lesson-note.md`.
 
 This directory records detailed development lessons that are worth preserving beyond a daily log.
 
@@ -38,7 +38,7 @@ Examples:
 
 ## Recommended Sections
 
-See `docs/guides/lesson-note.md` for the full writing guide (value criteria, the detailed and compact registers, promotion ladder, anti-patterns). The common section spine of the detailed register: Problem Context / Initial Judgment / Why It Looked Plausible / Why It Was Wrong / Decisive Evidence / Correct Decision Rule / Preventive Checklist / Related Files / Docs — pick the sections that fit the case.
+See `docs/age-guides/lesson-note.md` for the full writing guide (value criteria, the detailed and compact registers, promotion ladder, anti-patterns). The common section spine of the detailed register: Problem Context / Initial Judgment / Why It Looked Plausible / Why It Was Wrong / Decisive Evidence / Correct Decision Rule / Preventive Checklist / Related Files / Docs — pick the sections that fit the case.
 
 ## Index
 

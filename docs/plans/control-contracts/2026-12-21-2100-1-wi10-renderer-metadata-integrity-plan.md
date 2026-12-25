@@ -49,7 +49,7 @@ verify: [tc, build, metadata, registry, scripts, format, lint, anchors, guide, d
 
 - Type: `architecture change`（RendererDefinition 静态元数据字段扩展 + 完整性门禁 + 元数据补齐；无行为变更）
 - Owner Docs: `docs/architecture/capability-contract-model.md`、`docs/references/renderer-interfaces.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 与 `docs/context/ai-autonomy-policy.md`（Renderer definition fields / flux-core `plan-first`，经本 plan + 独立 review 满足）执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 与 `docs/context/ai-autonomy-policy.md`（Renderer definition fields / flux-core `plan-first`，经本 plan + 独立 review 满足）执行。
 
 ## Infrastructure And Config Prereqs
 

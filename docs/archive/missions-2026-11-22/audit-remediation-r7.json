@@ -3,7 +3,7 @@
   "description": "nop-chaos-flux 第七轮差异化审计-修复闭环（arm7）：r6 后增量代码深审 + arm6 R1-R6 修复复核 + 高残留包簇 fresh 深挖 + 开放式对抗审计 + 46 个从未逐页走查复杂页 UI/UX A-O 审计；P0 即时通道 + P1 批量先红后绿修复。保护区全量授权（见 docs/skills/audit-remediation-roadmap-authoring-prompt.md）。",
   "roadmapPath": "docs/backlog/audit-remediation-r7-roadmap.md",
   "plansDir": "docs/plans",
-  "planGuide": "docs/guides/plan-authoring-and-execution.md",
+  "planGuide": "docs/age-guides/plan-authoring-and-execution.md",
   "auditsDir": "docs/audits",
   "contextDir": "docs/context",
   "moduleDir": ".",

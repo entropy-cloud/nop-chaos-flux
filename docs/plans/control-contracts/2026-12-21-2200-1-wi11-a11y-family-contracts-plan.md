@@ -62,7 +62,7 @@ verify: [anchors, guide, docs, format, focus]
 
 - Type: `verification or audit work`（docs-only 逐族 a11y 契约文档化）
 - Owner Docs: `docs/testing/wcag-2.1-aa-baseline.md`、`docs/testing/focus-management-ledger.md`、`docs/references/ui-interaction-review-checklist.md`、新建 `docs/testing/a11y-family-contracts.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 执行。
 
 ## Infrastructure And Config Prereqs
 

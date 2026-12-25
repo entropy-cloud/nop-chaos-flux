@@ -8,7 +8,7 @@ verify: [vocab, scripts, format, lint, anchors, guide, docs]
 # 2026-12-21 WI9 命名词汇机器门禁计划
 
 > Source: `docs/roadmaps/control-contracts-roadmap.md` M2-WI9
-> Related: `docs/references/naming-conventions.md`、`docs/architecture/variant-vocabulary.md`、`docs/components/index.md` §标准名称速查、`docs/guides/plan-authoring-and-execution.md`
+> Related: `docs/references/naming-conventions.md`、`docs/architecture/variant-vocabulary.md`、`docs/components/index.md` §标准名称速查、`docs/age-guides/plan-authoring-and-execution.md`
 
 ## Current Baseline
 
@@ -49,7 +49,7 @@ verify: [vocab, scripts, format, lint, anchors, guide, docs]
 
 - Type: `verification or audit work`（规范文档合并 + 新静态门禁/基线与脚本测试，不改产品代码）
 - Owner Docs: `docs/references/widget-vocabulary.md`（新规范页）、`docs/references/naming-conventions.md`、`docs/architecture/variant-vocabulary.md`、`docs/components/index.md`、`flux-guide/README.md`（仅链接）
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 与 `docs/guides/roadmap-authoring.md` 执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 与 `docs/age-guides/roadmap-authoring.md` 执行。
 
 ## Infrastructure And Config Prereqs
 

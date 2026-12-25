@@ -6,12 +6,12 @@ This guide is the single authority for where documents live, how they are named,
 
 Every document is one of two categories. Decide with this rule of thumb:
 
-- **Normative document** — answers *"what is the current supported baseline?"* → stable name, no date.
-- **Timeliness document** — answers *"what happened in this round / on this day / in this investigation?"* → dated name.
+- **Normative document** — answers _"what is the current supported baseline?"_ → stable name, no date.
+- **Timeliness document** — answers _"what happened in this round / on this day / in this investigation?"_ → dated name.
 
-| Category | Directories | Naming | Update style |
-| --- | --- | --- | --- |
-| Normative | `docs/architecture/`, `docs/design/`, `docs/context/`, `docs/requirements/` (baseline files), `docs/guides/`, `docs/skills/`, `docs/roadmaps/README.md`, `AGENTS.md` | stable name, no date | update in place; must match or lead the implementation |
+| Category   | Directories                                                                                                                                                          | Naming                                          | Update style                                                         |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------- |
+| Normative  | `docs/architecture/`, `docs/design/`, `docs/context/`, `docs/requirements/` (baseline files), `docs/guides/`, `docs/skills/`, `docs/roadmaps/README.md`, `AGENTS.md` | stable name, no date                            | update in place; must match or lead the implementation               |
 | Timeliness | `docs/plans/`, `docs/roadmaps/` (roadmap files), `docs/audits/`, `docs/logs/`, `docs/bugs/`, `docs/analysis/`, `docs/lessons/`, `docs/testing/`, `docs/discussions/` | dated or numbered name (see Naming Conventions) | append-oriented; never rewritten to look like history did not happen |
 
 ## Hard Rules For Normative Docs
@@ -44,18 +44,18 @@ Status/bookkeeping surfaces are the files that historically caused merge conflic
 
 ## Source-Of-Truth Precedence
 
-| Question | Primary source | Notes |
-| --- | --- | --- |
-| What should be built now? | `docs/requirements/` | raw material in `docs/input/` (on demand); ambiguity resolved in `docs/discussions/` (on demand) |
-| Current app behavior? | `docs/design/` | requirement files drive change; stable behavior converges into design |
-| Current technical structure? | `docs/architecture/` | boundaries, module responsibilities, cross-cutting rules |
-| Database truth? | the project's model/schema files | docs only interpret |
-| API contract? | schema/route definition files | docs only interpret |
-| How is this slice executed and closed? | `docs/plans/<roadmap-slug>/` | WIP is read from active plans |
-| External integration truth? | the integration's own contract artifacts | OpenAPI/protobuf/SDK files; docs only interpret |
-| Environment and deployment truth? | deployment/config files (IaC, env templates, CI) | docs describe intent, files define reality |
-| What happened, and when? | `docs/logs/` | then `docs/audits/`, `docs/bugs/` |
-| What should future sessions learn? | `docs/skills/`, `docs/lessons/` | promotion ladder: repeated lesson → skill prompt → check script |
+| Question                               | Primary source                                   | Notes                                                                                            |
+| -------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| What should be built now?              | `docs/requirements/`                             | raw material in `docs/input/` (on demand); ambiguity resolved in `docs/discussions/` (on demand) |
+| Current app behavior?                  | `docs/design/`                                   | requirement files drive change; stable behavior converges into design                            |
+| Current technical structure?           | `docs/architecture/`                             | boundaries, module responsibilities, cross-cutting rules                                         |
+| Database truth?                        | the project's model/schema files                 | docs only interpret                                                                              |
+| API contract?                          | schema/route definition files                    | docs only interpret                                                                              |
+| How is this slice executed and closed? | `docs/plans/<roadmap-slug>/`                     | WIP is read from active plans                                                                    |
+| External integration truth?            | the integration's own contract artifacts         | OpenAPI/protobuf/SDK files; docs only interpret                                                  |
+| Environment and deployment truth?      | deployment/config files (IaC, env templates, CI) | docs describe intent, files define reality                                                       |
+| What happened, and when?               | `docs/logs/`                                     | then `docs/audits/`, `docs/bugs/`                                                                |
+| What should future sessions learn?     | `docs/skills/`, `docs/lessons/`                  | promotion ladder: repeated lesson → skill prompt → check script                                  |
 
 ## Legacy Or Stale-Docs Mode
 
@@ -92,15 +92,15 @@ docs/
 
 On-demand (do NOT create until first real content exists — empty shells are the historical root of "template does not match my project"):
 
-| Directory | Create when | Naming |
-| --- | --- | --- |
-| `docs/discussions/` | a requirement ambiguity needs a durable clarification record | `YYYY-MM-DD-HHmm-topic.md` |
-| `docs/input/` | raw external material (PM notes, cards, prototypes) must be kept | keep original name, add date prefix if ambiguous |
-| `docs/testing/` | manual/exploratory testing needs durable records | `YYYY/MM-DD.md` |
-| `docs/references/` | stable lookup material that is not a rule (external doc transcriptions, stack guides) | stable name |
-| `docs/retrospectives/` | a landed result materially missed expectation and the pipeline needs diagnosis | `YYYY-MM-DD-HHmm-topic.md` |
-| `docs/examples/` | copyable skeletons prove their value | `.example.md` suffix |
-| `docs/archive/` | a human decides a doc is inactive | keeps original relative path |
+| Directory              | Create when                                                                           | Naming                                           |
+| ---------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `docs/discussions/`    | a requirement ambiguity needs a durable clarification record                          | `YYYY-MM-DD-HHmm-topic.md`                       |
+| `docs/input/`          | raw external material (PM notes, cards, prototypes) must be kept                      | keep original name, add date prefix if ambiguous |
+| `docs/testing/`        | manual/exploratory testing needs durable records                                      | `YYYY/MM-DD.md`                                  |
+| `docs/references/`     | stable lookup material that is not a rule (external doc transcriptions, stack guides) | stable name                                      |
+| `docs/retrospectives/` | a landed result materially missed expectation and the pipeline needs diagnosis        | `YYYY-MM-DD-HHmm-topic.md`                       |
+| `docs/examples/`       | copyable skeletons prove their value                                                  | `.example.md` suffix                             |
+| `docs/archive/`        | a human decides a doc is inactive                                                     | keeps original relative path                     |
 
 When you create one of these, add its role to `docs/index.md` Directory Roles in the same change.
 
@@ -108,14 +108,14 @@ When you create one of these, add its role to `docs/index.md` Directory Roles in
 
 Timeliness directories grow at very different rates. Partition by year **only where the historical volume proves it matters** (adapted projects produced 300–1200+ files/year here):
 
-| Directory | Partition | Trigger |
-| --- | --- | --- |
-| `docs/audits/` | `{year}/` from the start (`docs/audits/2026/...`) | highest-volume record class |
-| `docs/logs/` | `{year}/` from the start (established) | daily files accumulate fast |
-| `docs/testing/` | `{year}/` when created | follows the logs pattern |
-| `docs/bugs/` | flat until ~100 notes, then migrate into `{year}/` (by note date) | identity-referenced library; partition late |
-| `docs/plans/` | per-roadmap subdirectories (established) | partition by roadmap, not by year |
-| `docs/analysis/` `docs/lessons/` `docs/requirements/` | flat, no partition | topic/identity-referenced; low volume |
+| Directory                                             | Partition                                                         | Trigger                                     |
+| ----------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------- |
+| `docs/audits/`                                        | `{year}/` from the start (`docs/audits/2026/...`)                 | highest-volume record class                 |
+| `docs/logs/`                                          | `{year}/` from the start (established)                            | daily files accumulate fast                 |
+| `docs/testing/`                                       | `{year}/` when created                                            | follows the logs pattern                    |
+| `docs/bugs/`                                          | flat until ~100 notes, then migrate into `{year}/` (by note date) | identity-referenced library; partition late |
+| `docs/plans/`                                         | per-roadmap subdirectories (established)                          | partition by roadmap, not by year           |
+| `docs/analysis/` `docs/lessons/` `docs/requirements/` | flat, no partition                                                | topic/identity-referenced; low volume       |
 
 Rules: partition at creation time where mandated; migrate an existing flat directory in one mechanical move (update inbound references, run the doc-reference checker), never file-by-file. Do not invent deeper nesting (no `{year}/{month}/` for records — grep-ability dies; the only exception is logs' per-day files, which are already single-day units).
 
@@ -146,16 +146,16 @@ Files move to `docs/archive/` only by human decision, keeping their original rel
 
 Projects copied from the pre-v2 template (with `docs/backlog/`, `docs/process/`, `00-*-guide.md` files, and a default-installed engine) migrate as follows:
 
-| v1 | v2 |
-| --- | --- |
-| `docs/backlog/<slug>-roadmap.md` | `docs/roadmaps/<slug>-roadmap.md` |
-| plan files flat in `docs/plans/` | per-roadmap dirs `docs/plans/<slug>/` |
-| `docs/process/*` + `00-*-guide.md` in each dir | consolidated under `docs/guides/` |
-| `docs/context/{conventions,source-of-truth-and-precedence}.md` | absorbed into this guide |
-| `docs/references/document-naming-and-timeliness.md` | absorbed into this guide | <!-- doc-ref: example reason="old layout path, not a current link" -->
-| `.agents/skills/` | canonical home for operational skills (tool-native skill dirs such as `.opencode/skills/` have been removed from this repo) |
+| v1                                                             | v2                                                                                                                          |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `docs/backlog/<slug>-roadmap.md`                               | `docs/roadmaps/<slug>-roadmap.md`                                                                                           |
+| plan files flat in `docs/plans/`                               | per-roadmap dirs `docs/plans/<slug>/`                                                                                       |
+| `docs/process/*` + `00-*-guide.md` in each dir                 | consolidated under `docs/guides/`                                                                                           |
+| `docs/context/{conventions,source-of-truth-and-precedence}.md` | absorbed into this guide                                                                                                    |
+| `docs/references/document-naming-and-timeliness.md`            | absorbed into this guide                                                                                                    | <!-- doc-ref: example reason="old layout path, not a current link" --> |
+| `.agents/skills/`                                              | canonical home for operational skills (tool-native skill dirs such as `.opencode/skills/` have been removed from this repo) |
 
-Move (don't copy) the files; keep git history. Old cross-references break silently — run the doc-reference checker after the move and fix what it reports. Status-table roadmaps convert to column-0 checkbox milestone blocks per `docs/guides/roadmap-authoring.md`.
+Move (don't copy) the files; keep git history. Old cross-references break silently — run the doc-reference checker after the move and fix what it reports. Status-table roadmaps convert to column-0 checkbox milestone blocks per `docs/age-guides/roadmap-authoring.md`.
 
 ## Workspace Hygiene
 

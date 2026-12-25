@@ -3,7 +3,7 @@
   "description": "nop-chaos-flux 第八轮差异化审计-修复闭环（arm8）：r7 收官后增量（nop-debugger 2606/2608、slot-declaration 拆分）深审 + arm7 修复复核 + 高残留簇深挖 + 开放式对抗审计两轮 + 最后 18 个未走查复杂页 UI/UX A–O 审计（达成 64 页全量覆盖）+ P0 即时通道 + P1 批量修复 + MV/MG。保护区全量授权。",
   "roadmapPath": "docs/backlog/audit-remediation-r8-roadmap.md",
   "plansDir": "docs/plans",
-  "planGuide": "docs/guides/plan-authoring-and-execution.md",
+  "planGuide": "docs/age-guides/plan-authoring-and-execution.md",
   "auditsDir": "docs/audits",
   "contextDir": "docs/context",
   "moduleDir": ".",

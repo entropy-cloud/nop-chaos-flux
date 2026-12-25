@@ -57,7 +57,7 @@ verify: [anchors, guide-audit, docs-garbled]
 
 - Type: `verification or audit work`（文档契约对账与指针补全，docs-only）
 - Owner Docs: `docs/references/renderer-interfaces.md`、`docs/components/table/design.md`、`docs/components/crud/design.md`、`docs/references/naming-conventions.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 执行。
 
 ## Infrastructure And Config Prereqs
 

@@ -49,7 +49,7 @@ verify: [anchors, guide-audit, docs-garbled]
 
 - Type: `verification or audit work`（surface 契约文档化，docs-only）
 - Owner Docs: `docs/architecture/surface-lifecycle-callbacks.md`、`docs/architecture/mobile-responsive-baseline.md`、`docs/architecture/surface-owner.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 执行。
 
 ## Infrastructure And Config Prereqs
 

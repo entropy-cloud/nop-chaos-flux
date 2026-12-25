@@ -50,7 +50,7 @@ verify: [coverage, scripts, format, lint, anchors, guide, docs, wiring, baseline
 
 - Type: `verification or audit work`（文档模板/审计 checklist + scripts 覆盖门禁/基线/测试；docs+scripts-only）
 - Owner Docs: `flux-guide/README.md`、`docs/components/index.md`、`docs/references/new-renderer-introduction-audit.md`
-- Skill Selection Basis: 无适用 skill；按 `docs/guides/plan-authoring-and-execution.md` 执行。
+- Skill Selection Basis: 无适用 skill；按 `docs/age-guides/plan-authoring-and-execution.md` 执行。
 
 ## Infrastructure And Config Prereqs
 

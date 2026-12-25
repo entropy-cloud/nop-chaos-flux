@@ -92,11 +92,11 @@ flowchart LR
 - **测试口径**：语义套件（15 用例：glitch-free/等值剪枝/动态依赖/batch/dispose/cycle/untracked/自定义 equals）+ 差分（同操作序列旧新 `resolveNodeProps` 一致）+ 全量回归；e2e 台账。
 - **性能口径**：沿用 `performance-design-requirements.md` 三指标；`flux-slice` 切片 + M5 after 基线做 before/after。
 - **文档同步**：每次语义/机制变更同步 owner 文档（WI10 收口）；历史 audit/plan/log 不改。
-- **授权边界**：WI1 契约冻结属设计裁定，AI 可产出草案但需人类确认启动；WI1–WI10、WI12–WI13 在批准后按 `docs/guides/plan-authoring-and-execution.md` 执行（独立执行者 + 独立 closure audit）；WI11 需 T4-4 gate 或人工裁决；任何打破既有 `ScopeRef` 语义或公共接口的变更属 ask-first。
+- **授权边界**：WI1 契约冻结属设计裁定，AI 可产出草案但需人类确认启动；WI1–WI10、WI12–WI13 在批准后按 `docs/age-guides/plan-authoring-and-execution.md` 执行（独立执行者 + 独立 closure audit）；WI11 需 T4-4 gate 或人工裁决；任何打破既有 `ScopeRef` 语义或公共接口的变更属 ask-first。
 
 ## Rules
 
-- 每个 WI 对应一份位于 `docs/plans/state-management-kernel/` 的计划，计划遵循 `docs/guides/plan-authoring-and-execution.md`，由独立执行者实施、不同独立审计者关闭。
+- 每个 WI 对应一份位于 `docs/plans/state-management-kernel/` 的计划，计划遵循 `docs/age-guides/plan-authoring-and-execution.md`，由独立执行者实施、不同独立审计者关闭。
 - 只有计划通过独立关闭审计后，才能把对应 WI 的复选框改为 `[x]`；本文件不添加状态列、日期或完成标记。
 - 每个 WI 关闭时同步受影响 owner 文档；WI10 做全仓过期描述审计（grep 证据）。
 - 如后续需要拆分 WI，保持本文件编号稳定，先明确新 WI 的 owner、依赖和验收交付物再加入；工作项增删先报人工确认。
@@ -104,4 +104,4 @@ flowchart LR
 
 ## Deep Audit Record
 
-（暂无记录；按 `docs/guides/roadmap-authoring.md` 追加。）
+（暂无记录；按 `docs/age-guides/roadmap-authoring.md` 追加。）

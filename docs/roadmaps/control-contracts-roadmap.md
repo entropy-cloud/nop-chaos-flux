@@ -117,15 +117,15 @@ flowchart LR
 - **门禁只增不减**：WI9/WI10 新增检查入 `pnpm check` 前先登记真实基线命中（既有 registered-red 协议）；重复已有检查（`check-finite-prop-contracts`、`check-renderer-definition-fields-only`）时只做接线说明不另造替代品。
 - **权限红线**：任何 WI 不得引入运行时权限判定字段或 render-and-hide（R1）；WI13 产出是归属裁定文档，不是运行时权限实现。
 - **人工裁定 gate**：WI13/WI14/WI15/WI16 属业务范围/架构裁定，AI 只产出裁定材料，不自行裁决、不预设结论。
-- **文件体量**：不向 `flux-guide/README.md`（40,361 字节，40KB warn/50KB fail）追加长内容；新文档按 `docs/guides/doc-organization.md` 落位。
+- **文件体量**：不向 `flux-guide/README.md`（40,361 字节，40KB warn/50KB fail）追加长内容；新文档按 `docs/age-guides/doc-organization.md` 落位。
 
 ## Rules
 
-- 每个 WI 对应一份位于 `docs/plans/control-contracts/` 的计划，计划遵循 `docs/guides/plan-authoring-and-execution.md`，由独立执行者实施、不同独立审计者关闭。
+- 每个 WI 对应一份位于 `docs/plans/control-contracts/` 的计划，计划遵循 `docs/age-guides/plan-authoring-and-execution.md`，由独立执行者实施、不同独立审计者关闭。
 - 只有计划通过独立关闭审计后，才能把对应 WI 的复选框改为 `[x]`；本文件不添加状态列、日期或完成标记。
 - 每个 WI 关闭时同步受影响 owner 文档与 `flux-guide`（注册键提及规则经 `flux-guide audit` 校验），并按需更新 `docs/analysis/2026-12-20-widget-system/` 的裁定指针。
 - 如后续需要拆分 WI，保持本文件编号稳定，先明确新 WI 的 owner、依赖和验收交付物再加入；工作项增删先报人工确认。
 
 ## Deep Audit Record
 
-（暂无记录；按 `docs/guides/roadmap-authoring.md` 追加。）
+（暂无记录；按 `docs/age-guides/roadmap-authoring.md` 追加。）

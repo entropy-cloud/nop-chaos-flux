@@ -2,7 +2,7 @@
 
 > Plan Status: completed
 > Last Reviewed: 2026-05-13
-> Source: `docs/plans/268-deep-audit-2026-05-13-validation-owner-successor-plan.md`, `docs/analysis/2026-05-13-deep-audit-batch1/summary.md`, `docs/guides/plan-authoring-and-execution.md`
+> Source: `docs/plans/268-deep-audit-2026-05-13-validation-owner-successor-plan.md`, `docs/analysis/2026-05-13-deep-audit-batch1/summary.md`, `docs/age-guides/plan-authoring-and-execution.md`
 
 ## Purpose
 
