@@ -384,7 +384,7 @@ Important boundary note:
 - `packages/flux-runtime/src/form-store.ts`
   - form store state updates (`createFormStore`; page/surface store updates live in `page-store.ts` / `surface-store.ts`) — the legacy zustand bodies of `scope-store.ts`/`form-store.ts`/`page-store.ts`/`surface-store.ts` were retired in WI9; all four are kernel-backed facades over `state-kernel/kernel-record-store.ts` (shared observer registry / change helpers live in `scope-store-shared.ts`, which dissolved the scope-store↔kernel-scope-store dependency cycle)
 - `packages/flux-runtime/src/state-kernel/` — the state-management kernel (owner: `docs/architecture/state-management-kernel.md`)
-  - `kernel.ts` — StateKernel zustand-backed implementation (`get/set/update/batch`, `subscribeDeps`, `watch`, `computed`, `local`)
+  - `kernel.ts` — StateKernel implementation with pluggable record storage (`get/set/update/batch`, `subscribeDeps`, `watch`, `computed`, `local`); production default is the signal backend (WI11, `kernel-signal-backend.ts` over `alien-signals`, `ScopeSignalRegistry` path→signal cells); the stage-A storage survives only as a test-local replica (`__tests__/stage-a-kernel-replica.ts`, registered via the test-level `options.backend` seam) — zustand left flux-runtime with WI11
   - `kernel-contract.ts` — internal contract types (WI1 freeze; never exported from the package barrel)
   - `kernel-record-store.ts` — kernel record container backing the form/page/surface store facades (WI9; per-store revision record = always-notify-on-commit, cached snapshot identity)
   - `kernel-scope-store.ts` — kernel adapter for `ScopeStore` (snapshot/lastChange/subscribe face)

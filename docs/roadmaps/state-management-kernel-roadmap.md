@@ -36,7 +36,7 @@ audit-rounds: 0
 
 ### M4 — 阶段 B（可选，signal 实现，需 gate）
 
-- [ ] WI11 signal 内核实现切换（Owner: `docs/architecture/state-management-kernel.md`; scope: 只换 `StateKernel` 实现（`signal/computed/effect` 依赖路由），调用方零改动；`ScopeSignalRegistry` 路径→signal 映射；equals-aware computed 包装；**切换后移除 `packages/flux-runtime` 与 `packages/flux-bundle` 的 `zustand` 依赖**（本 WI 是 flux 状态核唯一的 zustand 依赖移除点；其它子系统包如 graph/scheduling/spreadsheet-core/report-designer-core/word-editor-core/flux-xlang-debug 自有的 zustand 用法不在范围，另行评估）；通过 **T4-4 gate 越线判据或人工裁决** 才启动；`useScopeSelector`/`NodeRendererResolved` 已走 `watch` 契约无需改; Deliverable: signal 实现 + 差分 + 基准 + 依赖清理; deps: WI8, WI10）
+- [x] WI11 signal 内核实现切换（Owner: `docs/architecture/state-management-kernel.md`; scope: 只换 `StateKernel` 实现（`signal/computed/effect` 依赖路由），调用方零改动；`ScopeSignalRegistry` 路径→signal 映射；equals-aware computed 包装；**切换后移除 `packages/flux-runtime` 与 `packages/flux-bundle` 的 `zustand` 依赖**（本 WI 是 flux 状态核唯一的 zustand 依赖移除点；其它子系统包如 graph/scheduling/spreadsheet-core/report-designer-core/word-editor-core/flux-xlang-debug 自有的 zustand 用法不在范围，另行评估）；通过 **T4-4 gate 越线判据或人工裁决** 才启动；`useScopeSelector`/`NodeRendererResolved` 已走 `watch` 契约无需改; Deliverable: signal 实现 + 差分 + 基准 + 依赖清理; deps: WI8, WI10）
 
 ## Framework / Platform Reuse
 

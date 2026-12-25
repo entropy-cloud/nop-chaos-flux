@@ -141,7 +141,7 @@ Returns a merged `ScopeDependencySet` with deduplicated, sorted lexical roots.
 
 Source: `packages/flux-runtime/src/state-kernel/` (`kernel.ts`, `kernel-record-store.ts`, `kernel-scope-store.ts`)
 
-Scope state is carried by the state kernel (WI2 kernel adapter; the legacy zustand vanilla store body was retired in WI9). `createScopeStore()` (`scope-store.ts`) survives as a thin kernel-backed adapter — the creation entry consumers call did not change, only the implementation beneath it. On a write commit (`setSnapshot(next, change)`):
+Scope state is carried by the state kernel (WI2 kernel adapter; the legacy zustand vanilla store body was retired in WI9, and WI11 moved the kernel's record storage to the signal backend — alien-signals `ScopeSignalRegistry` — as the production default; notification semantics, registration order, and the `scopeChangeHitsDependencies` hit-testing path are unchanged). `createScopeStore()` (`scope-store.ts`) survives as a thin kernel-backed adapter — the creation entry consumers call did not change, only the implementation beneath it. On a write commit (`setSnapshot(next, change)`):
 
 1. The kernel records the write and publishes the business change (`getLastChange()`); a per-store revision record guarantees every commit flushes (always-notify-on-commit semantics, locked by the characterization suites).
 2. The `subscribe` listener filters no-op updates (same snapshot AND same lastChange reference).

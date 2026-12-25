@@ -101,6 +101,8 @@ interface Computed<T> {
 
 补充约束：阶段 A zustand 版**不得**因满足语义 3/4 而引入拓扑图/剪枝（§6 不变量 11）；语义 6 的有序订阅表两个后端都必须自建。
 
+**阶段 B 落地注记（WI11，2026-12-25）**：signal 实现已落地（`state-kernel/kernel-signal-backend.ts`，`alien-signals@~3.2`）并成为 `createStateKernel` 生产缺省（测试级 `options.backend` seam 可选 `'stage-a'` 副本，D1）。按 §2.1 语义 6 的双实现审查结论，**通知与失效机制在两个后端共用 kernel 自有有序订阅表**（登记序 / 级联下批 BFS / 错误隔离 / fn-内禁写断言 / `kernelFlushStats` 计数同语义）；signal 列的落地形态为：记录存储 = `ScopeSignalRegistry`（同一路径 → 一个 `signal()` 惰性 cell，`KernelKey` 键空间），`get/set/update/has` 走同步 `signal.get()/set()`；`watch`/`computed` 沿用 kernel collector 收集轨（**Decision**：不采用 alien-signals effect 依赖边——为保持 `Computed.dependencies: readonly string[]` 路径诊断面、登记序通知与两后端同剪枝决策 S-15；equals-aware 剪枝（缺省 `Object.is`）为两后端共用 kernel 层包装）。
+
 ### 2.2 ScopeView：三概念取代 12 类作用域 + 7 种包装
 
 | 概念                                                       | 语义                                                                                                                                                                                                                                    | 取代                                                                                                                                                                                     |
@@ -193,7 +195,7 @@ scope.update(path, value)
 | `PageStoreApi`（`:324`）                          | `getState/subscribe/setData/updateData/refresh`                                                       | 内核视图（page = form store 的 `scopeBinding:'none'` 特例保留）                                                                                                                                                                                          | `createPageStore`——已退役（WI9，2026-12-25）             |
 | `SurfaceStoreApi`（`:332`）                       | `getState/subscribe/push/upsert/remove/setUncontrolledOpen/getUncontrolledOpen/clearUncontrolledOpen` | kernel（`entries` signal/数组 + 按 id 视图）                                                                                                                                                                                                             | `createSurfaceStore`——已退役（WI9，2026-12-25）          |
 
-- zustand 依赖面：flux 状态核是 `packages/flux-runtime` 与 `packages/flux-bundle`（facade peer）；这两处的 `zustand` 依赖**在整个阶段 A 保持**（阶段 A 的 kernel 实现就是 zustand；只是从 store 层直接形态退到 kernel 适配层内部）；**在阶段 B（WI11）换 signal 实现后才移除**。WI9 只删旧 zustand store 实现（`createScopeStore`/`createFormStore`/`createPageStore`/`createSurfaceStore`），**不动 `zustand` 依赖**。**范围外**：`flux-renderers-graph`、`flux-renderers-scheduling`（gantt/barcode）、`spreadsheet-core`、`report-designer-core`、`word-editor-core`、`flux-xlang-debug` 等子系统自有的 zustand 用法（`graph-store.ts`/`gantt-store.ts`/`debug-store.ts` 等）不在本次退役范围，另行评估；因此 `zustand` 不会从根 workspace 消失。
+- zustand 依赖面（WI11 更新，2026-12-25）：`packages/flux-runtime` 的 `zustand` 依赖已随阶段 B signal 切换**移除**（deps + peer + lockfile；signal 实现 = alien-signals）。`packages/flux-bundle` 的 zustand peer **保留**（执行期裁定）：其 dist 面打包了 flux-xlang-debug editor chunk（范围外子系统），该 chunk 的运行时 `zustand/vanilla` import 保持 host-owned external——host 契约仍需 zustand；`flux-bundle/src` 本就零 zustand 源码引用。根 workspace 其余 `zustand` 为子系统范围外残留（见下行范围外清单），不从根 workspace 消失。WI9 已删旧 zustand store 实现；阶段 A 期间 zustand 仅存于 kernel 适配层内部（`kernel.ts`），WI11 换 signal 实现后连依赖一并移除。**范围外**：`flux-renderers-graph`、`flux-renderers-scheduling`（gantt/barcode）、`spreadsheet-core`、`report-designer-core`、`word-editor-core`、`flux-xlang-debug` 等子系统自有的 zustand 用法（`graph-store.ts`/`gantt-store.ts`/`debug-store.ts` 等）不在本次退役范围，另行评估；因此 `zustand` 不会从根 workspace 消失。
 - `create*Store`（scope/form/page/surface）调用点最终归零：`scope-store.ts`、`form-store.ts`、`page-store.ts`、`surface-store.ts` 的 zustand 版删除。
 - `createOwnedFormStore`（`form-store-owned.ts`）：并入 kernel 的 `scope.local` 区域视图（owner 前缀 `ownerId::path` 语义保留）。
 - `createProjectedScopeStore`/`createProjectedOwnerScope`/`createProjectedInlineForm`/`createReadonlyScopeBinding`/`createDraftScopeStore` → 合并为 1 个 ProjectedScope 实现 + 1 个 readonly 变体。
@@ -258,6 +260,8 @@ scope.update(path, value)
 ## 6.5 行为等价差分测试清单（WI1 冻结；实现与执行归 WI2，先写失败测试）
 
 **状态注记（WI9，2026-12-25）**：阶段 A 差分为验收工件，其 legacy 侧（旧 zustand store 链路）已随 WI9 legacy 退役删除（kernel-differential 整套件 + S-15 legacy 半边），验收证据版本钉死 06f3f751c；跨后端（signal）真形态断言宿主为 WI11。
+
+**状态注记（WI11，2026-12-25）**：跨后端差分真形态已落地——`kernel-cross-backend-differential.test.ts`（stage-A zustand 副本 vs signal 后端，同操作序列 `resolveNodeProps` 逐项一致 + 六语义触发序一致 + ERP 红线双后端一致）；stage-A 侧载体为测试本地副本 `__tests__/stage-a-kernel-replica.ts`（D1，派生钉 06f3f751c），生产 `src/` 零 stage-A 残留；S-15 跨后端半边在 `kernel-semantics.test.ts` 转真（同 equals 双后端同决策）。
 
 **差分方法**：同一操作序列（初始化 → 一组写/batch/订阅/销毁步骤）分别在旧实现与 kernel 实现上运行，逐节点对比 `resolveNodeProps` 输出序列——两个实现产出的 props/meta 序列必须逐项一致，且 kernel 实现的订阅触发次数**不增**（语义等价 + 订阅面不放大）。旧实现即现网 zustand store 链路；kernel 实现即 WI2 起的 kernel 适配层。
 
