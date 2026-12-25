@@ -19,7 +19,7 @@ The goal is not to introduce a React `ThemeProvider` requirement. The goal is to
 
 ## Host Integration Fast Path
 
-New to theming this repo? Follow, in order: (1) `docs/guides/theming-and-skins-tutorial.md` — the canonical step-by-step recipe (import order, theme variants, token override scopes, dark mode, density, portal inheritance, a worked reskin example); (2) `docs/references/style-troubleshooting.md` when a style "does not apply"; (3) `flux-guide/14-theming.md` for the schema-author-facing token inventory and layer cheat sheet. This document remains the normative owner contract behind all three.
+New to theming this repo? Follow, in order: (1) `docs/references/theming-and-skins-tutorial.md` — the canonical step-by-step recipe (import order, theme variants, token override scopes, dark mode, density, portal inheritance, a worked reskin example); (2) `docs/references/style-troubleshooting.md` when a style "does not apply"; (3) `flux-guide/14-theming.md` for the schema-author-facing token inventory and layer cheat sheet. This document remains the normative owner contract behind all three.
 
 ## Main Rule
 

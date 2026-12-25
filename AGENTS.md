@@ -102,7 +102,8 @@ When creating, revising, executing, or auditing a file under `docs/plans/`, you 
 | `docs/references/` · `flux-guide/`                                                                         | quick/lookup references · AI-facing Flux guide set                            |
 | `docs/plans/` · `docs/backlog/`                                                                            | accepted-plan execution · roadmaps and work-item status                       |
 | `docs/audits/` · `docs/analysis/` · `docs/lessons/` · `docs/bugs/` · `docs/testing/` · `docs/logs/{year}/` | audits · tradeoffs · lessons · regressions · proof · append-only dev log      |
-| `docs/skills/` · `.agents/skills/` · `docs/guides/`                                                        | prompt accumulation · operational skills · how-to link hub                    |
+| `docs/skills/` · `.agents/skills/`                                                                          | prompt accumulation · operational skills                                      |
+| `docs/plans/` · `docs/backlog/` · `docs/age-guides/`                                                        | accepted-plan execution · roadmaps · AGE workflow guides                      |
 | on-demand: `docs/discussions/` · `docs/examples/` · `docs/archive/`                                        | clarifications · skeletons · archived history                                 |
 
 ## Task Routing
@@ -118,7 +119,7 @@ Classify the task before acting; then read the matching guide/owner doc first. T
 | commit, rebase, search history                       | `.agents/skills/nop-git/SKILL.md`                                                                                                                                                                                         |
 | place or name any document                           | `docs/age-guides/doc-organization.md`                                                                                                                                                                                     |
 | review or audit a slice                              | `docs/audits/00-audit-execution-guide.md` · `docs/skills/README.md`                                                                                                                                                       |
-| find a how-to guide                                  | `docs/guides/README.md`                                                                                                                                                                                                   |
+| find a how-to guide                                  | `docs/index.md`                                                                                                                                                                                                   |
 | understand docs ownership or routing                 | `docs/index.md` · `docs/context/source-of-truth-and-precedence.md`                                                                                                                                                        |
 
 ## Documentation Routing

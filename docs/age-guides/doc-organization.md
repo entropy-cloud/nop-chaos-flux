@@ -11,7 +11,7 @@ Every document is one of two categories. Decide with this rule of thumb:
 
 | Category   | Directories                                                                                                                                                          | Naming                                          | Update style                                                         |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------- |
-| Normative  | `docs/architecture/`, `docs/design/`, `docs/context/`, `docs/requirements/` (baseline files), `docs/guides/`, `docs/skills/`, `docs/roadmaps/README.md`, `AGENTS.md` | stable name, no date                            | update in place; must match or lead the implementation               |
+| Normative  | `docs/architecture/`, `docs/design/`, `docs/context/`, `docs/requirements/` (baseline files), `docs/age-guides/`, `docs/skills/`, `docs/roadmaps/README.md`, `AGENTS.md` | stable name, no date                            | update in place; must match or lead the implementation               |
 | Timeliness | `docs/plans/`, `docs/roadmaps/` (roadmap files), `docs/audits/`, `docs/logs/`, `docs/bugs/`, `docs/analysis/`, `docs/lessons/`, `docs/testing/`, `docs/discussions/` | dated or numbered name (see Naming Conventions) | append-oriented; never rewritten to look like history did not happen |
 
 ## Hard Rules For Normative Docs
@@ -150,7 +150,7 @@ Projects copied from the pre-v2 template (with `docs/backlog/`, `docs/process/`,
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `docs/backlog/<slug>-roadmap.md`                               | `docs/roadmaps/<slug>-roadmap.md`                                                                                           |
 | plan files flat in `docs/plans/`                               | per-roadmap dirs `docs/plans/<slug>/`                                                                                       |
-| `docs/process/*` + `00-*-guide.md` in each dir                 | consolidated under `docs/guides/`                                                                                           |
+| `docs/process/*` + `00-*-guide.md` in each dir                 | consolidated under `docs/age-guides/`                                                                                           |
 | `docs/context/{conventions,source-of-truth-and-precedence}.md` | absorbed into this guide                                                                                                    |
 | `docs/references/document-naming-and-timeliness.md`            | absorbed into this guide                                                                                                    | <!-- doc-ref: example reason="old layout path, not a current link" --> |
 | `.agents/skills/`                                              | canonical home for operational skills (tool-native skill dirs such as `.opencode/skills/` have been removed from this repo) |
