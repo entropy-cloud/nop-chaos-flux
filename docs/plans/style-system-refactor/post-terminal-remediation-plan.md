@@ -104,7 +104,7 @@ Exit Criteria:
 
 ## Phase 4 — 文档收口（D1–D9）
 
-Targets: `docs/manuals/theming-and-skins-tutorial.md`（新增）、`docs/references/style-troubleshooting.md`（新增）、`flux-guide/14-theming.md`、`docs/references/quick-reference.md`、`docs/analysis/2026-12-17-complex-pages-variables-and-design-system-analysis.md`、`docs/architecture/theme-compatibility.md`
+Targets: `docs/handbook/theming-and-skins-tutorial.md`（新增）、`docs/references/style-troubleshooting.md`（新增）、`flux-guide/14-theming.md`、`docs/handbook/quick-reference.md`、`docs/analysis/2026-12-17-complex-pages-variables-and-design-system-analysis.md`、`docs/architecture/theme-compatibility.md`
 
 - [x] Add (D1)：权威 CN 教程 `theming-and-skins-tutorial.md`——导入顺序（layers.css 首位，§1）、主题变体与 dark（§2）、token 作用域覆盖（§3/§4 宿主/页面/密度）、portal 继承（§5 ThemeScope 自动宿主 + sonner 边界）、30 分钟 reskin 实例（§7）——2026-12-21 逐面复核在稿
 - [x] Add (D5)：`style-troubleshooting.md` 决策树——className 路由（§1 bare/wrapper）→ 层序胜负（§2 skin<utilities）→ 特异性（§3）→ inline style（§4）→ unlayered vendor + sonner 例外（§5）→ twMerge 误区（§1 末条）——2026-12-21 逐面复核在稿
@@ -124,7 +124,7 @@ Exit Criteria:
 Targets: 全仓 + `tests/e2e/__snapshots__/visual/`
 
 - [x] Proof：`pnpm typecheck && pnpm build && pnpm lint && pnpm test && pnpm check`（`pnpm check` 零新增红；ratchet 收紧为预期下降并带 note）——typecheck/build/lint/check exit 0；`pnpm test` 全仓绿除 flux-test-driver locator §6.2 ×2（并发会话未提交 locator.ts 在途契约态，其自身 run 同复现，已归因非本计划）
-- [ ] Proof（视觉）：仅两个带视觉基线的 spec——`tests/e2e/flux/style-system-baseline.flux-spec.ts` 与 `tests/e2e/flux/airtable-replica-visual.flux-spec.ts`——`--visual compare` 连续两次 exit 0（不重录任何基线）；mall/andon 页以 Phase 3 computed 断言 + AI 截屏走查代偿（该两页无基线，见本审计 §5 验证策略与 AGENTS.md 截图政策，`docs/references/e2e-test-diagnostic-guide.md` 为操作参考）；若 A6/A1 引起像素差异 → 按分类流程处置（预期零差异）——**部分达成**：airtable ✅ 连续两次（13-23-12/13-23-34，重录 3 张基线：B5 冻结动画 pin 使 case05 冻结帧=settled 几何，基线旧态为 95% 缩放瞬帧，属 sanctioned re-record）；style-system ❌ 环境红登记（主树 runner 执行上下文 dock 层缺绘制，内容全排除 + wt 三轮 33/33 全绿代偿，见 docs/logs/2026/12-20.md 证据链）
+- [ ] Proof（视觉）：仅两个带视觉基线的 spec——`tests/e2e/flux/style-system-baseline.flux-spec.ts` 与 `tests/e2e/flux/airtable-replica-visual.flux-spec.ts`——`--visual compare` 连续两次 exit 0（不重录任何基线）；mall/andon 页以 Phase 3 computed 断言 + AI 截屏走查代偿（该两页无基线，见本审计 §5 验证策略与 AGENTS.md 截图政策，`docs/handbook/e2e-test-diagnostic-guide.md` 为操作参考）；若 A6/A1 引起像素差异 → 按分类流程处置（预期零差异）——**部分达成**：airtable ✅ 连续两次（13-23-12/13-23-34，重录 3 张基线：B5 冻结动画 pin 使 case05 冻结帧=settled 几何，基线旧态为 95% 缩放瞬帧，属 sanctioned re-record）；style-system ❌ 环境红登记（主树 runner 执行上下文 dock 层缺绘制，内容全排除 + wt 三轮 33/33 全绿代偿，见 docs/logs/2026/12-20.md 证据链）
 - [x] Proof（AI 截屏走查）：启 flux-test-server，截取 data-bordered 表格、mall 面板页、strength 输入、tooltip 按钮、深色模式各 1 张，多模态复核与发现清单逐项对账；pass/fail 仍以程序断言为准——4 张收口（tooltip 无 playground 实例化页，属性级 stamp 无像素面，DOM 契约测试覆盖；mall computed bottom=64px/radius=16px 程序断言另证）
 - [x] Fix：走查发现的新问题按发现清单流程补记并修复（若超范围则记入 Deferred But Adjudicated）——走查未新增发现（B5 半像素精化即为走查期唯一迭代项，已修复并回绿）
 - [x] Proof（e2e 范围声明）：全量 unit 绿 + e2e 按受影响域 scoped 运行（style-system 套件、replication 系、table/crud 相关 spec、mall-sku-picker）并如实记录 scoped 范围与残余风险；不将 scoped pass 报告为 full-green——crud-demo/wms/mall 绿，andon 红（并发 WIP 归因，与其自身 run 同签名族）；不声明 full-green
@@ -165,7 +165,7 @@ Exit Criteria:
 - dispatch review #review-20261220-post-terminal-remediation-plan-2-3b9d64a8 to agent_33467629-0fc1-4c9e-aa8d-c7c3a0d1ee19
 - 2026-12-20：iteration 2，共识 pass #review-20261220-post-terminal-remediation-plan-2-3b9d64a8
 
-  全部 Major/Minor 修复确认落稿（新增 file:line 引用逐一经 live repo 复核）；残余 1 个不阻断 Minor（Phase 5 视觉项的策略指针措辞）已顺手修正为"见本审计 §5 验证策略与 AGENTS.md 截图政策（`docs/references/e2e-test-diagnostic-guide.md` 为操作参考）"。
+  全部 Major/Minor 修复确认落稿（新增 file:line 引用逐一经 live repo 复核）；残余 1 个不阻断 Minor（Phase 5 视觉项的策略指针措辞）已顺手修正为"见本审计 §5 验证策略与 AGENTS.md 截图政策（`docs/handbook/e2e-test-diagnostic-guide.md` 为操作参考）"。
 
 ## Verification
 

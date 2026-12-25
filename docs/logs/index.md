@@ -23,6 +23,11 @@ docs/logs/
 
 ## Index (Reverse Chronological)
 
+### 2026-12
+
+- [12-24](2026/12-24.md) — state-management-kernel M2-WI4 ItemScope unification delivered (createItemScope core + table/list/cards/loop adoption, six-package regression green)
+- [12-23](2026/12-23.md) — signal-reactivity design+roadmap drafted then archived as superseded (user ruling: switching cost too high); zustand-based optimization evaluation
+
 ### 2026-05
 
 - [05-14](2026/05-14.md) — plans 262-273 re-audit, successor-plan closure sync, and Plan 273 structural slice for node-compiler
