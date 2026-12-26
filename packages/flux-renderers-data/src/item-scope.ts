@@ -46,6 +46,8 @@ interface ItemScopeHost extends ScopeRef {
 /** WI5: internal locals-registration channel (runtime scopes attach it). */
 export interface LocalsHost extends ScopeRef {
   __registerLocals__?: (locals: Record<string, unknown>) => void;
+  /** §2.3 rule 2: register a writable LocalCell-backed locals root. */
+  __registerLocalsCell__?: (root: string, initial?: Record<string, unknown>) => void;
 }
 
 export function createItemScopeOn(

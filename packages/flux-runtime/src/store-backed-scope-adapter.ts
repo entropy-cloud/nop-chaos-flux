@@ -23,6 +23,12 @@ interface StoreBackedScopeAdapterInput<TSignal> {
 export function createStoreBackedScopeAdapter<TSignal>(
   input: StoreBackedScopeAdapterInput<TSignal>,
 ): ScopeRef {
+  // Same-snapshot change emission (WI5 locals contract): `__notifyLocalsWrite__`
+  // re-commits the identical snapshot with an explicit ScopeChange so path
+  // subscriptions keep firing on locals-cell writes. The store signal does not
+  // move for such commits, so the subscription gate would filter them out —
+  // these subscribers are notified directly instead.
+  const directListeners = new Set<(change: ScopeChange) => void>();
   return createScopeRef({
     id: input.id,
     path: input.path,
@@ -33,6 +39,7 @@ export function createStoreBackedScopeAdapter<TSignal>(
       getSnapshot: input.getSnapshot,
       getLastChange: input.getLastChange,
       setSnapshot: (next, change) => {
+        const sameSnapshot = next === input.getSnapshot();
         const nextChange: ScopeChange = {
           ...(change ?? {
             paths: ['*'],
@@ -44,6 +51,11 @@ export function createStoreBackedScopeAdapter<TSignal>(
         input.setLastChange(nextChange);
         input.commitSnapshot(next);
         const recorded = input.getLastChange();
+        if (sameSnapshot) {
+          for (const listener of [...directListeners]) {
+            listener(recorded);
+          }
+        }
         notifyStoreWriteObservers(
           input.id,
           recorded.revision ?? 0,
@@ -53,9 +65,10 @@ export function createStoreBackedScopeAdapter<TSignal>(
         );
       },
       subscribe: (listener) => {
+        directListeners.add(listener);
         let previous = input.readSignal();
 
-        return input.subscribeStore(() => {
+        const unsubscribe = input.subscribeStore(() => {
           const next = input.readSignal();
           const verdict = input.subscriptionGate(next, previous);
 
@@ -73,6 +86,10 @@ export function createStoreBackedScopeAdapter<TSignal>(
           }
           listener(input.getLastChange());
         });
+        return () => {
+          directListeners.delete(listener);
+          unsubscribe();
+        };
       },
     },
     update: (path, value, _scope, meta?: ScopeWriteMeta) => {

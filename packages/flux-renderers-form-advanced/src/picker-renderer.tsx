@@ -63,6 +63,11 @@ import { PickerTags } from './picker-tags.js';
 export function PickerRenderer(props: RendererComponentProps<PickerSchema>) {
   const schemaProps = useSchemaProps(props) as PickerSchema;
   const scope = useRenderScope();
+  // WI1 followups (WI5 Deferred reopen): the popup surface's `$_picker` state
+  // lives in a writable LocalCell (design §2.3 rule 2). Path names stay
+  // byte-identical; writes route through the locals channel instead of the
+  // business snapshot. Idempotent: render re-entry keeps the live cell.
+  (scope as LocalsHost).__registerLocalsCell__?.('$_picker', { selection: [], rows: [] });
   const currentForm = useCurrentForm();
   const validationOwner = useCurrentValidationScope();
   const env = useRendererEnv();

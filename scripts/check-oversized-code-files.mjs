@@ -86,6 +86,16 @@ const OVERSIZED_EXEMPTIONS = [
     reason:
       'WI9 vocabulary gate (docs/plans/control-contracts/2026-12-21-2000-1-wi9-vocabulary-gate-plan.md, 2026-12-21): one cohesive root-TypeScript AST/rule checker for the six vocabulary rule families, delivered with its test and baseline. Splitting the rule table/collector into modules is a follow-up refactor; WI10 only surfaces the pre-existing over-700-line debt through pnpm test:scripts. Reopen when the WI9 gate next receives a rule change or a dedicated split follow-up is scheduled.',
   },
+  {
+    path: 'packages/flux-renderers-form-advanced/src/picker-renderer.tsx',
+    reason:
+      'WI1 followups activation (docs/plans/state-management-kernel-followups/2026-12-25-2200-1-wi1-localcell-activation-and-assertions-plan.md, 2026-12-25): the file sat at 698 lines; the single `__registerLocalsCell__` activation registration (design §2.3 rule 2) pushed it to 703. No new behavior block — a 5-line idempotent registration call plus its constraint comment. A physical split of the picker renderer is a scoped follow-up refactor, not part of this plan; reopen at the next picker-renderer structural change.',
+  },
+  {
+    path: 'packages/flux-renderers-data/src/crud-renderer.tsx',
+    reason:
+      'WI1 followups activation (docs/plans/state-management-kernel-followups/2026-12-25-2200-1-wi1-localcell-activation-and-assertions-plan.md, 2026-12-25): the file sat at 695 lines; the `__registerLocalsCell__` owner-cell activation registration (design §2.3 rule 2) pushed it to 708. No new behavior block — one idempotent registration call plus its constraint comment. A physical split of the crud renderer is a scoped follow-up refactor, not part of this plan; reopen at the next crud-renderer structural change.',
+  },
 ];
 const exemptPaths = new Set(OVERSIZED_EXEMPTIONS.map((entry) => entry.path));
 

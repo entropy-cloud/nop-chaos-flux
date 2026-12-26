@@ -99,6 +99,24 @@ export function CrudRenderer(props: RendererComponentProps<CrudSchema>) {
     [normalizedSchema],
   );
 
+  // WI1 followups (WI5 Deferred reopen): the crud owner state subtree lives
+  // in a writable LocalCell (design §2.3 rule 2). Path names stay
+  // byte-identical; whole-root and per-path writes route through the locals
+  // channel instead of the business snapshot. The channel is keyed by head
+  // segment, so the cell root is `$_crud` and the instance id is the subtree
+  // key — instance isolation stays carried by `$_crud.<id>` per instance
+  // scope; sibling instances under one scope merge disjoint id keys
+  // (re-registration never resets live keys).
+  (scope as LocalsHost).__registerLocalsCell__?.('$_crud', {
+    [String(props.id ?? props.meta.cid ?? 'crud')]: {
+      query: defaultQuery,
+      pagination: { currentPage: 1, pageSize: DEFAULT_PAGE_SIZE },
+      sort: {},
+      filters: {},
+      selection: [],
+    },
+  });
+
   const { queryState, paginationState, sortState, filterState, selectedRowKeys } =
     useCrudRuntimeState({
       scope,

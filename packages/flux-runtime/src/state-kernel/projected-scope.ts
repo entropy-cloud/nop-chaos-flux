@@ -13,6 +13,7 @@
 import type { ScopeChange, ScopeRef, ScopeStore, ScopeWriteMeta } from '@nop-chaos/flux-core';
 import { getIn, parsePath } from '@nop-chaos/flux-core';
 import type { ProjectedScope as ProjectedScopeContract } from './kernel-contract.js';
+import { attachLocalsChannel, CHANNEL_KEY, getLocalsChannel } from './locals.js';
 import { attachKernelExtensions } from './scope-kernel-extensions.js';
 
 /** Options shape accepted by the `project()` extension on any ScopeRef. */
@@ -445,6 +446,44 @@ export function createProjectedScope(
   let lastChange: ScopeChange = { paths: ['*'], kind: 'replace', revision: 0 };
   let revision = 0;
   const parentStore = base.store;
+  const scopeObjectRef: { current?: ProjectedScopeContract } = {};
+  // Projected wrappers share the base scope's locals channel (see the tail of
+  // this factory). Readers on the wrapper see the channel's WRITABLE
+  // LocalCell roots injected into the snapshot view (design §2.3 rule 2 —
+  // `$_picker` / `$_crud.<id>` stay reachable through projected consumers);
+  // readonly locals entries keep their pre-existing consumption channels
+  // (scope.get / binding views) and are NOT injected here, so base-published
+  // keys (e.g. `$form`) never leak into a projection's own data view.
+  const overlayCache: { version: number; base: Record<string, unknown>; value: Record<string, unknown> | undefined } = {
+    version: -1,
+    base: {},
+    value: undefined,
+  };
+  const scopeChannel = () => getLocalsChannel(scopeObjectRef.current);
+  const overlayWithOwnChannel = (snapshot: Record<string, unknown>): Record<string, unknown> => {
+    const channel = scopeChannel();
+    if (!channel) {
+      return snapshot;
+    }
+    const cellKeys = channel.keys().filter((key) => channel.hasCellRoot(key));
+    if (cellKeys.length === 0) {
+      return snapshot;
+    }
+    if (overlayCache.version === channel.version && overlayCache.base === snapshot) {
+      return overlayCache.value as Record<string, unknown>;
+    }
+    const overlaid = channel.overlay(snapshot);
+    const result: Record<string, unknown> = { ...snapshot };
+    for (const key of cellKeys) {
+      if (Object.prototype.hasOwnProperty.call(overlaid, key)) {
+        result[key] = overlaid[key];
+      }
+    }
+    overlayCache.version = channel.version;
+    overlayCache.base = snapshot;
+    overlayCache.value = result;
+    return result;
+  };
   const parentKernel =
     parentStore as (ScopeStore<Record<string, unknown>> & { __kernel__?: unknown }) | undefined;
   const kernelPassthrough = parentKernel?.__kernel__;
@@ -455,7 +494,7 @@ export function createProjectedScope(
           // scopes resolves the base kernel (same notification surface as the
           // delegated `subscribe` below).
                     ...(kernelPassthrough && !options.localStore ? { __kernel__: kernelPassthrough } : {}),
-          getSnapshot: readSnapshot,
+          getSnapshot: () => overlayWithOwnChannel(readSnapshot()),
           getLastChange() {
             return options.localStore ? lastChange : parentStore?.getLastChange();
           },
@@ -488,11 +527,11 @@ export function createProjectedScope(
   }
 
   function readVisible(): Record<string, unknown> {
-    return resolveReadVisible ? resolveReadVisible() : readSnapshot();
+    return overlayWithOwnChannel(resolveReadVisible ? resolveReadVisible() : readSnapshot());
   }
 
   function materializeVisible(): Record<string, unknown> {
-    return resolveMaterialize ? resolveMaterialize() : readSnapshot();
+    return overlayWithOwnChannel(resolveMaterialize ? resolveMaterialize() : readSnapshot());
   }
 
   const members = {
@@ -502,10 +541,29 @@ export function createProjectedScope(
     store,
     readOnly,
     get(path: string) {
-      return resolveGet ? resolveGet(path) : base.get(path);
+      if (resolveGet) {
+        return resolveGet(path);
+      }
+      const channel = scopeChannel();
+      const head = parsePath(path)[0];
+      if (head && channel?.hasKey(head)) {
+        const resolved = channel.resolve(path);
+        if (!(resolved.cellRoot && resolved.value === undefined)) {
+          return resolved.value;
+        }
+      }
+      return base.get(path);
     },
     has(path: string) {
-      return resolveHas ? resolveHas(path) : base.has(path);
+      if (resolveHas) {
+        return resolveHas(path);
+      }
+      const channel = scopeChannel();
+      const head = parsePath(path)[0];
+      if (head && channel?.hasKey(head)) {
+        return channel.exists(path);
+      }
+      return base.has(path);
     },
     readOwn() {
       return options.readOwn ? options.readOwn() : readSnapshot();
@@ -578,9 +636,40 @@ export function createProjectedScope(
     enumerable: false,
     configurable: true,
   });
+  // Non-enumerable base pointer (diagnostics / internal consumers walking to
+  // the owning storage scope; spreads never copy it).
+  Object.defineProperty(scopeObject, '__projectedBase__', {
+    value: base,
+    enumerable: false,
+    configurable: true,
+    writable: true,
+  });
 
   attachProjectExtension(scopeObject);
   attachKernelExtensions(scopeObject);
+  // Projected wrappers share the base scope's locals channel: per-wrapper
+  // channels would fork cell state across the per-render wrapper identity
+  // churn this factory participates in (picker/crud published scopes).
+  attachLocalsChannel(scopeObject as ScopeRef);
+  const baseChannel = attachLocalsChannel(base as ScopeRef);
+  Object.defineProperty(scopeObject, CHANNEL_KEY, {
+    value: baseChannel,
+    enumerable: false,
+    configurable: true,
+    writable: true,
+  });
+  const baseNotify = (
+    base as ScopeRef & { __notifyLocalsWrite__?: (paths: string[]) => void }
+  ).__notifyLocalsWrite__;
+  if (baseNotify) {
+    Object.defineProperty(scopeObject, '__notifyLocalsWrite__', {
+      value: baseNotify,
+      enumerable: false,
+      configurable: true,
+      writable: true,
+    });
+  }
+  scopeObjectRef.current = scopeObject;
 
   return scopeObject;
 }

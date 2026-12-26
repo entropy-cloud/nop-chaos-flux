@@ -146,6 +146,8 @@ interface ScopeLocals {
 
 **实现注记（WI5 交付口径，2026-12-24）**：locals 通道是 ScopeView 的内部扩展（`state-kernel/locals.ts` 的 `__localsChannel__`，零公开导出）：`resolveScopePath`/`hasScopePath` 在 own 快照命中检查**之前**按首段查通道（命中即帧内下钻、不向 `readOwn()`/parent 透传）；`readVisible()`/`materializeVisible()`/exposed store snapshot 为 channel-aware 聚合（readonly 项为值注入，可写 LocalCell 根为整子树注入；空 cell 不遮蔽祖先发布值）。readonly locals 键写 throw（§6 风险 4）；`$slot.record.<path>` 帧级写走帧 override（业务 record 不动，legacy payload 写语义逐字保留）。
 
+**生产激活注记（followups WI1，2026-12-25）**：生产激活已落地（followups WI1）：picker/crud 两处生产调用点经 `__registerLocalsCell__` 注册，WI5 Deferred 关闭（`$_picker` 于 `picker-renderer.tsx` popup surface scope、`$_crud.<id>` 于 `crud-renderer.tsx` owner scope；对外路径名逐字节不变）。激活实勘暴露并修复两处内核基础设施缺口：①`store-backed-scope-adapter`（form/page adapter store）的订阅门控以 store 信号为准，`__notifyLocalsWrite__` 的同快照 store change 被门控吞掉——现同快照 `setSnapshot`（携带显式 ScopeChange）直发当前订阅者；②`createProjectedScope` 包装不挂通道也不做通道感知聚合——现包装共享 base 的 `__localsChannel__`（`__notifyLocalsWrite__` 委托 base），`get`/`has` 首段查自身通道、`readVisible()`/`materializeVisible()`/`store.getSnapshot()` 为通道感知 overlay，包装态 scope 的 locals 读写面与直连 scope 等价（无 locals 注册时零行为变化）。
+
 ### 2.4 DerivedCell（`scope.computed`）
 
 ```ts

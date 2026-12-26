@@ -89,7 +89,7 @@ interface ChannelState {
   materializeCache: OverlayCacheSlot | undefined;
 }
 
-const CHANNEL_KEY = '__localsChannel__';
+export const CHANNEL_KEY = '__localsChannel__';
 
 type LocalsHost = ScopeRef & {
   [CHANNEL_KEY]?: LocalsChannel;
@@ -417,44 +417,72 @@ function stableShapeEqual(
 /**
  * Register a writable LocalCell-backed locals root (§2.3 rule 2): reads and
  * writes under `<root>.<path>` resolve into the cell; the value stays out of
- * the business snapshot and out of merge/replace diffs.
+ * the business snapshot and out of merge/replace diffs. Re-registration with
+ * `initial` keys the live cell does not hold yet (sibling instance under a
+ * shared root, e.g. a second crud under one scope) merges those keys in;
+ * keys the live cell already holds are never reset — the cell state IS the
+ * storage.
  */
+interface WritableCellState {
+  value: Record<string, unknown>;
+  listeners: Set<() => void>;
+}
+
+const writableCellStates = new WeakMap<object, Map<string, WritableCellState>>();
+
 export function registerLocalsCell(
   scope: ScopeRef,
   root: string,
   initial: Record<string, unknown> = {},
 ): void {
   const channel = attachLocalsChannel(scope);
-  // Idempotent: render-time re-registration must keep the live cell (its
-  // state IS the storage — a fresh cell would wipe published state).
-  if (channel.hasCellRoot(root)) {
+  let states = writableCellStates.get(channel);
+  if (!states) {
+    states = new Map();
+    writableCellStates.set(channel, states);
+  }
+  const existing = states.get(root);
+  if (existing) {
+    const missing: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(initial)) {
+      if (!(key in existing.value)) {
+        missing[key] = value;
+      }
+    }
+    if (Object.keys(missing).length > 0) {
+      existing.value = { ...existing.value, ...missing };
+      for (const listener of [...existing.listeners]) {
+        listener();
+      }
+      channel.touch();
+    }
     return;
   }
   channel.markCellRoot(root);
-  let value = initial;
-  const listeners = new Set<() => void>();
+  const state: WritableCellState = { value: initial, listeners: new Set() };
+  states.set(root, state);
   const entry: LocalsEntry = {
-    get: () => value,
+    get: () => state.value,
     subscribe(listener: () => void) {
-      listeners.add(listener);
+      state.listeners.add(listener);
       return () => {
-        listeners.delete(listener);
+        state.listeners.delete(listener);
       };
     },
     write(rest: string, next: unknown) {
       if (rest) {
-        value = setIn(value, rest, next) as Record<string, unknown>;
+        state.value = setIn(state.value, rest, next) as Record<string, unknown>;
       } else if (
-        isPlainObjectValue(value) &&
+        isPlainObjectValue(state.value) &&
         isPlainObjectValue(next)
       ) {
         // Whole-root write through `merge` keeps the shallow-patch semantics
         // (§2.1 update); `replace` passes non-object roots through verbatim.
-        value = { ...value, ...next };
+        state.value = { ...state.value, ...next };
       } else {
-        value = next as Record<string, unknown>;
+        state.value = next as Record<string, unknown>;
       }
-      for (const listener of [...listeners]) {
+      for (const listener of [...state.listeners]) {
         listener();
       }
     },
