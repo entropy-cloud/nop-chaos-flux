@@ -198,6 +198,30 @@ export function getIn(input: unknown, path: string): unknown {
   }, input);
 }
 
+/**
+ * Own-property existence drill over pre-parsed segments (callers that already
+ * hold parsed segments skip the double parsePath). Empty segments drill
+ * nothing and return true; every step must exist as an own property
+ * (prototype-chain values do not count).
+ */
+export function hasOwnSegments(base: unknown, segments: readonly string[]): boolean {
+  let current: unknown = base;
+
+  for (const segment of segments) {
+    if (current == null || typeof current !== 'object') {
+      return false;
+    }
+
+    if (!Object.prototype.hasOwnProperty.call(current, segment)) {
+      return false;
+    }
+
+    current = (current as Record<string, unknown>)[segment];
+  }
+
+  return true;
+}
+
 export function setIn(
   input: Record<string, any>,
   path: string,

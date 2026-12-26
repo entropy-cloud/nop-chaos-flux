@@ -3,6 +3,7 @@ import type {
   ActionNamespaceProvider,
   ActionResult,
 } from '@nop-chaos/flux-core';
+import { isRecord } from '@nop-chaos/flux-core';
 import type { MessageEngine } from '../engine/types.js';
 import type { AiConversationController } from './ai-conversation-controller.js';
 
@@ -197,8 +198,4 @@ export function createAiActionProvider(input: CreateAiActionProviderInput): Acti
       }
     },
   };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

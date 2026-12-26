@@ -235,7 +235,7 @@ export interface PrintTemplateSchema {
   testData?: Record<string, unknown>;
 }
 
-export function createEmptyPrintTemplate(name = '未命名模板'): PrintTemplateSchema {
+export function createEmptyPrintTemplate(name = ''): PrintTemplateSchema {
   return {
     kind: 'print-template',
     schemaVersion: 1,

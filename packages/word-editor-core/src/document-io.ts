@@ -28,6 +28,23 @@ function normalizeCodeType(value: unknown): DocCode['codeType'] | undefined {
 const STORAGE_KEY = 'nop-word-editor-document';
 const DATASET_STORAGE_KEY = 'nop-word-editor-datasets';
 
+/**
+ * Host-injected persistence port (INV-1 / renderer-env.md §9 B档): core ships
+ * no concrete storage. The browser host binds `localStorage` via
+ * `setDocumentStorage`; structural subset of the DOM `Storage` surface.
+ */
+export interface DocumentStorageAdapter {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+let documentStorage: DocumentStorageAdapter | null = null;
+
+export function setDocumentStorage(storage: DocumentStorageAdapter | null): void {
+  documentStorage = storage;
+}
+
 export interface SavedDocumentData {
   data: WordDocument;
   paperSettings: PaperSettings;
@@ -80,12 +97,8 @@ export function setRecoveryLoadErrorHandler(
   recoveryLoadErrorHandler = handler;
 }
 
-function getStorage(): Storage | null {
-  if (typeof localStorage === 'undefined') {
-    return null;
-  }
-
-  return localStorage;
+function getStorage(): DocumentStorageAdapter | null {
+  return documentStorage;
 }
 
 function normalizeWordElements(value: unknown): WordDocument['main'] {

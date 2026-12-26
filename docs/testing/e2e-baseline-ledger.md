@@ -503,3 +503,13 @@ WI8 验收 r1 全量测量（198 passed / 61 failed 批次复用浏览器口径�
    - **console-gate 假阳性族**（见第 1 条）：ai-hitl、kanban-keyboard-reorder、table-column-drag 等；
    - **视觉漂移族**（见第 2 条）：airtable-replica-visual case05。
    - 样本外批次红的逐例对账以本四族框架为准；WI8 r2 scoped 复跑（31 spec fresh-browser，26/31）残余 6 红全部落入在册族/第 1/2 条登记族，**零 kernel 引入新红**（`performance-table-locality` 已随 CF-1 修复转绿，见 2026-12-25 CF-1 rework 条目）。
+
+## 2026-12-26 增补（code-health wave-2 Phase 5 e2e scoped 对账）
+
+交付前 scoped e2e（逐 spec fresh-browser，dev server 127.0.0.1:4353，runIds 见 `_tmp/flux-runs/2026-12-26T11-*`；计划 `docs/plans/2026-12-26-code-health-wave-2-plan.md` Phase 5 Proof）：**8 spec = 6 绿 + 2 红，零台账外新增红**。
+
+- 绿：word-editor-persistence、word-editor-recovery（PU-01 注入式 storage 真浏览器端到端）、print-designer（PU-03 i18n 对齐）、table-popover（ARCH-01 cell-chrome 改名 + SD-08 copy-feedback）、component-lab-crud-interactions（SD-03 useItemScopeBinding 消费面）、w1c-list（同上）。
+- 红（均台账在册、同签名、与 diff 零关联）：
+  - `page-designer-s3-s4`：`nop-page-designer://edit /body/0/value Unknown property "value" for renderer type "text"` ×4 —— 本页上方 :146 结案注记的 F2 family 同签名（2026-11-22 在册 pre-existing）；本波 diff 零触及相关 schema 语料。
+  - `playground-entry-pages`：calendar/kanban `perf-scale` schema 语料 console 门（`invalid-action-shape` ×8 + `headerClassName` ×2）—— 本页 :143 / :177 / :181 在册 stable red。
+- 披露：PU-02 靶 spec（page-designer-s3-s4）被 console 门遮蔽，palette stage 行为由 page-designer-core 单测（133 绿，gantt fixture 已用 `'scheduling'`）承载；scoped pass 不报 full e2e green。

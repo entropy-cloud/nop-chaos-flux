@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { GripVertical } from 'lucide-react';
 import { cn } from '@nop-chaos/ui';
-import { getOptionRowStateAttributes, useRenderScope } from '@nop-chaos/flux-react';
-import { createItemScopeOn, type ItemScopeRef } from './item-scope.js';
+import { getOptionRowStateAttributes } from '@nop-chaos/flux-react';
+import { useItemScopeBinding } from './use-item-scope-binding.js';
 import { asReactNode, type ListOwner, type ListItemOptionRowState } from './list-renderer.js';
 import type { ListSelectionMode } from './schemas.js';
 import type { ListReorderHandleProps } from './list-reorder.js';
@@ -88,50 +88,12 @@ interface ListItemViewProps {
 
 function ListItemViewBase(props: ListItemViewProps & { rowRef?: React.Ref<HTMLDivElement> }) {
   const { owner, item, index, itemKey, instancePath, selectionMode, selected, ownerDisabled, onSelect, isLast, isMobile, optionRow, reorder, rowRef } = props;
-  const helpers = owner.helpers;
-  // WI4: unified item scope construction — keyed cache/reuse by itemKey,
-  // unified payload `{ ...record, $slot: { record, index } }`, updates through
-  // the unified changed-roots merge, unmount through the unified eviction.
-  const ownerScope = useRenderScope();
-  const itemRecord = React.useMemo(() => ({ item, index }), [item, index]);
-  const [itemScope] = useState<ItemScopeRef>(() => {
-    const scope = createItemScopeOn(ownerScope, {
-      collectionPath: 'items',
-      itemKey,
-      index,
-      record: itemRecord,
-      createScope: helpers.createScope,
-      disposeScope: helpers.disposeScope,
-    });
-    // Cache-hit with a moved/changed item: sync synchronously so the first
-    // paint already sees the current record (fresh creations carry it).
-    if (scope.options.record !== itemRecord) {
-      scope.mergeChangedRoots({ ...itemRecord, $slot: { record: itemRecord, index } });
-    }
-    return scope;
-  });
+  const itemScope = useItemScopeBinding(owner.helpers, item, index, itemKey);
 
   const optionRowActive = optionRow !== undefined;
   const optionRowState = optionRowActive
     ? getOptionRowStateAttributes({ selected: optionRow.selected, disabled: optionRow.disabled })
     : undefined;
-
-  useEffect(() => {
-    itemScope.mergeChangedRoots({
-      ...itemRecord,
-      $slot: { record: itemRecord, index },
-    });
-  }, [itemScope, itemRecord, index]);
-
-  useEffect(() => {
-    return () => {
-      if (itemScope.__releaseItemScope__) {
-        itemScope.__releaseItemScope__();
-        return;
-      }
-      helpers.disposeScope(itemScope.id);
-    };
-  }, [helpers, itemScope]);
 
   const reorderHandle = reorder ? (
     <span

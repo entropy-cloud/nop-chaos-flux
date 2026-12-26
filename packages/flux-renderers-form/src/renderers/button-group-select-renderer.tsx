@@ -33,7 +33,7 @@ export function ButtonGroupSelectRenderer(
   props: RendererComponentProps<ButtonGroupSelectSchema>,
 ) {
   const name = String(props.props.name ?? '');
-  const multiple = Boolean(props.props.multiple);
+  const multiple = props.props.multiple ?? false;
   const dictName = props.props.dict as string | undefined;
   const adapter = multiple ? checkboxGroupAdapter : choiceSingleAdapter;
   const { value, handlers, presentation } = useFormFieldFromProps(props, {

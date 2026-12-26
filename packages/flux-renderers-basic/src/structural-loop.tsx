@@ -1,5 +1,5 @@
 import type { InstanceFrame, StructuralLoopBindings } from '@nop-chaos/flux-core';
-import { getIn } from '@nop-chaos/flux-core';
+import { getIn, isRecord } from '@nop-chaos/flux-core';
 import type { LoopSchema, RecurseSchema } from './schemas.js';
 import { applyItemDataToLocalsFrame, buildLoopLocalsBaseFrame } from './loop-locals-frame.js';
 
@@ -33,10 +33,6 @@ export interface StructuralLoopRenderOptions {
 
 const DEFAULT_ITEM_NAME = 'item';
 const DEFAULT_INDEX_NAME = 'index';
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-}
 
 function toItemsArray(items: unknown): unknown[] {
   return Array.isArray(items) ? items : [];

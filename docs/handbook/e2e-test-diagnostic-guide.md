@@ -36,6 +36,10 @@ Rules:
 - Keep an ignore as narrow as possible; never `() => true`.
 - `expectNoPageErrors(ft, marker)` remains useful for mid-spec assertions against kernel-tracked errors; the default gate runs at spec end.
 
+### Console tag grammar (2026-12-26, plan code-health-wave-2 / PU-06)
+
+Product-code console tags (`[tag]` prefixes in `console.warn/info/error`) SHOULD use a single first-level package prefix — `[<pkg-name>]` (e.g. `[flux-echarts]`, `[flux-react]`) — with free-form second-level detail after it. Do not use bracket-colon forms (`[x:y]`): they trip the style-system ratchet scanner's arbitrary-utility-token branch (lesson 40, bug CF-2). Existing tags mix four families (package prefix / module name / component name / dotted); they are registered in the console-log baseline and shrink on touch — new code follows the package-prefix form, no one-shot sweep. Hosts filtering logs by prefix can rely on `[<pkg-name>]` for new code.
+
 ## Project-Specific Inline Diagnostic Script
 
 ```bash

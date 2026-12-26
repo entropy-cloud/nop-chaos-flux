@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { isRecord } from '@nop-chaos/flux-core';
 import type { TableSchema } from '../schemas.js';
 import type { TableRowEntry } from './types.js';
 import type { LazyChildrenState } from './use-table-lazy-children.js';
@@ -8,10 +9,6 @@ export interface TreeRowEntry extends TableRowEntry {
   hasChildren: boolean;
   parentRowKey?: string;
   treePath: readonly string[];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 export function readChildren(record: Record<string, unknown>, field: string): unknown[] | undefined {

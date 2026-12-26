@@ -843,6 +843,9 @@ importers:
       '@nop-chaos/flux-react':
         specifier: workspace:*
         version: link:../flux-react
+      '@nop-chaos/flux-renderers-data':
+        specifier: workspace:*
+        version: link:../flux-renderers-data
       '@nop-chaos/ui':
         specifier: workspace:*
         version: link:../ui

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { ActionSchema, ComponentHandle, RendererComponentProps } from '@nop-chaos/flux-core';
-import { createLazyLibLoader } from '@nop-chaos/flux-core';
+import { createLazyLibLoader, isRecord } from '@nop-chaos/flux-core';
 import {
   createNormalizedActionEvent,
   hasRendererSlotContent,
@@ -13,10 +13,6 @@ import { t } from '@nop-chaos/flux-i18n';
 import { cn, Spinner } from '@nop-chaos/ui';
 import type { EChartsSchema } from './echarts-schemas.js';
 import type { EChartsType } from './echarts-setup.js';
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /** 裁决 A3：flux on* 命名 → ECharts 原生事件名，不发明平行命名。 */
 const NATIVE_EVENT_BINDINGS: Array<{ fluxKey: string; native: string }> = [
@@ -37,7 +33,7 @@ function isValidDatasetSource(value: unknown): boolean {
   if (Array.isArray(value)) {
     return true;
   }
-  if (isPlainObject(value)) {
+  if (isRecord(value)) {
     const columns = Object.values(value);
     return columns.length > 0 && columns.every((entry) => Array.isArray(entry));
   }
@@ -92,12 +88,12 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
   // `compile` 钩子在编译期 verbatim 捕获整张 event map（captureVerbatimValue），
   // args 模板原样保留、dispatch 期结合 normalized event 求值——不经编译期深求值，
   // 运行时不再读 raw schema。
-  const eventsMap = isPlainObject(props.props.events)
+  const eventsMap = isRecord(props.props.events)
     ? (props.props.events as Record<string, unknown>)
     : undefined;
 
   const option = props.props.option;
-  const optionIsObject = isPlainObject(option);
+  const optionIsObject = isRecord(option);
   const series = optionIsObject ? option.series : undefined;
   const hasSeries = Array.isArray(series) && series.length > 0;
   // plan 2026-09-28-5 Phase 2: loading 优先于空态（对齐 chart-renderer 范式）——
@@ -111,7 +107,7 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
   const hasEmptySlotContent = hasRendererSlotContent(emptyContent);
 
   const datasetInfo = useMemo((): ResolvedDatasetBinding | null => {
-    if (!isPlainObject(datasetBinding)) {
+    if (!isRecord(datasetBinding)) {
       return null;
     }
     const raw = datasetBinding;
@@ -139,7 +135,7 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
     datasetInfo !== null && Array.isArray(datasetInfo.source) && datasetInfo.source.length === 0;
 
   const mapInfo = useMemo((): ResolvedMapBinding | null => {
-    if (!isPlainObject(mapBinding)) {
+    if (!isRecord(mapBinding)) {
       return null;
     }
     const raw = mapBinding;
@@ -152,7 +148,7 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
         return null;
       }
     }
-    if (typeof raw.name !== 'string' || !isPlainObject(geoJson)) {
+    if (typeof raw.name !== 'string' || !isRecord(geoJson)) {
       console.warn(
         '[flux-echarts] map binding requires a string name and a resolved geoJson object; ignoring the map binding.',
       );
@@ -161,7 +157,7 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
     return { name: raw.name, geoJson };
   }, [mapBinding, props.helpers]);
 
-  const mapUnavailable = isPlainObject(mapBinding) && mapInfo === null;
+  const mapUnavailable = isRecord(mapBinding) && mapInfo === null;
 
   const composedOption = useMemo((): unknown => {
     if (!optionIsObject || !datasetInfo) {
@@ -187,7 +183,7 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
       Array.isArray(dimensions) &&
       Array.isArray(source) &&
       source.length > 0 &&
-      isPlainObject(source[0])
+      isRecord(source[0])
     ) {
       const keys = Object.keys(source[0]);
       for (const dim of dimensions) {
@@ -198,7 +194,7 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
     }
     if (Array.isArray(dimensions) && optionIsObject && Array.isArray(option.series)) {
       for (const entry of option.series) {
-        if (!isPlainObject(entry) || !isPlainObject(entry.encode)) {
+        if (!isRecord(entry) || !isRecord(entry.encode)) {
           continue;
         }
         for (const [channel, ref] of Object.entries(entry.encode)) {
@@ -216,7 +212,7 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
   }, [datasetInfo, optionIsObject, option]);
   const rendererMode = props.props.renderer === 'svg' ? 'svg' : 'canvas';
   const theme = props.props.theme;
-  const initOptions = isPlainObject(props.props.initOptions) ? props.props.initOptions : undefined;
+  const initOptions = isRecord(props.props.initOptions) ? props.props.initOptions : undefined;
   const notMerge = props.props.notMerge === true;
   const lazyUpdate = props.props.lazyUpdate === true;
   const componentId =
@@ -251,7 +247,7 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
         if (mapInfo) {
           registerMap(mapInfo.name, mapInfo.geoJson as never);
         }
-        const themeArg = typeof theme === 'string' || isPlainObject(theme) ? theme : 'flux';
+        const themeArg = typeof theme === 'string' || isRecord(theme) ? theme : 'flux';
         instance = init(container, themeArg as string, {
           renderer: rendererMode,
           ...initOptions,
@@ -351,7 +347,7 @@ export function EChartsRenderer(props: RendererComponentProps<EChartsSchema>) {
         // payload under the bindings root so schema args like '${event.name}'
         // evaluate — the normalized ctx.event alone never reaches the args
         // evaluation scope, and the action would fail silently.
-        const payload = isPlainObject(params) ? params : { params };
+        const payload = isRecord(params) ? params : { params };
         const normalized = createNormalizedActionEvent({ type: native, ...payload });
         try {
           void Promise.resolve(

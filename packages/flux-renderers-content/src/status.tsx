@@ -1,5 +1,6 @@
 import React from 'react';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
+import { isRecord } from '@nop-chaos/flux-core';
 import { Badge, cn, resolveLucideIconStrict } from '@nop-chaos/ui';
 import type { StatusSchema } from './schemas.js';
 
@@ -34,16 +35,12 @@ function isEmptyValue(value: unknown): boolean {
   return value === null || value === undefined || value === '';
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
 export function StatusRenderer(props: RendererComponentProps<StatusSchema>) {
   const slotProps = props.props;
   const value = slotProps.value;
-  const labelMap = isPlainObject(slotProps.labelMap) ? slotProps.labelMap : {};
-  const levelMap = isPlainObject(slotProps.levelMap) ? slotProps.levelMap : {};
-  const iconMap = isPlainObject(slotProps.iconMap) ? slotProps.iconMap : {};
+  const labelMap = isRecord(slotProps.labelMap) ? slotProps.labelMap : {};
+  const levelMap = isRecord(slotProps.levelMap) ? slotProps.levelMap : {};
+  const iconMap = isRecord(slotProps.iconMap) ? slotProps.iconMap : {};
   const placeholder =
     typeof slotProps.placeholder === 'string' && slotProps.placeholder.length > 0
       ? slotProps.placeholder

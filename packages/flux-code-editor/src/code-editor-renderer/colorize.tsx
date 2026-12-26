@@ -70,11 +70,47 @@ function renderHighlighted(code: string, ranges: HighlightRange[] | null): React
   }
   return parts;
 }
+const injectedColorizeRules = new Map<string, HTMLStyleElement>();
+
+// Content-derived short discriminant for the head style attribute (djb2). The
+// Map itself is keyed by the full rules content, so equal rulesets share one
+// element and different rulesets never collide on it.
+function colorizeRulesKey(cssRules: string): string {
+  let hash = 5381;
+  for (let i = 0; i < cssRules.length; i++) {
+    hash = ((hash << 5) + hash + cssRules.charCodeAt(i)) | 0;
+  }
+  return (hash >>> 0).toString(36);
+}
+
+// ARCH-02 adjudication (plan 2026-12-26-code-health-wave-2): lezer-generated
+// highlight rules are delivered as a monotonic ruleset-keyed head singleton
+// instead of a per-instance inline <style>. Elements are never removed on theme
+// switch — a stale ruleset is inert because token span classes come only from
+// the active HighlightStyle, and removal would race sibling instances sharing
+// the same ruleset. Render-phase injection keeps the pre-paint delivery timing
+// of the old inline style; it is idempotent under StrictMode/concurrent discards
+// (content-keyed) and self-heals if the head element is removed externally.
+export function ensureColorizeRulesInjected(cssRules: string): void {
+  if (!cssRules || typeof document === 'undefined') {
+    return;
+  }
+  const existing = injectedColorizeRules.get(cssRules);
+  if (existing?.isConnected) {
+    return;
+  }
+  const element = document.createElement('style');
+  element.setAttribute('data-colorize-rules', colorizeRulesKey(cssRules));
+  element.textContent = cssRules;
+  document.head.appendChild(element);
+  injectedColorizeRules.set(cssRules, element);
+}
+
 export function ColorizeView({ value, language, editorTheme, className, style }: ColorizeViewProps) {
   const code = value ?? '';
   const highlightStyle = resolveHighlightStyle(editorTheme);
   const result = buildColorize(code, language, highlightStyle);
-  const cssRules = highlightStyle.module?.getRules() ?? '';
+  ensureColorizeRulesInjected(highlightStyle.module?.getRules() ?? '');
   const content = renderHighlighted(code, result.ranges);
   return (
     <pre
@@ -85,7 +121,6 @@ export function ColorizeView({ value, language, editorTheme, className, style }:
       className={className}
       style={style}
     >
-      {cssRules ? <style>{cssRules}</style> : null}
       <code>{content}</code>
     </pre>
   );

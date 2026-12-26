@@ -1,6 +1,7 @@
 import type { SlotFrame } from '@nop-chaos/flux-core';
+import { SLOT_LOCALS_KEY } from '@nop-chaos/flux-core';
 
-const SLOT_KEY = '$slot';
+const SLOT_KEY = SLOT_LOCALS_KEY;
 
 /**
  * Build the $slot frame object for a parameterized region instantiation.

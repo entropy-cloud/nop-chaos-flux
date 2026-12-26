@@ -1,4 +1,5 @@
 import type { ScopeRef } from '@nop-chaos/flux-core';
+import { SLOT_LOCALS_KEY } from '@nop-chaos/flux-core';
 
 /**
  * WI4: the unified ItemScope implementation lives inside
@@ -68,7 +69,7 @@ export function createItemScopeOn(
  * silently drop it (index loss).
  */
 export function readRowSlotFrame(scope: ScopeRef): Record<string, unknown> {
-  const frame = scope.get('$slot');
+  const frame = scope.get(SLOT_LOCALS_KEY);
   return frame !== null && typeof frame === 'object'
     ? { ...(frame as Record<string, unknown>) }
     : {};

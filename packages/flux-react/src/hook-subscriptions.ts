@@ -93,6 +93,27 @@ function createScopeDependencySet(paths: readonly string[] | undefined): ScopeDe
   };
 }
 
+/**
+ * Primary store subscription + the submitting-channel companion, released as
+ * one combined unsubscribe (primary first, then submitting — same order the
+ * duplicated blocks used).
+ */
+function subscribePrimaryAndSubmitting(
+  store: FormStoreApi,
+  listener: () => void,
+  subscribePrimary: () => () => void,
+): () => void {
+  const unsubPrimary = subscribePrimary();
+  const unsubSubmitting =
+    typeof store.subscribeToSubmitting === 'function'
+      ? store.subscribeToSubmitting(listener)
+      : emptyUnsubscribe;
+  return () => {
+    unsubPrimary();
+    unsubSubmitting();
+  };
+}
+
 export function createFormErrorSubscribe(
   store: FormStoreApi | undefined,
   path: string | undefined,
@@ -102,27 +123,11 @@ export function createFormErrorSubscribe(
       return emptyUnsubscribe;
     }
 
-    if (path && typeof store.subscribeToPath === 'function') {
-      const unsubPath = store.subscribeToPath(path, listener);
-      const unsubSubmitting =
-        typeof store.subscribeToSubmitting === 'function'
-          ? store.subscribeToSubmitting(listener)
-          : () => undefined;
-      return () => {
-        unsubPath();
-        unsubSubmitting();
-      };
-    }
-
-    const unsubStore = store.subscribe(listener);
-    const unsubSubmitting =
-      typeof store.subscribeToSubmitting === 'function'
-        ? store.subscribeToSubmitting(listener)
-        : () => undefined;
-    return () => {
-      unsubStore();
-      unsubSubmitting();
-    };
+    return subscribePrimaryAndSubmitting(store, listener, () =>
+      path && typeof store.subscribeToPath === 'function'
+        ? store.subscribeToPath(path, listener)
+        : store.subscribe(listener),
+    );
   };
 }
 
@@ -139,28 +144,15 @@ export function createFormStoreSubscribe(
       return emptyUnsubscribe;
     }
 
-    if (paths && paths.length > 0 && typeof store.subscribeToPaths === 'function') {
-      const unsubPaths = store.subscribeToPaths(paths, listener);
-      const unsubSubmitting =
-        typeof store.subscribeToSubmitting === 'function'
-          ? store.subscribeToSubmitting(listener)
-          : emptyUnsubscribe;
-      return () => {
-        unsubPaths();
-        unsubSubmitting();
-      };
-    }
+    const subscribePrimary =
+      paths && paths.length > 0 && typeof store.subscribeToPaths === 'function'
+        ? () => store.subscribeToPaths(paths, listener)
+        : path && typeof store.subscribeToPath === 'function'
+          ? () => store.subscribeToPath(path, listener)
+          : null;
 
-    if (path && typeof store.subscribeToPath === 'function') {
-      const unsubPath = store.subscribeToPath(path, listener);
-      const unsubSubmitting =
-        typeof store.subscribeToSubmitting === 'function'
-          ? store.subscribeToSubmitting(listener)
-          : emptyUnsubscribe;
-      return () => {
-        unsubPath();
-        unsubSubmitting();
-      };
+    if (subscribePrimary) {
+      return subscribePrimaryAndSubmitting(store, listener, subscribePrimary);
     }
 
     return store.subscribe(listener);
@@ -184,18 +176,11 @@ export function createFormFieldStateSubscribe(
       return emptyUnsubscribe;
     }
 
-    const unsubPath =
+    return subscribePrimaryAndSubmitting(store, listener, () =>
       typeof store.subscribeToPath === 'function'
         ? store.subscribeToPath(path, listener)
-        : store.subscribe(listener);
-    const unsubSubmitting =
-      typeof store.subscribeToSubmitting === 'function'
-        ? store.subscribeToSubmitting(listener)
-        : emptyUnsubscribe;
-    return () => {
-      unsubPath();
-      unsubSubmitting();
-    };
+        : store.subscribe(listener),
+    );
   };
 }
 

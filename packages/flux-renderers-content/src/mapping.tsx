@@ -1,5 +1,6 @@
 import React from 'react';
 import type { RendererComponentProps } from '@nop-chaos/flux-core';
+import { isRecord } from '@nop-chaos/flux-core';
 import { cn } from '@nop-chaos/ui';
 import type { MappingSchema } from './schemas.js';
 
@@ -7,13 +8,9 @@ function isEmptyValue(value: unknown): boolean {
   return value === null || value === undefined || value === '';
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
 function mergeMaps(staticMap: unknown, sourceMap: unknown): Record<string, unknown> {
-  const base: Record<string, unknown> = isPlainObject(staticMap) ? { ...staticMap } : {};
-  if (isPlainObject(sourceMap)) {
+  const base: Record<string, unknown> = isRecord(staticMap) ? { ...staticMap } : {};
+  if (isRecord(sourceMap)) {
     for (const key of Object.keys(sourceMap)) {
       base[key] = sourceMap[key];
     }
@@ -22,7 +19,7 @@ function mergeMaps(staticMap: unknown, sourceMap: unknown): Record<string, unkno
 }
 
 function lookupMap(map: unknown, value: unknown): unknown {
-  if (!isPlainObject(map)) {
+  if (!isRecord(map)) {
     return undefined;
   }
   const key = String(value);
@@ -60,7 +57,7 @@ export function MappingRenderer(props: RendererComponentProps<MappingSchema>) {
       ? slotProps.defaultLabel
       : null;
 
-  const resolvedSource = isPlainObject(source) ? source : undefined;
+  const resolvedSource = isRecord(source) ? source : undefined;
   const effectiveMap = mergeMaps(staticMap, resolvedSource);
 
   const itemRegion = props.regions.item;

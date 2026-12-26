@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, it, afterEach, vi } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer, createDefaultRegistry, installBindings } from '@nop-chaos/flux-react';
@@ -110,13 +110,14 @@ describe('ColorizeView (E3 static highlight)', () => {
     expect(codeEl?.textContent).toContain('just plain text');
   });
 
-  it('emits a <style> block with the highlight CSS rules', () => {
+  it('delivers highlight CSS rules via the document.head singleton, not per-instance styles (ARCH-02)', () => {
     const { container } = render(
       <ColorizeView value="const x = 1;" language="javascript" editorTheme="light" />,
     );
-    const style = container.querySelector('[data-colorize] style');
-    expect(style).toBeTruthy();
-    expect(style?.textContent).toBeTruthy();
+    expect(container.querySelector('[data-colorize] style')).toBeNull();
+    const headStyle = document.head.querySelector('style[data-colorize-rules]');
+    expect(headStyle).toBeTruthy();
+    expect(headStyle?.textContent).toBeTruthy();
   });
 
   it('aligns to dark theme via data-colorize-theme', () => {
@@ -125,6 +126,64 @@ describe('ColorizeView (E3 static highlight)', () => {
     );
     const pre = container.querySelector('[data-colorize]');
     expect(pre?.getAttribute('data-colorize-theme')).toBe('dark');
+  });
+});
+
+// ARCH-02 (plan 2026-12-26-code-health-wave-2): ColorizeView stylesheet delivery
+// is a module-level ruleset-keyed head singleton. The injection Map lives at
+// module level and document.head is shared across the whole suite, so each test
+// sweeps injected head styles in afterEach; the injector is self-healing and
+// re-injects when its head element was removed. (vi.resetModules is deliberately
+// NOT used here — re-executing the extensions module graph poisons CodeMirror
+// global state for the integration tests below.)
+describe('ColorizeView ruleset injection (ARCH-02 head singleton)', () => {
+  function sweepInjectedHeadStyles() {
+    document.head.querySelectorAll('style[data-colorize-rules]').forEach((el) => el.remove());
+  }
+
+  beforeEach(sweepInjectedHeadStyles);
+  afterEach(sweepInjectedHeadStyles);
+
+  function countHeadColorizeStyles(): number {
+    return document.head.querySelectorAll('style[data-colorize-rules]').length;
+  }
+
+  it('injects exactly one style element for a ruleset regardless of instance count', async () => {
+    const first = render(<ColorizeView value="const a = 1;" language="javascript" editorTheme="light" />);
+    const second = render(<ColorizeView value="SELECT 1" language="sql" editorTheme="light" />);
+    const third = render(<ColorizeView value="just text" language="plaintext" editorTheme="light" />);
+
+    expect(countHeadColorizeStyles()).toBe(1);
+    const headStyle = document.head.querySelector('style[data-colorize-rules]');
+    expect(headStyle?.textContent).toBeTruthy();
+    expect(headStyle?.getAttribute('data-colorize-rules')).toBeTruthy();
+
+    for (const { container } of [first, second, third]) {
+      expect(container.querySelector('[data-colorize] style')).toBeNull();
+    }
+    expect(first.container.querySelectorAll('[data-colorize] span[class]').length).toBeGreaterThan(0);
+  });
+
+  it('switching editorTheme injects a second ruleset element (monotonic, no removals)', () => {
+    const view = render(<ColorizeView value="const a = 1;" language="javascript" editorTheme="light" />);
+    expect(countHeadColorizeStyles()).toBe(1);
+
+    view.rerender(<ColorizeView value="const a = 1;" language="javascript" editorTheme="dark" />);
+    expect(countHeadColorizeStyles()).toBe(2);
+
+    view.rerender(<ColorizeView value="const a = 1;" language="javascript" editorTheme="light" />);
+    expect(countHeadColorizeStyles()).toBe(2);
+  });
+
+  it('does not inject or crash without a document (SSR simulation)', async () => {
+    const { ensureColorizeRulesInjected } = await import('../code-editor-renderer/colorize.js');
+    vi.stubGlobal('document', undefined);
+    try {
+      expect(() => ensureColorizeRulesInjected('.ͼ1 { color: red }')).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(countHeadColorizeStyles()).toBe(0);
   });
 });
 

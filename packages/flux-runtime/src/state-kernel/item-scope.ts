@@ -14,7 +14,7 @@
  */
 import type { ScopeRef } from '@nop-chaos/flux-core';
 import { attachLocalsChannel, getLocalsChannel, type LocalsEntry } from './locals.js';
-import { setIn } from '@nop-chaos/flux-core';
+import { setIn, SLOT_LOCALS_KEY } from '@nop-chaos/flux-core';
 
 type DisposableScope = ScopeRef & { dispose?: () => void };
 
@@ -141,7 +141,7 @@ function registerSlotLocalsEntry(
       );
     },
   };
-  channel.register('$slot', entry);
+  channel.register(SLOT_LOCALS_KEY, entry);
 }
 
 /**
@@ -221,7 +221,9 @@ function acquireItemScope(
   itemScope.mergeChangedRoots = (roots: Record<string, unknown>) => {
     // Diff against the PREVIOUS frame, then commit the incoming frame state.
     mergeChangedRootsInto(itemScope, roots);
-    const slot = roots.$slot as { record?: Record<string, unknown>; index?: number } | undefined;
+    const slot = roots[SLOT_LOCALS_KEY] as
+      | { record?: Record<string, unknown>; index?: number }
+      | undefined;
     if (slot?.record !== undefined) {
       frameRecord = slot.record;
       // A container-published record swap supersedes frame-local overrides.
@@ -291,21 +293,19 @@ function releaseItemScope(scope: ItemScope): void {
 function mergeChangedRootsInto(
   scope: ItemScope,
   roots: Record<string, unknown>,
-  _unused?: () => void,
 ): boolean {
-  void _unused;
-  const slot = roots.$slot as
+  const slot = roots[SLOT_LOCALS_KEY] as
     | { record: Record<string, unknown>; index: number; [key: string]: unknown }
     | undefined;
   const businessRoots: Record<string, unknown> = {};
   for (const key of Object.keys(roots)) {
-    if (key !== '$slot') {
+    if (key !== SLOT_LOCALS_KEY) {
       businessRoots[key] = roots[key];
     }
   }
 
   const channel = getLocalsChannel(scope);
-  const resolved = channel?.resolve('$slot');
+  const resolved = channel?.resolve(SLOT_LOCALS_KEY);
   const frame = resolved?.hit
     ? (resolved.value as { record?: unknown; index?: number } | undefined)
     : undefined;
@@ -331,7 +331,7 @@ function mergeChangedRootsInto(
   if (recordChanged) {
     scope.merge(businessRoots);
   }
-  notifySlotWrite(scope, ['$slot']);
+  notifySlotWrite(scope, [SLOT_LOCALS_KEY]);
 
   channel?.touch();
   return true;

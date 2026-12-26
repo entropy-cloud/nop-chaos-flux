@@ -484,6 +484,8 @@ Shared field chrome lives in `packages/flux-renderers-form/src/renderers/shared/
 
 `schema-compiler-registry.test.ts` no longer imports `@nop-chaos/flux-renderers-data`.
 
+`content` → `data` single-hook edge (SD-03, plan `2026-12-26-code-health-wave-2-plan.md`, 2026-12-26): `useItemScopeBinding` lives in `packages/flux-renderers-data/src/use-item-scope-binding.ts` (co-located with the WI4/WI5 `item-scope.ts` adapter it wraps) and is exported from the data barrel; `flux-renderers-content/src/cards-renderer.tsx` consumes it through a single barrel import (accept-and-annotate comment at the import site, `table-cell-chrome.tsx` adjudication form). Rationale: cards and list are the same-family item containers; the WI4 unified item-scope construction owner is the data package, and hosting the hook beside `createItemScopeOn` keeps a single item-scope adapter alive instead of parameterizing container extras (rowRef / option-row / reorder stay with each component). The former content-local `item-scope.ts` adapter mirror was deleted with it.
+
 `@nop-chaos/flux-renderers-form` root now keeps an explicit named shared field-extension surface for first-party renderer packages instead of a blanket wildcard export of the entire field-utils barrel. Shared field chrome, validation-trigger helpers, and controller hooks that are intentionally cross-package stay documented and named; additional internal helpers should not re-expand through root `export *` patterns.
 
 Use that area for small repeated presentation primitives such as:

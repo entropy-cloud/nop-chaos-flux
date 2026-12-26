@@ -43,12 +43,22 @@ const DEFAULT_BACKEND: KernelBackendId = 'signal';
 interface SubscriberEntry {
   deps: ScopeDependencySet | undefined;
   /**
+   * PF-03 (plan 2026-12-26-code-health-wave-2): normalized content key of
+   * `deps`. `watch`/`computed` reruns finalize a fresh deps object every run,
+   * so the `entry.deps === deps` identity fast path never fires; content-equal
+   * reruns update `entry.deps` but skip the unindex/reindex roundtrip (the
+   * index output is a pure function of this key).
+   */
+  depsKey?: string;
+  /**
    * WI12 internal channel (D-5): per-entry ignore-roots, applied inside the
    * flush loop AFTER candidate collection and BEFORE the entry hit test.
-   * Filtering never mutates the shared change and never participates in the
-   * Z1/Z3 bucket indexing.
+   * PF-02: the Set holds registration-normalized root segments, so the flush
+   * filter consumes it directly (no per-call array/Set roundtrip). Filtering
+   * never mutates the shared change and never participates in the Z1/Z3
+   * bucket indexing.
    */
-  ignoreRoots?: ReadonlySet<string>;
+  ignoreRoots?: Set<string>;
   active: boolean;
   onFlush: (change: ScopeChange) => void;
   seq: number;
@@ -58,6 +68,19 @@ interface SubscriberEntry {
 
 // WI13 (Z1/Z3) flush diagnostics for equivalence tests and micro-benchmarks.
 export const kernelFlushStats = { recheckCalls: 0, lastChangeRevision: 0 };
+
+/**
+ * PF-03: content identity for dependency sets. Flags go first at a fixed
+ * position so the encoding is unambiguous; `\u0000` never appears in real
+ * scope paths. `undefined` deps get a dedicated key (wildcard-conservative
+ * entries are indexed as 'always', distinct from any defined set).
+ */
+function depsContentKey(deps: ScopeDependencySet | undefined): string {
+  if (!deps) {
+    return 'u';
+  }
+  return `${deps.wildcard ? 1 : 0}\u0000${deps.broadAccess ? 1 : 0}\u0000${deps.paths.join('\u0000')}`;
+}
 
 interface Tracker {
   collector: ReturnType<typeof createScopeDependencyCollector>;
@@ -164,8 +187,14 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
     if (entry.deps === deps) {
       return;
     }
+    const depsKey = depsContentKey(deps);
+    if (entry.depsKey !== undefined && entry.depsKey === depsKey) {
+      entry.deps = deps;
+      return;
+    }
     unindexEntry(entry);
     entry.deps = deps;
+    entry.depsKey = depsKey;
     indexEntry(entry);
   }
 
@@ -229,8 +258,11 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
           // D-5: per-entry pre-notify candidate filtering. Applied after
           // candidate collection, before the hit test; the shared change is
           // never mutated (the filter produces a local copy when it trims).
+          // PF-02: ignoreRoots are normalized + Set-ized once at registration
+          // (see __subscribeChange__), so the flush passes the entry's Set
+          // directly — the per entry × change Set→array→Set roundtrip is gone.
           const entryChange: ScopeChange | undefined = entry.ignoreRoots
-            ? filterScopeChangeByIgnoredRoots(change, [...entry.ignoreRoots])
+            ? filterScopeChangeByIgnoredRoots(change, entry.ignoreRoots)
             : change;
           if (!entryChange) {
             continue;
@@ -315,7 +347,7 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
       state.evaluating = false;
     }
     const deps = tracker.collector.finalize();
-    syncTrackerComputeds(tracker, state as ComputedState<unknown>, () => invalidateComputed(state));
+    syncOwnedComputeds(tracker, state as ComputedState<unknown>, () => invalidateComputed(state));
     state.deps = deps;
     if (state.entry) {
       setEntryDeps(state.entry, deps);
@@ -328,9 +360,16 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
     state.hasValue = true;
   }
 
-  function syncTrackerComputeds(
+  /**
+   * SD-05 (plan 2026-12-26-code-health-wave-2): single owned-computeds sync
+   * for `computed` recompute and `watch` rerun — prune dropped deps, attach
+   * new deps (with their kernel entries), then replace the owner's set. The
+   * owner only needs the `ownedComputeds` slot (the `watch` closure keeps it
+   * in a holder; `ComputedState` already carries it).
+   */
+  function syncOwnedComputeds(
     tracker: Tracker,
-    owner: ComputedState<unknown>,
+    owner: { ownedComputeds: Set<ComputedState<unknown>> },
     invalidate: () => void,
   ): void {
     const previous = owner.ownedComputeds;
@@ -430,7 +469,7 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
   // subscriber module.
   function registerEntry(spec: {
     deps: ScopeDependencySet | undefined;
-    ignoreRoots?: ReadonlySet<string>;
+    ignoreRoots?: Set<string>;
     onFlush: (change: ScopeChange) => void;
   }): () => void {
     const entry: SubscriberEntry = {
@@ -487,7 +526,7 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
     watch<T>(fn: () => T, listener: (next: T, prev: T) => void, equals: Equal<T> = Object.is): () => void {
       let hasPrev = false;
       let prev: T;
-      let ownedComputeds = new Set<ComputedState<unknown>>();
+      const owner = { ownedComputeds: new Set<ComputedState<unknown>>() };
       const entry: SubscriberEntry = {
         deps: undefined,
         active: true,
@@ -507,16 +546,7 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
           trackers.pop();
         }
         const deps = tracker.collector.finalize();
-        for (const dep of ownedComputeds) {
-          if (!tracker.computedDeps.has(dep)) {
-            dep.dependents.delete(rerun);
-          }
-        }
-        for (const dep of tracker.computedDeps) {
-          ensureComputedEntry(dep);
-          dep.dependents.add(rerun);
-        }
-        ownedComputeds = new Set(tracker.computedDeps);
+        syncOwnedComputeds(tracker, owner, rerun);
         return { value, deps };
       }
 
@@ -538,7 +568,7 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
       setEntryDeps(entry, first.deps);
       subscribers.push(entry);
       return () => {
-        for (const dep of ownedComputeds) {
+        for (const dep of owner.ownedComputeds) {
           dep.dependents.delete(rerun);
         }
         removeEntry(entry);
@@ -582,9 +612,15 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
     }): (() => void) =>
       registerEntry({
         deps: undefined,
+        // PF-02: normalize + Set-ize once here (both array and Set inputs) so
+        // the flush-level filter receives a root-segment Set directly — the
+        // per entry × change `[...set]` → `new Set(normalizeRootPaths(...))`
+        // roundtrip is gone and matching stays byte-identical.
         ignoreRoots:
           spec.ignoreRoots instanceof Set
-            ? spec.ignoreRoots
+            ? spec.ignoreRoots.size > 0
+              ? new Set(normalizeRootPaths([...spec.ignoreRoots]))
+              : undefined
             : spec.ignoreRoots && spec.ignoreRoots.length > 0
               ? new Set(normalizeRootPaths(spec.ignoreRoots))
               : undefined,

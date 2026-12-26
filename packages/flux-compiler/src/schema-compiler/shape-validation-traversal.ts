@@ -1,4 +1,5 @@
 import type { BaseSchema, RendererDefinition } from '@nop-chaos/flux-core';
+import { XUI_VERSION_KEY } from './xui-schema-keys.js';
 import { schemaPathToJsonPointer, type SchemaCompilerDiagnosticsContext } from './diagnostics.js';
 import {
   createHostActionValidationContext,
@@ -117,8 +118,8 @@ export function resolveNodeHostContext(
   }
 
   const versionSelector =
-    typeof schema['xui:version'] === 'string' && schema['xui:version'].length > 0
-      ? schema['xui:version']
+    typeof schema[XUI_VERSION_KEY] === 'string' && schema[XUI_VERSION_KEY].length > 0
+      ? schema[XUI_VERSION_KEY]
       : hostContract.defaultVersion;
   const manifest = hostContract.resolveManifest(versionSelector);
 

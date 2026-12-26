@@ -36,6 +36,7 @@ export {
   normalizeRootPaths,
   DANGEROUS_PATH_SEGMENTS,
   getIn,
+  hasOwnSegments,
   setIn,
   resolveRelativePath,
   toJsonPointer,
@@ -106,6 +107,12 @@ export {
   reportImportFailure,
 } from './utils/import-failure.js';
 export { createLazyLibLoader } from './utils/lazy-lib.js';
+export {
+  computeAlignmentSnap,
+  type AlignmentSnapAxis,
+  type AlignmentSnapRect,
+  type AlignmentSnapResult,
+} from './utils/alignment-snap.js';
 export { captureVerbatimValue } from './utils/verbatim-capture.js';
 export type { LazyLibLoader } from './utils/lazy-lib.js';
 export { reportRuntimeHostIssue } from './utils/runtime-host-reporting.js';

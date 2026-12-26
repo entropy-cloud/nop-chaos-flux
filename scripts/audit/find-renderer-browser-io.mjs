@@ -144,12 +144,13 @@ async function main() {
   const results = [];
   for (const filePath of files) {
     const relativePath = toScanRelativePath(filePath);
-    // The `flux-renderers-*` family is a prefix match (10 packages); the other
-    // four renderer families are exact package names. (The 2026-08-07 "widen"
-    // commit wrote `(flux-renderers-|...)` with a trailing `/`, which required a
-    // literal `/` right after the prefix and silently dropped all
-    // flux-renderers-* packages from the scan — fixed 2026-08-08.)
-    if (!/^packages\/(?:flux-renderers-[^/]+|flow-designer-renderers|spreadsheet-renderers|report-designer-renderers|word-editor-renderers)\//.test(relativePath)) {
+    // The `flux-renderers-*` family is a prefix match; the other renderer
+    // families and the designer/editor `*-core` packages (2026-12-26 PU-01
+    // widening, code-health-wave-2 plan) are exact package names. (The
+    // 2026-08-07 "widen" commit wrote `(flux-renderers-|...)` with a trailing
+    // `/`, which required a literal `/` right after the prefix and silently
+    // dropped all flux-renderers-* packages from the scan — fixed 2026-08-08.)
+    if (!/^packages\/(?:flux-renderers-[^/]+|flow-designer-renderers|spreadsheet-renderers|report-designer-renderers|word-editor-renderers|word-editor-core|flow-designer-core|spreadsheet-core|report-designer-core|page-designer-core|editor-core)\//.test(relativePath)) {
       continue;
     }
     if (isTestFile(relativePath)) {

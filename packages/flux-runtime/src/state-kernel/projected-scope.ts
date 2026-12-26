@@ -14,6 +14,7 @@ import type { ScopeChange, ScopeRef, ScopeStore, ScopeWriteMeta } from '@nop-cha
 import { getIn, parsePath } from '@nop-chaos/flux-core';
 import type { ProjectedScope as ProjectedScopeContract } from './kernel-contract.js';
 import { attachKernelExtensions } from './scope-kernel-extensions.js';
+import { stableShapeOf, tokensEqual, type StableShape } from './stable-shape.js';
 
 /** Options shape accepted by the `project()` extension on any ScopeRef. */
 type ProjectExtensionOptions = Omit<CreateProjectedScopeOptions, 'base'> & {
@@ -129,26 +130,13 @@ function summaryVersionEqual(left: SummaryVersion, right: SummaryVersion): boole
     return false;
   }
 
-  const leftRecord = left as { keys?: readonly string[]; values?: readonly unknown[] };
-  const rightRecord = right as { keys?: readonly string[]; values?: readonly unknown[] };
-  if (!leftRecord.keys || !rightRecord.keys || !leftRecord.values || !rightRecord.values) {
+  const leftShape = left as Partial<StableShape>;
+  const rightShape = right as Partial<StableShape>;
+  if (!leftShape.keys || !rightShape.keys || !leftShape.values || !rightShape.values) {
     return false;
   }
 
-  if (leftRecord.keys.length !== rightRecord.keys.length) {
-    return false;
-  }
-
-  for (let index = 0; index < leftRecord.keys.length; index += 1) {
-    if (leftRecord.keys[index] !== rightRecord.keys[index]) {
-      return false;
-    }
-    if (!Object.is(leftRecord.values[index], rightRecord.values[index])) {
-      return false;
-    }
-  }
-
-  return true;
+  return tokensEqual(leftShape.keys, rightShape.keys) && tokensEqual(leftShape.values, rightShape.values);
 }
 
 function buildSummaryVersion(value: unknown): SummaryVersion {
@@ -156,16 +144,11 @@ function buildSummaryVersion(value: unknown): SummaryVersion {
     return value;
   }
 
-  const record = value as Record<string, unknown>;
-  const keys = Object.keys(record).sort();
-  return {
-    keys,
-    values: keys.map((key) => record[key]),
-  };
+  return stableShapeOf(value as Record<string, unknown>);
 }
 
-function toVersionParts(version: SummaryVersion): { keys: string[]; values: unknown[] } {
-  const candidate = version as { keys?: readonly string[]; values?: readonly unknown[] };
+function toVersionParts(version: SummaryVersion): StableShape {
+  const candidate = version as Partial<StableShape>;
   return {
     keys: Array.isArray(candidate.keys) ? [...candidate.keys] : [],
     values: Array.isArray(candidate.values) ? [...candidate.values] : [],

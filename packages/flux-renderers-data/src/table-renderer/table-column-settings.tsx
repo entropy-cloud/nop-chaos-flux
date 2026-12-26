@@ -235,7 +235,7 @@ export function TableColumnSettings(props: TableColumnSettingsProps) {
   return (
     <div
       className={cn(
-        'nop-table__column-settings mb-2 flex flex-col',
+        'nop-table-column-settings mb-2 flex flex-col',
         props.align === 'left' ? 'items-start' : 'items-end',
       )}
       data-slot="table-column-settings"
