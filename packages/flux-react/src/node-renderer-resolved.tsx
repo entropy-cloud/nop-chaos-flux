@@ -36,7 +36,7 @@ import {
 } from './renderer-helpers.js';
 import { createReactionHandleProxy, type ReactionHandleProxy } from './reaction-handle-proxy.js';
 import { buildSlotFrame, readSlotFrame, SLOT_KEY } from './slot-frame.js';
-import { useSyncExternalStoreWithSelector } from './use-sync-external-store-with-selector.js';
+import { useWatchSelection } from './use-watch-selection.js';
 
 function isCompiledActionProgram(
   action: import('@nop-chaos/flux-core').CompiledActionProgram | undefined,
@@ -81,6 +81,16 @@ function nodeResolutionEquals(prev: NodeResolution, next: NodeResolution): boole
       next.resolvedProps.value as Record<string, unknown>,
     )
   );
+}
+
+// WI5 migration: module-level stable identity so the watch-bridge selection
+// cache does not reset per render (the former inline eq lambda did).
+function nodeResolutionSelectionEquals(
+  prev: NodeResolution | null,
+  next: NodeResolution,
+): boolean {
+  if (!prev) return false;
+  return prev.meta === next.meta && prev.resolvedProps.value === next.resolvedProps.value;
 }
 
 const EMPTY_REACTIONS: Readonly<Record<string, import('@nop-chaos/flux-core').ReactionHandle>> = {};
@@ -227,18 +237,11 @@ export const NodeRendererResolved = memo(function NodeRendererResolved(props: {
     [isStatic, resolutionComputed, props.scope],
   );
 
-  const { meta: baseMeta, resolvedProps: baseResolvedProps } = useSyncExternalStoreWithSelector(
+  const { meta: baseMeta, resolvedProps: baseResolvedProps } = useWatchSelection(
     subscribe,
     getSnapshot,
-    getSnapshot,
     getNodeResolution,
-    (
-      prev: { meta: ResolvedNodeMeta; resolvedProps: ResolvedNodeProps } | null,
-      next: { meta: ResolvedNodeMeta; resolvedProps: ResolvedNodeProps },
-    ) => {
-      if (!prev) return false;
-      return prev.meta === next.meta && prev.resolvedProps.value === next.resolvedProps.value;
-    },
+    nodeResolutionSelectionEquals,
   );
 
   const nodeClassAliases = props.node.classAliasesPlan?.aliases;

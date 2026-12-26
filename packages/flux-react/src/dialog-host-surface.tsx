@@ -19,7 +19,7 @@ import {
 } from './contexts.js';
 import { RenderNodes } from './render-nodes.js';
 import { PageAmbientProvider } from './page-ambient-provider.js';
-import { useSyncExternalStoreWithSelector } from './use-sync-external-store-with-selector.js';
+import { useWatchSelection } from './use-watch-selection.js';
 
 export interface SurfaceRenderContext {
   scope: ScopeRef;
@@ -35,9 +35,8 @@ function isTemplateNodeArray(input: unknown): input is TemplateNode[] {
 }
 
 export function useSurfaceScopeSnapshot(scope: ScopeRef, paths?: string[]) {
-  return useSyncExternalStoreWithSelector(
+  return useWatchSelection(
     scope.store?.subscribe ?? (() => () => undefined),
-    () => scope.readVisible(),
     () => scope.readVisible(),
     (state: unknown) => {
       if (!paths || paths.length === 0) {

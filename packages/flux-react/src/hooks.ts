@@ -1,4 +1,4 @@
-import { useCallback, useContext, useLayoutEffect, useMemo, useRef } from 'react';
+import { useCallback, useContext, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type {
   DataSourceStatusSummary,
   RendererRuntime,
@@ -46,7 +46,7 @@ import {
   createScopeOwnSubscribe,
   emptyUnsubscribe,
 } from './hook-subscriptions.js';
-import { useSyncExternalStoreWithSelector } from './use-sync-external-store-with-selector.js';
+import { useWatchSelection } from './use-watch-selection.js';
 import {
   useCurrentForm,
   useCurrentValidationScope,
@@ -210,13 +210,7 @@ export function useScopeSelector<T, S = Record<string, unknown>>(
   );
   const fallbackSelector = useCallback(() => options?.fallback as T, [options?.fallback]);
 
-  return useSyncExternalStoreWithSelector(
-    subscribe,
-    getSnapshot,
-    getSnapshot,
-    enabled ? selector : fallbackSelector,
-    equalityFn,
-  );
+  return useWatchSelection(subscribe, getSnapshot, enabled ? selector : fallbackSelector, equalityFn);
 }
 
 export function useOwnScopeSelector<T, S = Record<string, unknown>>(
@@ -227,13 +221,7 @@ export function useOwnScopeSelector<T, S = Record<string, unknown>>(
   const subscribe = useMemo(() => createScopeOwnSubscribe(scope), [scope]);
   const getSnapshot = useCallback(() => scope.readOwn() as unknown as S, [scope]);
 
-  return useSyncExternalStoreWithSelector(
-    subscribe,
-    getSnapshot,
-    getSnapshot,
-    selector,
-    equalityFn,
-  );
+  return useWatchSelection(subscribe, getSnapshot, selector, equalityFn);
 }
 
 export function useDataSourceStatus(
@@ -264,7 +252,9 @@ export function useCurrentFormModelGeneration(): number {
   const subscribe = useMemo(() => createFormModelGenerationSubscribe(owner), [owner]);
   const getSnapshot = useMemo(() => () => owner?.modelGeneration ?? 0, [owner]);
 
-  return useSyncExternalStoreWithSelector(subscribe, getSnapshot, getSnapshot, (n) => n, Object.is);
+  // WI5 migration: the snapshot is a numeric model generation — native
+  // `useSyncExternalStore` Object.is identity IS the selection semantics.
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
 export function useFormLayout(): FormLayoutContextValue {
