@@ -21,8 +21,9 @@
  * `project()` / `__createItemScope__`).
  */
 import type { ScopeRef } from '@nop-chaos/flux-core';
-import { getIn, parsePath, setIn } from '@nop-chaos/flux-core';
+import { getIn, hasOwnSegments, isRecord, parsePath, setIn } from '@nop-chaos/flux-core';
 import type { ScopeLocals } from './kernel-contract.js';
+import { stableShapeEquals, stableShapeOf, tokensEqual, type StableShape } from './stable-shape.js';
 
 /** Single locals entry backing one top-level key (§2.3). */
 export interface LocalsEntry {
@@ -98,20 +99,6 @@ type LocalsHost = ScopeRef & {
   __registerLocalsCell__?: (root: string, initial?: Record<string, unknown>) => void;
 };
 
-function hasInDrill(base: unknown, rest: readonly string[]): boolean {
-  let current: unknown = base;
-  for (const segment of rest) {
-    if (current == null || typeof current !== 'object') {
-      return false;
-    }
-    if (!Object.prototype.hasOwnProperty.call(current, segment)) {
-      return false;
-    }
-    current = (current as Record<string, unknown>)[segment];
-  }
-  return true;
-}
-
 function buildChannel(): LocalsChannel {
   const state: ChannelState = {
     entries: new Map(),
@@ -181,7 +168,7 @@ function buildChannel(): LocalsChannel {
       if (rest.length === 0) {
         return true;
       }
-      return hasInDrill(entry.get(), rest);
+      return hasOwnSegments(entry.get(), rest);
     },
     keys(): readonly string[] {
       return Array.from(state.entries.keys());
@@ -202,7 +189,7 @@ function buildChannel(): LocalsChannel {
         cached &&
         cached.base === base &&
         cached.version === state.version &&
-        sameTokens(cached.entryVersions, entryVersions)
+        tokensEqual(cached.entryVersions, entryVersions)
       ) {
         return cached.value;
       }
@@ -234,7 +221,7 @@ function buildChannel(): LocalsChannel {
         cached &&
         cached.base === base &&
         cached.version === state.version &&
-        sameTokens(cached.entryVersions, entryVersions)
+        tokensEqual(cached.entryVersions, entryVersions)
       ) {
         return cached.value;
       }
@@ -278,18 +265,6 @@ function isEmptyCell(value: unknown): boolean {
     value === null ||
     (typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0)
   );
-}
-
-function sameTokens(left: unknown[], right: unknown[]): boolean {
-  if (left.length !== right.length) {
-    return false;
-  }
-  for (let i = 0; i < left.length; i += 1) {
-    if (!Object.is(left[i], right[i])) {
-      return false;
-    }
-  }
-  return true;
 }
 
 /** Returns the scope's locals channel, if one is attached. */
@@ -356,7 +331,7 @@ export function registerScopeLocals(
     // object (the WI3 stable-summary-version semantics), the entry keeps the
     // previous reference — equals pruning at the channel level (§2.3 rule 1).
     let lastValue: unknown;
-    let lastStable: { keys: string[]; values: unknown[] } | undefined;
+    let lastStable: StableShape | undefined;
     const entry: LocalsEntry = {
       get() {
         const next = getValue();
@@ -364,7 +339,7 @@ export function registerScopeLocals(
           next !== lastValue &&
           next && typeof next === 'object' &&
           lastStable &&
-          stableShapeEqual(lastStable, next as Record<string, unknown>)
+          stableShapeEquals(lastStable, stableShapeOf(next as Record<string, unknown>))
         ) {
           return lastValue;
         }
@@ -393,27 +368,6 @@ export function registerScopeLocals(
   }
 }
 
-function stableShapeOf(value: Record<string, unknown>): { keys: string[]; values: unknown[] } {
-  const keys = Object.keys(value).sort();
-  return { keys, values: keys.map((key) => value[key]) };
-}
-
-function stableShapeEqual(
-  shape: { keys: string[]; values: unknown[] },
-  next: Record<string, unknown>,
-): boolean {
-  const nextShape = stableShapeOf(next);
-  if (shape.keys.length !== nextShape.keys.length) {
-    return false;
-  }
-  for (let i = 0; i < shape.keys.length; i += 1) {
-    if (shape.keys[i] !== nextShape.keys[i] || !Object.is(shape.values[i], nextShape.values[i])) {
-      return false;
-    }
-  }
-  return true;
-}
-
 /**
  * Register a writable LocalCell-backed locals root (§2.3 rule 2): reads and
  * writes under `<root>.<path>` resolve into the cell; the value stays out of
@@ -429,6 +383,7 @@ interface WritableCellState {
 }
 
 const writableCellStates = new WeakMap<object, Map<string, WritableCellState>>();
+
 
 export function registerLocalsCell(
   scope: ScopeRef,
@@ -467,14 +422,15 @@ export function registerLocalsCell(
       state.listeners.add(listener);
       return () => {
         state.listeners.delete(listener);
+
       };
     },
     write(rest: string, next: unknown) {
       if (rest) {
         state.value = setIn(state.value, rest, next) as Record<string, unknown>;
       } else if (
-        isPlainObjectValue(state.value) &&
-        isPlainObjectValue(next)
+        isRecord(state.value) &&
+        isRecord(next)
       ) {
         // Whole-root write through `merge` keeps the shallow-patch semantics
         // (§2.1 update); `replace` passes non-object roots through verbatim.
@@ -488,10 +444,6 @@ export function registerLocalsCell(
     },
   };
   channel.register(root, entry);
-}
-
-function isPlainObjectValue(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /**

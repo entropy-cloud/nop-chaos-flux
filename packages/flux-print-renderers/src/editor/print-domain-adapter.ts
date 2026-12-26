@@ -1,4 +1,5 @@
 import type { EditorDomainAdapter } from '@nop-chaos/editor-core';
+import { t } from '@nop-chaos/flux-i18n';
 import {
   createEmptyPrintTemplate,
   validatePrintTemplate,
@@ -101,7 +102,7 @@ export function applyPrintDocumentDiff(doc: PrintDocument, diff: PrintTemplateDi
 export function createPrintDomainAdapter(): EditorDomainAdapter<PrintDocument, PrintTemplateDiff> {
   return {
     kind: 'print-template',
-    load: () => createEmptyPrintTemplate(),
+    load: () => createEmptyPrintTemplate(t('flux.print.inspector.defaultTemplateName')),
     serialize: (doc) => JSON.stringify(doc),
     validate: (doc) => {
       const errors = validatePrintTemplate(doc).filter((diagnostic) => diagnostic.level === 'error');

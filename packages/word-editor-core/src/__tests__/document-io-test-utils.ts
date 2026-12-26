@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, vi } from 'vitest';
-import { setRecoveryLoadErrorHandler } from '../document-io.js';
+import { setDocumentStorage, setRecoveryLoadErrorHandler } from '../document-io.js';
 
 export const STORAGE_KEY = 'nop-word-editor-document';
 export const DATASET_STORAGE_KEY = 'nop-word-editor-datasets';
@@ -33,10 +33,12 @@ export function installDocumentIoTestHooks() {
   beforeEach(() => {
     localStorageState.current = createLocalStorageMock();
     vi.stubGlobal('localStorage', localStorageState.current);
+    setDocumentStorage(localStorageState.current);
   });
 
   afterEach(() => {
     setRecoveryLoadErrorHandler(undefined);
+    setDocumentStorage(null);
     vi.unstubAllGlobals();
   });
 }

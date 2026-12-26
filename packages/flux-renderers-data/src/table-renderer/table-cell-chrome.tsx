@@ -7,8 +7,8 @@ import { CopyIcon, CheckIcon } from 'lucide-react';
 import { t } from '@nop-chaos/flux-i18n';
 import type { TableSchema, TableColumnSchema } from '../schemas.js';
 import { TableCellPopOver } from './table-cell-popover.js';
-import { copyToClipboard } from '@nop-chaos/flux-renderers-basic';
-/* Adjudication 01-03: cross-package coupling data→basic for copyToClipboard. Minimal scope (1 utility function). Accept-and-annotate: not worth extraction until a 3rd consumer appears. */
+import { useCopyFeedback } from '@nop-chaos/flux-renderers-basic';
+/* Adjudication 01-03: cross-package coupling data→basic for copyToClipboard + useCopyFeedback. Minimal scope (1 utility + 1 hook). Accept-and-annotate: not worth extraction until a 3rd consumer appears. */
 
 export function indentStyle(level: number): React.CSSProperties {
   if (level <= 0) return {};
@@ -43,7 +43,7 @@ export function CellContentWithPopOver(props: CellContentWithPopOverProps) {
   }
 
   return (
-    <span className="nop-table__cell-chrome inline-flex items-center">
+    <span className="nop-table-cell-chrome inline-flex items-center">
       <span ref={hasPopOver ? cellContentRef : undefined} className="truncate">
         {cellText}
       </span>
@@ -68,24 +68,7 @@ export function CellContentWithPopOver(props: CellContentWithPopOverProps) {
 }
 
 function CopyButton({ value }: { value: string }) {
-  const [copied, setCopied] = React.useState(false);
-  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const onClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
-    const result = await copyToClipboard(value);
-    if (result.success) {
-      setCopied(true);
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => setCopied(false), 1500);
-    }
-  };
+  const { copied, onClick } = useCopyFeedback(value);
 
   return (
     <Button

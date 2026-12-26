@@ -269,7 +269,7 @@ export function DataRowView({
       onKeyDown={isRowClickable ? handleRowKeyDown : undefined}
       tabIndex={isRowClickable ? 0 : -1}
       className={cn(
-        'nop-table__row',
+        'nop-table-row',
         isRowClickable ? 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none' : undefined,
         optionRowState.active && optionRowState.selected ? optionRowState.selectedClass : undefined,
       )}

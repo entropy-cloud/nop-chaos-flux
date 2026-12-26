@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Node } from '@xyflow/react';
+import { computeAlignmentSnap } from '@nop-chaos/flux-core';
 
 /** plan 475 Phase 2 + plan 526 Phase 3：拖拽对齐辅助线——单节点拖拽与多选簇拖拽
  * （selection-rect 路径）统一经 RF position change 流做 left/center/right ×
@@ -39,62 +40,13 @@ export function computeAlignmentGuides(
   siblings: AlignmentRect[],
   threshold: number = ALIGNMENT_THRESHOLD,
 ): AlignmentGuidesResult {
-  let bestVertical: { shift: number; line: number } | null = null;
-  let bestHorizontal: { shift: number; line: number } | null = null;
-
-  const draggedXs = [dragged.x, dragged.x + dragged.width / 2, dragged.x + dragged.width];
-  const draggedYs = [dragged.y, dragged.y + dragged.height / 2, dragged.y + dragged.height];
-
-  // 垂直候选线只取决于 x 轴距离（水平候选同理只看 y 轴）——按轴做精确 band
-  // 剪枝，垂直/水平方向上远处的兄弟不进候选循环，避免每帧 O(N) 三轴比较。
-  const verticalBandMin = dragged.x - threshold;
-  const verticalBandMax = dragged.x + dragged.width + threshold;
-  const horizontalBandMin = dragged.y - threshold;
-  const horizontalBandMax = dragged.y + dragged.height + threshold;
-
-  for (const sibling of siblings) {
-    const inVerticalBand =
-      sibling.x + sibling.width >= verticalBandMin && sibling.x <= verticalBandMax;
-    const inHorizontalBand =
-      sibling.y + sibling.height >= horizontalBandMin && sibling.y <= horizontalBandMax;
-    if (!inVerticalBand && !inHorizontalBand) {
-      continue;
-    }
-
-    for (const target of inVerticalBand
-      ? [sibling.x, sibling.x + sibling.width / 2, sibling.x + sibling.width]
-      : []) {
-      for (const current of draggedXs) {
-        const shift = target - current;
-        if (
-          Math.abs(shift) <= threshold &&
-          (!bestVertical || Math.abs(shift) < Math.abs(bestVertical.shift))
-        ) {
-          bestVertical = { shift, line: target };
-        }
-      }
-    }
-
-    for (const target of inHorizontalBand
-      ? [sibling.y, sibling.y + sibling.height / 2, sibling.y + sibling.height]
-      : []) {
-      for (const current of draggedYs) {
-        const shift = target - current;
-        if (
-          Math.abs(shift) <= threshold &&
-          (!bestHorizontal || Math.abs(shift) < Math.abs(bestHorizontal.shift))
-        ) {
-          bestHorizontal = { shift, line: target };
-        }
-      }
-    }
-  }
+  const result = computeAlignmentSnap(dragged, siblings, threshold);
 
   return {
-    dx: bestVertical?.shift ?? 0,
-    dy: bestHorizontal?.shift ?? 0,
-    vertical: bestVertical?.line ?? null,
-    horizontal: bestHorizontal?.line ?? null,
+    dx: result.vertical?.shift ?? 0,
+    dy: result.horizontal?.shift ?? 0,
+    vertical: result.vertical?.line ?? null,
+    horizontal: result.horizontal?.line ?? null,
   };
 }
 

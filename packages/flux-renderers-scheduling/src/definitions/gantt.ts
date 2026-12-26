@@ -9,7 +9,7 @@ const ganttRendererDefinition: RendererDefinition =     {
 
       type: 'gantt',
       displayName: 'Gantt',
-      category: 'data',
+      category: 'scheduling',
       sourcePackage: '@nop-chaos/flux-renderers-scheduling',
       defaultSchema: { type: 'gantt' },
 

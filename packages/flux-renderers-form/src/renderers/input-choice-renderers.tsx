@@ -95,7 +95,7 @@ export { choiceSingleAdapter };
 
 export function SelectRenderer(props: RendererComponentProps<SelectSchema>) {
   const name = String(props.props.name ?? '');
-  const multiple = Boolean(props.props.multiple);
+  const multiple = props.props.multiple ?? false;
   const dictName = props.props.dict as string | undefined;
   const adapter = multiple ? checkboxGroupAdapter : choiceSingleAdapter;
   const { value, handlers, presentation } = useFormFieldFromProps(props, {
@@ -114,14 +114,13 @@ export function SelectRenderer(props: RendererComponentProps<SelectSchema>) {
   const useGroups = groups.length > 0 && !hasDict;
   const allOptions = useGroups ? groups.flatMap((group) => group.options) : rawOptions;
 
-  const searchable = Boolean(props.props.searchable);
-  const clearable =
-    props.props.clearable !== undefined ? Boolean(props.props.clearable) : !props.props.required;
+  const searchable = props.props.searchable ?? false;
+  const clearable = props.props.clearable ?? !props.props.required;
   const filterOptionSpec = props.props.filterOption;
   const filterEnabled = searchable && filterOptionSpec !== false;
   const ignoreCase =
     typeof filterOptionSpec === 'object' ? filterOptionSpec.ignoreCase !== false : true;
-  const virtual = Boolean(props.props.virtual);
+  const virtual = props.props.virtual ?? false;
   const virtualThreshold = 100;
 
   const searchSource = props.props.searchSource as ActionSchema | undefined;

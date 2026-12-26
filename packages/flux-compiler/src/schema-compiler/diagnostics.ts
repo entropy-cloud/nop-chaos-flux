@@ -9,7 +9,12 @@ import type {
   SchemaNamespaceValidator,
 } from '@nop-chaos/flux-core';
 import { BUILT_IN_ACTION_NAMES, parsePath } from '@nop-chaos/flux-core';
-import { XUI_ACTIONS_KEY, XUI_IMPORTS_KEY } from './xui-schema-keys.js';
+import {
+  XUI_ACTIONS_KEY,
+  XUI_IMPORTS_KEY,
+  XUI_SID_KEY,
+  XUI_VERSION_KEY,
+} from './xui-schema-keys.js';
 
 export type SchemaCompilerDiagnosticsMode = 'compile' | 'validate';
 
@@ -182,7 +187,7 @@ function createBuiltinNamespaceValidators(): readonly SchemaNamespaceValidator[]
           return;
         }
 
-        if (context.key === 'xui:version') {
+        if (context.key === XUI_VERSION_KEY) {
           if (typeof context.value !== 'string') {
             context.add({
               code: 'invalid-namespace-property',
@@ -205,7 +210,7 @@ function createBuiltinNamespaceValidators(): readonly SchemaNamespaceValidator[]
         // `xui:sid` — page-designer 会话节点标识（page-designer-core
         // `SESSION_ID_KEY`，S1 §6）。编辑态画布经 beforeCompile 投影为
         // `testid`，文档态编译必须容忍该键；仅校验字符串形态。
-        if (context.key === 'xui:sid') {
+        if (context.key === XUI_SID_KEY) {
           if (typeof context.value !== 'string' || context.value.length === 0) {
             context.add({
               code: 'invalid-namespace-property',

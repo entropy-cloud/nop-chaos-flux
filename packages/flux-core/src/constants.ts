@@ -332,3 +332,6 @@ export function getBuiltInActionDefinition(name: string): BuiltInActionDefinitio
 }
 
 export const XUI_ACTIONS_NAMESPACE = '__xui_actions__';
+
+/** ItemScope locals-frame key; the literal value is a frozen byte-path contract. */
+export const SLOT_LOCALS_KEY = '$slot';

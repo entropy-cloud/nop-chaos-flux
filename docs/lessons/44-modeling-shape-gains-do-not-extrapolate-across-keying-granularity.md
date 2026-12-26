@@ -1,4 +1,4 @@
-# 42 建模形态收益数字不可跨键控粒度外推——活体复测是唯一裁决
+# 44 建模形态收益数字不可跨键控粒度外推——活体复测是唯一裁决
 
 - Date: 2026-12-27
 - Source: state-management-kernel-followups M3-WI6 图式传播轨诚实负结果（M5 协议 wake-ups 99=99 持平）+ WI7 收口归因复核；12-21 signal-reactivity 研究与 WI11「建模数字不可外推」裁决为同构先例

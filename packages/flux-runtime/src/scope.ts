@@ -1,5 +1,5 @@
 import type { ScopeRef, ScopeStore, ScopeWriteMeta } from '@nop-chaos/flux-core';
-import { getIn, isPlainObject, parsePath, setIn } from '@nop-chaos/flux-core';
+import { getIn, hasOwnSegments, isPlainObject, parsePath, setIn } from '@nop-chaos/flux-core';
 import { isDangerousPathHead, sanitizeSnapshot } from './scope-sanitize.js';
 import { createScopeStore } from './scope-store.js';
 import { createCompositeScopeStore, createVisibleViewHelpers } from './scope-composite.js';
@@ -21,28 +21,12 @@ export { createScopeStore } from './scope-store.js';
 
 export { sanitizeSnapshot } from './scope-sanitize.js';
 
-function hasOwnPathValue(input: Record<string, any>, path: string): boolean {
-  const segments = parsePath(path);
-
+function hasOwnPathValue(input: Record<string, any>, segments: readonly string[]): boolean {
   if (segments.length === 0) {
     return false;
   }
 
-  let current: unknown = input;
-
-  for (const segment of segments) {
-    if (current == null || typeof current !== 'object') {
-      return false;
-    }
-
-    if (!Object.prototype.hasOwnProperty.call(current, segment)) {
-      return false;
-    }
-
-    current = (current as Record<string, unknown>)[segment];
-  }
-
-  return true;
+  return hasOwnSegments(input, segments);
 }
 
 function resolveScopePath(scope: ScopeRef | undefined, path: string): unknown {
@@ -112,7 +96,7 @@ function hasScopePath(scope: ScopeRef | undefined, path: string): boolean {
       return true;
     }
 
-    return hasOwnPathValue(own, path);
+    return hasOwnPathValue(own, segments);
   }
 
   return hasScopePath(scope.isolate ? undefined : scope.parent, path);

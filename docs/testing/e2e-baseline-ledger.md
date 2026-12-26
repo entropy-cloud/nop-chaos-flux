@@ -504,8 +504,6 @@ WI8 验收 r1 全量测量（198 passed / 61 failed 批次复用浏览器口径�
    - **视觉漂移族**（见第 2 条）：airtable-replica-visual case05。
    - 样本外批次红的逐例对账以本四族框架为准；WI8 r2 scoped 复跑（31 spec fresh-browser，26/31）残余 6 红全部落入在册族/第 1/2 条登记族，**零 kernel 引入新红**（`performance-table-locality` 已随 CF-1 修复转绿，见 2026-12-25 CF-1 rework 条目）。
 
-## 2026-12-26 增补（state-management-kernel-followups M1-WI2：批次 61 红逐例对账落账 + table-column-drag 逐例实证 + case05 register 裁决）
-
 WI2 收口实测（HEAD `e76d547ed`，2026-12-26）：flux-react dist 重建后，自持 dev server `127.0.0.1:4350`（`pnpm --filter @nop-chaos-flux-playground dev --host 127.0.0.1 --port 4350 --strictPort`，HTTP 200）；批次复现运行 `node packages/flux-test-server/dist/cli.js run --spec <259 specs>`（逐 spec 传参、reuseBrowser daemon——与 WI8 r1 同调用模式；CLI 空 `--spec` 数组阻断 `--dir`/目录发现的 quirk 再次实证并按同款绕过）= **198 passed / 61 failed，与 WI8 r1 计数完全一致**；红集两次独立运行（含一次并行 vitest 负载轮 62 红，负载轮多出 `org-select-department` 一例并发敏感红、不记入在册集）稳定同集。逐例证据 = 61/61 全量单 spec fresh-browser 复跑（`node packages/flux-test-server/dist/cli.js run --no-reuse-browser --spec <spec>`，run history 落 `_tmp/flux-runs/`，汇总 `_tmp/wi2-solo/`，gitignored）：**61/61 solo 全红（确定性红，零批次调用模式假红）**。
 
 **框架修正（对 2026-12-25 增补第 3 条的诚实修订，不改写历史登记）**：本轮实测「批次调用模式族（批次红 solo 绿）」成员为 **0**——WI8 r1 口径中该族的具名成员 style-system-baseline / deepseek-harness-visual 今日 solo 红（style/deepseek/landing 三 spec 为同根 **React key-prop console 门新签名**，见逐例表「样本外新漂移候选」；zz-style-warmup 为按设计 throw 的诊断收集器，等价归入本族）。四族框架按本轮实测落为：在册既有红族 18 / console-gate 假阳性族 17（机制注记：component-lab schema 语料 + replication showcase 错误路径语料 + benign ResizeObserver/harness 契约诊断——族定义按机制扩展，不回写 12-25 登记原文）/ 批次调用模式族 1（诊断 thrower 等价）/ 视觉漂移族 0（case05 经第 4 条裁决登记，不在批次 61 内）/ **样本外新漂移候选 25（未在册、非四族签名，零强行归属）**。后 25 例 = 当前 HEAD 的未对账确定性红，**超出本 WI 四族框架的对账能力，逐例实测签名落表、owner 对账报 coordinator**（reopen = coordinator 逐例裁决归属；其中三例 React key-prop 签名同根，可并案对账）。
@@ -638,3 +636,13 @@ WI7 收口实测（HEAD `4f79283d9`，2026-12-27，executor wi7-executor，runId
 - 被否备选（强行四族归属 22 例 named-follow-up 中签名相近的子集，如 replication retry-timeout 组）：四族框架以**机制同根**为归属判据，不同页面/不同断言/不同机制的 retry timeout 并非同根，强行并族违反 WI2 零强行归属先例——维持逐例 named-follow-up，按 owner 域分组承接（replication showcase 组 4 例 / probe 页组 2 例共享 owner 域但各具独立 reopen）。
 - residual 风险：①22 例 named-follow-up 的修复轨均未立项，本轮只保证「归属可溯源」，不保证修复时点；②`fixed=0` 依赖本轮集级零差集 + WI2 solo 确定性红证据链，若 WI3–WI6 交付存在「顺手修复后 spec 又因别因转红」的双跳情形，本表无法区分（签名为 12-26/12-27 双时点一致，无此迹象，如实注记）；③owner 域为承接方向（package/showcase 面），最终 owner 到人/到计划由 coordinator 立项时落定。
 - 承接清单（具名，落本计划 `## Deferred But Adjudicated`）：React key-prop 族（1 条并案）+ 22 条 named-follow-up（按 owner 域归组 9 组）——逐条 reopen 触发见上表。
+
+## 2026-12-26 增补（code-health wave-2 Phase 5 e2e scoped 对账）
+
+交付前 scoped e2e（逐 spec fresh-browser，dev server 127.0.0.1:4353，runIds 见 `_tmp/flux-runs/2026-12-26T11-*`；计划 `docs/plans/2026-12-26-code-health-wave-2-plan.md` Phase 5 Proof）：**8 spec = 6 绿 + 2 红，零台账外新增红**。
+
+- 绿：word-editor-persistence、word-editor-recovery（PU-01 注入式 storage 真浏览器端到端）、print-designer（PU-03 i18n 对齐）、table-popover（ARCH-01 cell-chrome 改名 + SD-08 copy-feedback）、component-lab-crud-interactions（SD-03 useItemScopeBinding 消费面）、w1c-list（同上）。
+- 红（均台账在册、同签名、与 diff 零关联）：
+  - `page-designer-s3-s4`：`nop-page-designer://edit /body/0/value Unknown property "value" for renderer type "text"` ×4 —— 本页上方 :146 结案注记的 F2 family 同签名（2026-11-22 在册 pre-existing）；本波 diff 零触及相关 schema 语料。
+  - `playground-entry-pages`：calendar/kanban `perf-scale` schema 语料 console 门（`invalid-action-shape` ×8 + `headerClassName` ×2）—— 本页 :143 / :177 / :181 在册 stable red。
+- 披露：PU-02 靶 spec（page-designer-s3-s4）被 console 门遮蔽，palette stage 行为由 page-designer-core 单测（133 绿，gantt fixture 已用 `'scheduling'`）承载；scoped pass 不报 full e2e green。

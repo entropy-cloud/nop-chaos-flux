@@ -6,7 +6,7 @@ import { useScopeSelector } from '@nop-chaos/flux-react';
 import { getIn } from '@nop-chaos/flux-core';
 import type { TextSchema } from './schemas.js';
 import { collectDataAttrs } from './utils.js';
-import { copyToClipboard } from './copy-to-clipboard.js';
+import { useCopyFeedback } from './use-copy-feedback.js';
 
 const VALID_TAGS = [
   'span',
@@ -56,27 +56,10 @@ const CopyIcon = resolveLucideIconStrict('copy');
 const CheckIcon = resolveLucideIconStrict('check');
 
 const TextCopyButton = ({ value }: { value: string }) => {
-  const [copied, setCopied] = React.useState(false);
-  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const onClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
-    const result = await copyToClipboard(value);
-    if (result.success) {
-      setCopied(true);
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => setCopied(false), 1500);
-      toast.success(t('flux.common.copied'));
-    } else {
-      toast.error(t('flux.common.copyFailed'));
-    }
-  };
+  const { copied, onClick } = useCopyFeedback(value, {
+    onSuccess: () => toast.success(t('flux.common.copied')),
+    onError: () => toast.error(t('flux.common.copyFailed')),
+  });
 
   const IconComp = (copied ? CheckIcon : CopyIcon) as React.ComponentType<{
     className?: string;

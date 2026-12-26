@@ -1168,6 +1168,7 @@ export const zhCN: Resource = {
         rect: '矩形',
         pageNumber: '页码',
         printDate: '打印时间',
+        defaultColumnLabel: '列',
       },
       toolbar: {
         undo: '撤销',
@@ -1190,6 +1191,7 @@ export const zhCN: Resource = {
         noneSelected: '未选中元素，点击画布中的元素进行编辑',
         templateSection: '页面设置',
         name: '模板名称',
+        defaultTemplateName: '未命名模板',
         paper: '纸张',
       paperCustom: '自定义',
       paperWidth: '纸宽 (mm)',

@@ -10,6 +10,7 @@ import {
   extractDocCodesFromDocument,
   loadDocument,
   saveDocument,
+  setDocumentStorage,
   setRecoveryLoadErrorHandler,
 } from '../document-io.js';
 import { exprToUrl } from '../template-expr.js';
@@ -80,8 +81,8 @@ describe('word save/recovery chain round-trip (P1-MA4.4-006)', () => {
     const handler = vi.fn();
     setRecoveryLoadErrorHandler(handler);
 
-    // override the harness stub: make localStorage disappear entirely
-    vi.stubGlobal('localStorage', undefined);
+    // override the harness stub: detach the injected storage adapter entirely
+    setDocumentStorage(null);
 
     expect(() => saveDocument(realBridge())).toThrowError(SaveDocumentError);
     try {

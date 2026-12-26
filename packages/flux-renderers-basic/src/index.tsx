@@ -23,6 +23,8 @@ export { ScopeDebugRenderer } from './scope-debug.js';
 export { basicRendererBindings, basicRendererDefinitions } from './basic-renderer-definitions.js';
 export { copyToClipboard } from './copy-to-clipboard.js';
 export type { CopyToClipboardResult } from './copy-to-clipboard.js';
+export { useCopyFeedback } from './use-copy-feedback.js';
+export type { UseCopyFeedbackOptions } from './use-copy-feedback.js';
 
 export function registerBasicRenderers(registry: RendererRegistry) {
   return installBindings(registry, basicRendererBindings);

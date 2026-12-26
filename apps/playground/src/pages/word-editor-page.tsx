@@ -4,8 +4,21 @@ import {
   createSchemaRenderer,
   createDefaultEnv,
 } from '@nop-chaos/flux-react';
+import { setDocumentStorage } from '@nop-chaos/word-editor-core';
 import { createDesignerRegistry, WORD_EDITOR_PAGE_RECIPE } from '../designer-hosts/registry-factory.js';
 import { notifyWithToast } from './notify-toast.js';
+
+// INV-1 (renderer-env.md §9 B档): word-editor-core persistence is a
+// host-injected storage adapter; renderer packages carry no browser globals.
+// Playground is the host — bind localStorage (lazily re-read, so the adapter
+// tracks the live global like the previous core-side fallback did).
+if (typeof localStorage !== 'undefined') {
+  setDocumentStorage({
+    getItem: (key) => localStorage.getItem(key),
+    setItem: (key, value) => localStorage.setItem(key, value),
+    removeItem: (key) => localStorage.removeItem(key),
+  });
+}
 
 const registry = createDesignerRegistry(WORD_EDITOR_PAGE_RECIPE);
 

@@ -1173,6 +1173,7 @@ export const enUS: Resource = {
         rect: 'Rectangle',
         pageNumber: 'Page Number',
         printDate: 'Print Date',
+        defaultColumnLabel: 'Column',
       },
       toolbar: {
         undo: 'Undo',
@@ -1195,6 +1196,7 @@ export const enUS: Resource = {
         noneSelected: 'No element selected. Click an element on the canvas to edit it.',
         templateSection: 'Page Setup',
         name: 'Template Name',
+        defaultTemplateName: 'Untitled Template',
         paper: 'Paper',
       paperCustom: 'Custom',
       paperWidth: 'Paper Width (mm)',

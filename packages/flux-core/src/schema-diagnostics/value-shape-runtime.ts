@@ -1,14 +1,11 @@
 import type { ValueShape, SchemaDefinitionShape } from '../value-shape.js';
 import type { HostCapabilityMethod } from './manifest.js';
 import type { SchemaDefRuleKind } from '../types/schema.js';
+import { isRecord } from '../utils/object.js';
 
 export type ValueShapePayloadValidationResult =
   | { ok: true; args: unknown }
   | { ok: false; error: Error };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-}
 
 function isActionLike(value: unknown): boolean {
   return isRecord(value) && typeof value.action === 'string';

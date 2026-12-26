@@ -22,6 +22,8 @@ export {
 } from './batch-bar-definition.js';
 export { crudRendererBinding, crudRendererDefinition } from './crud-renderer-definition.js';
 export { dataRendererBindings, dataRendererDefinitions } from './data-renderer-definitions.js';
+export { useItemScopeBinding } from './use-item-scope-binding.js';
+export type { ItemScopeRef } from './item-scope.js';
 export { echartsRendererBinding, echartsRendererDefinition } from './echarts-renderer-definition.js';
 export { queryFilterRendererBinding, queryFilterRendererDefinition } from './query-filter-definition.js';
 export { sparklineRendererBinding, sparklineRendererDefinition } from './sparkline-renderer-definition.js';

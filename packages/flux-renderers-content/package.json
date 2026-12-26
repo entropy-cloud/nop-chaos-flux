@@ -22,6 +22,7 @@
     "@nop-chaos/flux-core": "workspace:*",
     "@nop-chaos/flux-i18n": "workspace:*",
     "@nop-chaos/flux-react": "workspace:*",
+    "@nop-chaos/flux-renderers-data": "workspace:*",
     "@nop-chaos/ui": "workspace:*",
     "diff-match-patch": "^1.0.5",
     "lowlight": "^3.1.0",

@@ -156,7 +156,7 @@ Exit Criteria:
 
 **Phase 4 执行结果**：
 
-- **record-note 三步走查结论**：①走查 WI1–WI6 + 本 WI 归因/对账产物，候选评估：WI6 wake-ups 持平的键控粒度裁决 → **lesson 达 bar，新条目落 `docs/lessons/42-modeling-shape-gains-do-not-extrapolate-across-keying-granularity.md`**（查重：docs/lessons 1–41 无键控粒度外推条目，lesson 36/39 为相邻但不重叠模式）；React key-prop 三例并案 → **bug note 不撰写**（未修复回归，按 roadmap-authoring 三步走属 discovered-but-unfixed finding，路由 = Phase 3 族归因 + 具名承接，非 `bug-fix-note.md` 的 fixed-regression 面）；WI5 keep-list 裁决 → 不撰写（owner doc :54/:190 + 计划已承载，非可复用过程教训）；WI2 五族 supersede → 不撰写（ledger 12-26 增补节承载 + lesson 39 已覆盖 scoped-green≠全量对账过程面）。②仅 42 一条为真新条目，无既有模式复发。③评估过程（含四条否定结论）落 12-27 日志条目。
+- **record-note 三步走查结论**：①走查 WI1–WI6 + 本 WI 归因/对账产物，候选评估：WI6 wake-ups 持平的键控粒度裁决 → **lesson 达 bar，新条目落 `docs/lessons/44-modeling-shape-gains-do-not-extrapolate-across-keying-granularity.md`**（查重：docs/lessons 1–41 无键控粒度外推条目，lesson 36/39 为相邻但不重叠模式）；React key-prop 三例并案 → **bug note 不撰写**（未修复回归，按 roadmap-authoring 三步走属 discovered-but-unfixed finding，路由 = Phase 3 族归因 + 具名承接，非 `bug-fix-note.md` 的 fixed-regression 面）；WI5 keep-list 裁决 → 不撰写（owner doc :54/:190 + 计划已承载，非可复用过程教训）；WI2 五族 supersede → 不撰写（ledger 12-26 增补节承载 + lesson 39 已覆盖 scoped-green≠全量对账过程面）。②仅 44 一条为真新条目，无既有模式复发。③评估过程（含四条否定结论）落 12-27 日志条目。
 - **完成日志条目**：落 `docs/logs/2026/12-27.md`（完成总结结论 + 门禁全量结果摘要 + 逐红归因汇总 + record-note 评估）。**Sequencing 如实注记**：完成总结内容本 Phase 已备齐并落日志；roadmap 完成节的正式完成 summary 触发 = WI7 闭包审计通过 + coordinator 勾选最后一个工作项后兑现（本计划不写 roadmap 勾、不在 roadmap 文件写完成 summary）。
 - **Decision：分支合并 master + worktree/branch 退役**——三选一裁决 = **①等人类显式批准后合并（默认态，gate = awaiting human approval）**。理由：AGENTS Collaboration Discipline 人工 gate 明令 AI MUST NOT self-approve merge；accepted-plan delivery commit 先例（`tools/commit-plan.mjs --commit`）授权范围只覆盖 plan payload 提交，不覆盖分支合并，故 ②（引用合并授权先例）不成立；无 blocker，③不选。Alternatives 注记：不合并且保留 worktree（代价 = roadmap 完成语义悬置，master 长期缺 WI1–WI6 交付面）/ 立即退役（违反生命周期条款 + 人类 gate，否决）。Residual：批准前 master 不含本 roadmap 交付，跨分支消费方须知。**退役时序 Decision**：绑定合并批准——谁批准（人类，本 Decision 记录落账后）、何时（批准落地后）、命令序列（`git worktree remove /Volumes/data2/app/nop-chaos-flux-wt/worktrees/nop-chaos-flux-state-management-kernel-followups` + `git branch -d smk-followups`，按 git skill worktree 规则合并后执行）；未获批准前 worktree/branch 保留原状。
 
@@ -199,11 +199,11 @@ runId 口径：`runId-wi7-exec-20261227`（全部命令在 worktree smk-followup
 - pass test-worktree-port-solo runId-wi7-exec-20261227 exit=0
   `pnpm exec vitest run src/worktree-port.test.ts`（flux-test-server 包内）8/8 绿——test r1 唯一红的 solo 归因证据。
 
-- payload e58d4a90657c56e817179eaa05c8a1eedd0d07d0781091c1f2f4f2580dc54397 base=457c5ee18e0cb42d3e7a9449251cd62fb2f42a03 paths=["docs/plans/state-management-kernel-followups/2026-12-27-0100-1-wi7-closeout-acceptance-plan.md","docs/testing/e2e-baseline-ledger.md","docs/lessons/42-modeling-shape-gains-do-not-extrapolate-across-keying-granularity.md","docs/lessons/README.md","docs/logs/2026/12-27.md"]
+- payload e58d4a90657c56e817179eaa05c8a1eedd0d07d0781091c1f2f4f2580dc54397 base=457c5ee18e0cb42d3e7a9449251cd62fb2f42a03 paths=["docs/plans/state-management-kernel-followups/2026-12-27-0100-1-wi7-closeout-acceptance-plan.md","docs/testing/e2e-baseline-ledger.md","docs/lessons/44-modeling-shape-gains-do-not-extrapolate-across-keying-granularity.md","docs/lessons/README.md","docs/logs/2026/12-27.md"]
 
 ## Closure
 
-本计划为验证/归因收口计划：不执行 merge、不写 roadmap 勾、不在 roadmap 文件写完成 summary。收口产物：ledger 12-27 增补节（61 宇宙复现 + 25/25 归因 + 零未归属残留宣告）、`docs/lessons/42`、`docs/logs/2026/12-27.md` 完成日志条目、Phase 4 merge Decision（awaiting human approval）。闭包审计由 coordinator 按 sequencing 触发；roadmap 级正式完成 summary 在最后一个工作项勾选后兑现。
+本计划为验证/归因收口计划：不执行 merge、不写 roadmap 勾、不在 roadmap 文件写完成 summary。收口产物：ledger 12-27 增补节（61 宇宙复现 + 25/25 归因 + 零未归属残留宣告）、`docs/lessons/44`、`docs/logs/2026/12-27.md` 完成日志条目、Phase 4 merge Decision（awaiting human approval）。闭包审计由 coordinator 按 sequencing 触发；roadmap 级正式完成 summary 在最后一个工作项勾选后兑现。
 
 - dispatch audit #audit-20261227-wi7-closeout-acceptance-plan-1-9c4e21ab to wi7-auditor
 - accepted #audit-20261227-wi7-closeout-acceptance-plan-1-9c4e21ab payload=e58d4a90657c56e817179eaa05c8a1eedd0d07d0781091c1f2f4f2580dc54397 ownership=whole-files

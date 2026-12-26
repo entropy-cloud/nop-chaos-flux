@@ -9,6 +9,7 @@ verify: [typecheck, build, lint, test, check]
 
 > Source: 用户指令"实现 10 倍的性能改进"（2026-12-09）；roadmap `docs/backlog/flux-runtime-performance-roadmap.md` FW-1/FW-2
 > Related: docs/plans/2026-11-28-mmr-m5-static-analysis-perf-plan.md（基准合同与 T4 工艺先例，已收口）；docs/plans/2026-11-28-mmr-m4b-context-convergence-plan.md（不粗化判据网先例）；docs/architecture/performance-design-requirements.md §M5-prereq Benchmark Contract（基准口径权威）
+> **重锚注记（2026-12-26，code-health-wave-2 Phase 5 落）**：本 plan 拟制于 state-management-kernel WI1–WI13（2026-12-24/25）落地之前，经独立审计复核判定 **needs-revision**——Baseline 节（scope-store.ts:103-182 全量订阅等）与订阅者清单的 file:line 已全部失锚（scope-store 现为 20 行内核适配器；订阅形态经 WI7 computed 通道 / WI12 subscribeScopeDeps 迁移改写；wake 基线 65→99），FW-1 机制需重定靶到 `state-kernel/scope-subscribe-deps.ts` 层业务路径索引（内核根桶索引对 store 通道因 D-5 不可用），FW-2 深层目标（依赖粒度跳过）残余归 followups-WI6。逐项失锚清单与重锚方向见 `docs/audits/2026-12-26-1328-deep-audit-performance.md` §3（PERF 轮 fwp1 前提复核表）。重写义务归本 plan owner；Non-Goals（FW-3/FW-4/FW-6）与 Protected Area / m5-bench 工艺面前提复核仍有效。
 
 ## Current Baseline
 

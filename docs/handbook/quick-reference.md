@@ -166,6 +166,10 @@ Layer 3 — Runtime channels (renderer consumption)
 
 For the full field-to-channel mapping, see `docs/architecture/field-binding-and-renderer-contract.md` Frozen Contract Matrix.
 
+### Event payload conventions (2026-12-26, plan code-health-wave-2 / PU-05)
+
+Every action payload a renderer hands to `props.events.<handler>` SHOULD carry a discriminant key `type` with a namespaced string value `'<family>:<action>'` (family = renderer family, e.g. `{ type: 'ai:feedback-action', action, message }`, `{ type: 'alert:close', level }`). A bare object without `type` is acceptable only on **single-event slots** (the handler name already identifies the payload, e.g. scheduling's `onCardClick({ cardId, columnId, index, card })`); underscore-prefixed keys (`_taskId`) are a legacy gantt shape, not a pattern to copy. Hosts and automation may rely on `type` for multi-event surfaces; the three legacy families coexist as adjudicated shape (ai/alert typed · mobile bare-word `type` · scheduling bare objects) — migrate to the namespaced form on touch, do not do a one-shot sweep.
+
 ---
 
 ## RendererHelpers

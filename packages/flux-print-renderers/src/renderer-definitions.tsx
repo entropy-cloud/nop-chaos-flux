@@ -1,4 +1,5 @@
 import type { PrintElementSchema, PrintElementType } from '@nop-chaos/flux-print-core';
+import { useFluxTranslation } from '@nop-chaos/flux-i18n';
 import React from 'react';
 
 export interface PrintElementRendererProps<E extends PrintElementSchema = PrintElementSchema> {
@@ -27,7 +28,11 @@ const ImageRenderer = ({ element }: PrintElementRendererProps<Extract<PrintEleme
   );
 
 const TableRenderer = ({ element }: PrintElementRendererProps<Extract<PrintElementSchema, { type: 'table' }>>) => {
-  const columns = element.columns.length > 0 ? element.columns : [{ label: '列' }];
+  const { t } = useFluxTranslation();
+  const columns =
+    element.columns.length > 0
+      ? element.columns
+      : [{ label: t('flux.print.element.defaultColumnLabel') }];
   return (
     <table className="fmt-design-table" data-print-role="table-skeleton">
       <thead>

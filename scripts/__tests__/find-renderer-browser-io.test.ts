@@ -65,8 +65,24 @@ describe('find-renderer-browser-io', () => {
     });
   });
 
-  it('ignores browser IO in packages outside the renderer scope', async () => {
+  it('hits direct fetch in a designer core package (PU-01 widened *-core scope)', async () => {
     await stageFixture('flow-designer-core', 'nop-debugger-fixture.ts');
+    await expect(runGate()).rejects.toMatchObject({
+      stdout: expect.stringContaining('renderer-direct-fetch'),
+      stdout: expect.stringContaining('nop-debugger-fixture.ts:2'),
+    });
+  });
+
+  it('hits direct localStorage in word-editor-core (PU-01 storage adapter rule)', async () => {
+    await stageFixture('word-editor-core', 'word-editor-core-fixture.ts');
+    await expect(runGate()).rejects.toMatchObject({
+      stdout: expect.stringContaining('renderer-direct-storage'),
+      stdout: expect.stringContaining('word-editor-core-fixture.ts:2'),
+    });
+  });
+
+  it('ignores browser IO in packages outside the renderer scope', async () => {
+    await stageFixture('nop-debugger', 'nop-debugger-fixture.ts');
     const { stdout } = await runGate();
     expect(stdout).toContain('No direct browser IO in renderer packages.');
   });
