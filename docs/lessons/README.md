@@ -144,3 +144,4 @@ The following entries were extracted from the MR1–MR3 closure plans during the
 - [39 scoped-green ≠ e2e 全量对账](39-scoped-green-is-not-e2e-full-reconciliation.md)——验收 scoped e2e 必须配全量测量记录 + 逐红归因 + Follow-up 具名归属三件套，否则不可审计（WI8 验收，2026-12-25）
 - [40 错误消息字符串进入 style-ratchet 扫描面](40-error-string-shapes-enter-style-ratchet-scan.md)——避免 `[x:y]` 形态标签串被计为 Tailwind arbitrary token（假阳性 +1 并级联 test:scripts；改字符串不改 ratchet）（2026-12-25）
 - [41 dist chunk 外部导入对 src 视图依赖门禁不可见](41-dist-chunk-external-imports-are-invisible-to-src-view-dependency-gates.md)——flux-bundle dist 捆绑 xlang-debug chunk（host-owned-external import zustand）使 knip shrink 建议不可信；移除 peer 前必须扫 dist 产物导入（WI11 闭包审计，2026-12-25）
+- [42 建模形态收益数字不可跨键控粒度外推——活体复测是唯一裁决](42-modeling-shape-gains-do-not-extrapolate-across-keying-granularity.md)——root-granular 键控下图式轨 wake-ups 99=99 持平，收益面=判定成本非通知面；收益判据与粒度变更绑定申报，先活体协议复测再宣称（WI6 负结果 + WI7 收口，2026-12-27）
