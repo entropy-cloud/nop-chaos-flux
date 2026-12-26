@@ -25,7 +25,7 @@ audit-rounds: 0
 
 ### M3 — 图式传播轨与收口验收
 
-- [ ] WI6 alien-signals 图式传播轨（Owner: `docs/architecture/state-management-kernel.md` §2.1, §6.5; scope: WI11 Deferred 的正主——把 watch/computed 的依赖收集与失效从 kernel 收集器轨升级为 signal-graph 依赖边（alien-signals effect/computed 边），目标 wake-up 收益实证（WI11 基线 wake-ups 99 持平，图式轨预期下降；flux-slice 12-21 归档数字 200,970 重算/9,570 节点更新的改善形态为对照）；约束：§2.1 六语义与 S-01…S-15 双后端套件保持全绿、冻结契约不动、S-15 剪枝决策序列跨形态一致、登记序通知与级联批处理语义不变；flux-slice 活体复验在本 WI 内执行（alien-signals 已在 lockfile，WI11 未兑现的义务由本 WI 兑现）并消费 T4-4 判据; Deliverable: 图式轨实现 + 双形态基准对比 + flux-slice 活体数字落档; deps: 无）。注：本 WI 吸收 WI7 计划 Deferred「selector 逐字段自动收集（stage-A 精确化）」的机制面（reopen=WI11 ScopeSignalRegistry 已由本轨承接），计划 Current Baseline 须引用该吸收关系。
+- [x] WI6 alien-signals 图式传播轨（Owner: `docs/architecture/state-management-kernel.md` §2.1, §6.5; scope: WI11 Deferred 的正主——把 watch/computed 的依赖收集与失效从 kernel 收集器轨升级为 signal-graph 依赖边（alien-signals effect/computed 边），目标 wake-up 收益实证（WI11 基线 wake-ups 99 持平，图式轨预期下降；flux-slice 12-21 归档数字 200,970 重算/9,570 节点更新的改善形态为对照）；约束：§2.1 六语义与 S-01…S-15 双后端套件保持全绿、冻结契约不动、S-15 剪枝决策序列跨形态一致、登记序通知与级联批处理语义不变；flux-slice 活体复验在本 WI 内执行（alien-signals 已在 lockfile，WI11 未兑现的义务由本 WI 兑现）并消费 T4-4 判据; Deliverable: 图式轨实现 + 双形态基准对比 + flux-slice 活体数字落档; deps: 无）。注：本 WI 吸收 WI7 计划 Deferred「selector 逐字段自动收集（stage-A 精确化）」的机制面（reopen=WI11 ScopeSignalRegistry 已由本轨承接），计划 Current Baseline 须引用该吸收关系。
 - [ ] WI7 后续收口验收（Owner: `docs/architecture/state-management-kernel.md`; scope: 全量门禁一次跑通归因（typecheck/build/lint/test/check + e2e scoped/全量测量）、本 roadmap 各 WI 交付的 ledger/基线/owner-doc 收口对账、残留逐红归因清单、完成 bugs/lessons 总结落 `docs/logs/`; Deliverable: 收口报告 + 零未归属残留; deps: WI1, WI2, WI3, WI4, WI5, WI6）
 
 ## Dependency Graph
