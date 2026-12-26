@@ -147,6 +147,24 @@ describe('createItemScope — semantic core (design §2.2 ItemScope row)', () =>
     releaseItemScope(scope);
   });
 
+  it('⑥a owner-instance identity: identical owner id strings across page runtimes never share cache entries', () => {
+    __resetItemScopeCachesForTests();
+    // Regression (multi-scenario lab shells): every page runtime names its page
+    // scope `page-root-validation`. The cache must key on the owner scope
+    // INSTANCE, not the id string, or page B's rows reuse page A's item scopes
+    // (wrong parent chain → row templates read the wrong page state).
+    const ownerA = createOwner({ sel: ['a'] });
+    const ownerB = createOwner({ sel: ['b'] });
+    const scopeA = createItemScope(ownerA, makeOptions());
+    const scopeB = createItemScope(ownerB, makeOptions());
+    expect(scopeB).not.toBe(scopeA);
+    expect(scopeB.options).not.toBe(scopeA.options);
+    expect(__getItemScopeCacheSizeForTests()).toBe(2);
+    releaseItemScope(scopeA);
+    releaseItemScope(scopeB);
+    expect(__getItemScopeCacheSizeForTests()).toBe(0);
+  });
+
   it('⑦ structural change: dispose evicts the cache entry; recreate rebuilds; double dispose / double release idempotent', () => {
     __resetItemScopeCachesForTests();
     const owner = createOwner();

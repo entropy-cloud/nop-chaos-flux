@@ -62,18 +62,38 @@ interface CreateItemScopeRuntimeOptions extends CreateItemScopeOptions {
 /** WI5: payload is pure business fields; `$slot` rides the locals channel. */
 type ItemScopePayload = Record<string, unknown>;
 
-const itemScopeCaches = new Map<string, ItemScope>();
+/**
+ * Cache entries are keyed per OWNER SCOPE INSTANCE (WeakMap), then by the
+ * segment/collection/item triple. Keying globally by `ownerScope.id` alone
+ * collides across page runtimes: every page scope is created with the fixed
+ * id `page-root-validation`, so two simultaneous pages (multi-scenario lab
+ * shells, dialog/drawer hosts) sharing record keys reused each other's item
+ * scopes — the reused scope kept the *other* page's parent chain, silently
+ * detaching row templates from their own page state.
+ */
+let itemScopeCaches = new WeakMap<ScopeRef, Map<string, ItemScope>>();
+let itemScopeCacheSize = 0;
 const itemScopeReleaseInfo = new WeakMap<
   ItemScope,
-  { cacheKey: string; dispose?: (scopeId: string) => void }
- >();
+  { ownerCache: Map<string, ItemScope>; cacheKey: string; dispose?: (scopeId: string) => void }
+  >();
 
 export function __getItemScopeCacheSizeForTests(): number {
-  return itemScopeCaches.size;
+  return itemScopeCacheSize;
 }
 
 export function __resetItemScopeCachesForTests(): void {
-  itemScopeCaches.clear();
+  itemScopeCaches = new WeakMap<ScopeRef, Map<string, ItemScope>>();
+  itemScopeCacheSize = 0;
+}
+
+function ownerCacheOf(ownerScope: ScopeRef): Map<string, ItemScope> {
+  let ownerCache = itemScopeCaches.get(ownerScope);
+  if (!ownerCache) {
+    ownerCache = new Map<string, ItemScope>();
+    itemScopeCaches.set(ownerScope, ownerCache);
+  }
+  return ownerCache;
 }
 
 /** Unified payload construction: shallow `{ ...record }` business copy. */
@@ -172,7 +192,8 @@ function acquireItemScope(
   options: CreateItemScopeRuntimeOptions,
 ): { scope: ItemScope; created: boolean } {
   const cacheKey = cacheKeyOf(ownerScope, options);
-  const cached = itemScopeCaches.get(cacheKey);
+  const ownerCache = ownerCacheOf(ownerScope);
+  const cached = ownerCache.get(cacheKey);
   if (cached) {
     return { scope: cached, created: false };
   }
@@ -238,13 +259,17 @@ function acquireItemScope(
   // scope.dispose) must also drop the cache entry.
   if (rawDispose) {
     base.dispose = () => {
-      itemScopeCaches.delete(cacheKey);
+      if (ownerCache.delete(cacheKey)) {
+        itemScopeCacheSize -= 1;
+      }
       rawDispose();
     };
   }
 
-  itemScopeCaches.set(cacheKey, itemScope);
+  ownerCache.set(cacheKey, itemScope);
+  itemScopeCacheSize += 1;
   itemScopeReleaseInfo.set(itemScope, {
+    ownerCache,
     cacheKey,
     dispose: options.disposeScope ?? rawDispose,
   });
@@ -272,7 +297,9 @@ function releaseItemScope(scope: ItemScope): void {
     holder.dispose?.();
     return;
   }
-  itemScopeCaches.delete(info.cacheKey);
+  if (info.ownerCache.delete(info.cacheKey)) {
+    itemScopeCacheSize -= 1;
+  }
   if (info.dispose) {
     info.dispose(scope.id);
   } else {
