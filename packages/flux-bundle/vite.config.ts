@@ -15,7 +15,6 @@ const useSyncESMShim = fileURLToPath(
 const hostOwnedExternal = [
   /^react(\/.*)?$/,
   /^react-dom(\/.*)?$/,
-  /^zustand(\/.*)?$/,
   /^lucide-react(\/.*)?$/,
   /^recharts(\/.*)?$/,
   /^echarts(\/.*)?$/,

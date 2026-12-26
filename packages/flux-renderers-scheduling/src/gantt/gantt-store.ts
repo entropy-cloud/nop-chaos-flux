@@ -2,7 +2,7 @@ import type { GanttId, GanttTask, GanttTaskData, GanttLink, GanttLinkData, Gantt
 import { computeTaskLayout, computeLinkPolylines, pixelToDate, dateToPixel } from './utils/layout.js';
 import { computeScaleRange } from './utils/scale.js';
 import { diffInDays } from './utils/date.js';
-import { createStore } from 'zustand/vanilla';
+import { createStore } from '../shared/create-store.js';
 import { flattenTasks, buildParentIndex, seedExpandedSet, getVisibleTasks, getVisibleDescendantCount, computeLevels, computeBranchInfo, computeSourceTarget, collectDescendantIds } from './gantt-tree-utils.js';
 import { calculateCriticalPath } from './cpm.js';
 

@@ -86,7 +86,7 @@ export async function verifyTarball({ tarballPath }) {
     );
   }
 
-  const expectedAsyncChunkStems = ['echarts-setup-', 'chart-renderer-', 'three-canvas-', 'xlang-debug-editor-'];
+  const expectedAsyncChunkStems = ['echarts-setup-', 'chart-renderer-', 'three-canvas-'];
   for (const stem of expectedAsyncChunkStems) {
     if (!jsEntries.some((entry) => entry.startsWith(`package/dist/${stem}`))) {
       throw new Error(`Missing async chunk for lazy renderer implementation: dist/${stem}*.js`);
@@ -126,25 +126,10 @@ export async function verifyTarball({ tarballPath }) {
       [...headerSpecifiers].some((specifier) => specifier.startsWith(`${lib}/`)),
   );
 
-  // plan 2474：xlang 懒边界主 chunk 守卫。@codemirror/@lezer 不在 hostOwnedExternal、
-  // 会被内联进 chunk（头部 specifier 恒空，对它们扫描无判别力）；判别面改静态头部
-  // 的**相对引用**——懒边界破坏（实现被静态 import）时 rolldown 把 xlang 实现模块
-  // 变成主 chunk 静态依赖，头部即出现 `./xlang-debug-editor-*`；正常边界下它只在
-  // 体内以动态 import 形态出现。
-  const leakedXlangHeaderEdges = [...headerSpecifiers].filter((specifier) =>
-    specifier.startsWith('./xlang-debug-editor-'),
-  );
   if (leakedHeavyLibs.length > 0) {
     throw new Error(
       `dist/index.js statically imports heavy renderer lib(s): ${leakedHeavyLibs.join(', ')}. ` +
         'Lazy implementation chunks were inlined back into the main chunk.',
-    );
-  }
-
-  if (leakedXlangHeaderEdges.length > 0) {
-    throw new Error(
-      `dist/index.js statically references xlang implementation chunk(s): ${leakedXlangHeaderEdges.join(', ')}. ` +
-        'The xlang-debug-editor lazy boundary was broken (implementation became a static main-chunk dep).',
     );
   }
 
@@ -170,12 +155,12 @@ export async function verifyTarball({ tarballPath }) {
   }
 
   const peerDependencies = manifest.peerDependencies ?? {};
-  // WI11 (2026-12-25): zustand removed from flux-runtime peers with the
-  // signal kernel switch; flux-bundle RETAINS the zustand peer — its dist
-  // surface bundles the flux-xlang-debug editor chunk whose runtime
-  // `zustand/vanilla` import stays host-owned-external (out-of-scope
-  // subsystem face), so the host contract still requires zustand.
-  for (const peerName of ['@nop-chaos/ui', 'lucide-react', 'react', 'react-dom', 'zustand']) {
+  // followups WI4 (2026-12-26): xlang-debug-editor unbound from flux-bundle
+  // (host-registered on demand, ai/graph precedent) and the scheduling
+  // vanilla stores moved to a package-local factory — the dist surface has
+  // zero zustand runtime imports, so the zustand peer requirement is gone
+  // (WI11 retention clause closed).
+  for (const peerName of ['@nop-chaos/ui', 'lucide-react', 'react', 'react-dom']) {
     if (!(peerName in peerDependencies)) {
       throw new Error(`Packed manifest missing required peer dependency: ${peerName}`);
     }

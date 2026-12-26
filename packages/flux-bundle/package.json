@@ -31,8 +31,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-i18next": "^17.0.0",
-    "recharts": "^3.8.1",
-    "zustand": "^5.0.12"
+    "recharts": "^3.8.1"
   },
   "peerDependenciesMeta": {
     "echarts": {
@@ -52,7 +51,6 @@
     "@nop-chaos/flux-renderers-layout": "workspace:*",
     "@nop-chaos/flux-renderers-mobile": "workspace:*",
     "@nop-chaos/flux-renderers-scheduling": "workspace:*",
-    "@nop-chaos/flux-xlang-debug": "workspace:*",
     "@nop-chaos/theme-tokens": "workspace:*",
     "@nop-chaos/ui": "workspace:*",
     "@testing-library/react": "^16.3.0",
@@ -62,8 +60,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-i18next": "^17.0.4",
-    "recharts": "^3.8.1",
-    "zustand": "^5.0.12"
+    "recharts": "^3.8.1"
   },
   "scripts": {
     "build": "vite build && node ../../scripts/prepare-flux-bundle-dist.mjs",

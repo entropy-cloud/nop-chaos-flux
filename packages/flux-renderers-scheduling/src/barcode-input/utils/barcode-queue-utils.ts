@@ -1,4 +1,4 @@
-import { createStore } from 'zustand/vanilla';
+import { createStore } from '../../shared/create-store.js';
 import type { BarcodeQueueItem } from '../barcode-input.types.js';
 import { genId } from '@nop-chaos/flux-core';
 

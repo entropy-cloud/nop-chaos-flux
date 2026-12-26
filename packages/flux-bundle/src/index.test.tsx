@@ -5,7 +5,6 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { RendererDefinition } from '@nop-chaos/flux-core';
-import { xlangDebugEditorRendererDefinition } from '@nop-chaos/flux-xlang-debug/definitions';
 import { resolveRendererComponent } from '@nop-chaos/flux-react';
 import {
   FLUX_ROOT_CLASS,
@@ -35,7 +34,6 @@ describe('@nop-chaos/flux public entry contract', () => {
       'lucide-react': '^1.17.0',
       react: '^19.0.0',
       'react-dom': '^19.0.0',
-      zustand: '^5.0.12',
     });
   });
 
@@ -51,21 +49,10 @@ describe('@nop-chaos/flux public entry contract', () => {
     expect(registry.has('kanban')).toBe(true);
     expect(registry.has('calendar')).toBe(true);
     expect(registry.has('gantt')).toBe(true);
-    // plan 2474：xlang 在线调试编辑器随默认栈注册（definition 同步、实现异步 chunk）
-    expect(registry.has('xlang-debug-editor')).toBe(true);
+    // followups WI4：xlang-debug-editor 已从缺省注册栈解绑（host 按需注册，ai/graph 同型）
+    expect(registry.has('xlang-debug-editor')).toBe(false);
     expect(registry.has('barcode-input')).toBe(true);
     expect(registerDefaultFluxRenderers(registry)).toBe(registry);
-  });
-
-  it('registers xlang-debug-editor definition synchronously with lazy implementation (plan 2474)', () => {
-    const registry = createFluxRendererRegistry();
-    const definition = registry.get('xlang-debug-editor');
-    expect(definition).toBeDefined();
-    // 懒边界：definition/fields 同步可见，组件为 createLazyRendererComponent 包装
-    expect(Object.keys(definition?.slots ?? {})).toEqual(['sourcePath', 'serverUrl', 'initialSource']);
-    // registry 契约：同 definition 对象重复注册不抛（幂等）——以轻子路径导出的
-    // RendererDefinition 原对象为准（get() 的宽类型不带 sourcePackage 面）
-    expect(() => registry.register(xlangDebugEditorRendererDefinition)).not.toThrow();
   });
 
   it('uses the core renderer contract at the facade boundary', () => {

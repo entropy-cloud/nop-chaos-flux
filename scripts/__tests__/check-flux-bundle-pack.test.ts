@@ -23,7 +23,6 @@ const fixtureManifest = {
     'lucide-react': '*',
     react: '^19.0.0',
     'react-dom': '^19.0.0',
-    zustand: '^5.0.0',
   },
 };
 
@@ -45,11 +44,11 @@ async function stageTarballFixture(dtsContent: string): Promise<string> {
   await writeFile(join(packageDir, 'dist', 'style.css'), '.x{}\n', 'utf8');
   // Gate requires the lazy renderer implementation chunks (check-flux-bundle-pack.mjs
   // expectedAsyncChunkStems); fixtures must ship one file per stem to pass.
+  // followups WI4: xlang-debug-editor unbound from the bundle — no xlang stem.
   for (const stem of [
     'echarts-setup-fixture',
     'chart-renderer-fixture',
     'three-canvas-fixture',
-    'xlang-debug-editor-fixture',
   ]) {
     await writeFile(join(packageDir, 'dist', `${stem}.js`), 'export {};\n', 'utf8');
   }
@@ -121,5 +120,4 @@ describe('check-flux-bundle-pack tarball verification', () => {
     await expect(verifyTarball({ tarballPath })).resolves.not.toThrow();
   });
 });
-
 

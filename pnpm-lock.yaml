@@ -408,9 +408,6 @@ importers:
       '@nop-chaos/flux-renderers-scheduling':
         specifier: workspace:*
         version: link:../flux-renderers-scheduling
-      '@nop-chaos/flux-xlang-debug':
-        specifier: workspace:*
-        version: link:../flux-xlang-debug
       '@nop-chaos/theme-tokens':
         specifier: workspace:*
         version: link:../theme-tokens
@@ -441,9 +438,6 @@ importers:
       recharts:
         specifier: ^3.8.1
         version: 3.8.1(@types/react@19.3.0)(react-dom@19.2.4(react@19.2.4))(react-is@18.3.1)(react@19.2.4)(redux@5.0.1)
-      zustand:
-        specifier: ^5.0.12
-        version: 5.0.12(@types/react@19.3.0)(immer@11.1.4)(react@19.2.4)(use-sync-external-store@1.6.0(react@19.2.4))
 
   packages/flux-code-editor:
     dependencies:
@@ -1313,9 +1307,6 @@ importers:
       '@zxing/library':
         specifier: ^0.21.3
         version: 0.21.3
-      zustand:
-        specifier: ^5.0.12
-        version: 5.0.12(@types/react@19.3.0)(immer@11.1.4)(react@19.2.4)(use-sync-external-store@1.6.0(react@19.2.4))
     devDependencies:
       '@nop-chaos/flux-formula':
         specifier: workspace:*
