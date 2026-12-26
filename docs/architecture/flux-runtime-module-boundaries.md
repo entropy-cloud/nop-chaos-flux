@@ -430,6 +430,11 @@ Do not turn it into a mixed behavior registry for:
 - `packages/flux-runtime/src/node-resolver.ts`
   - runtime target resolution across nearest-owner semantics, component targets, and compatibility carriers
 
+### Projected form runtime (form-advanced detail-view, current state)
+
+- `packages/flux-renderers-form-advanced/src/detail-view/projected-form-runtime.ts` owns the form-runtime/store projection half for InlineForm-style child forms (complements the runtime-owned ProjectedScope half above, which is the ScopeRef projection).
+- Single-projection construction (smk-followups M2-WI3, 2026-12-26): `createProjectedFormRuntime(parentForm, options)` is the single authoritative entry. With `storeProjection: { ownerRootPath, scalarValueAlias?, projectValues? }` and `store` omitted, it internally constructs the projected store from the same `createPathBinding` instance, so the store half's `toAbsolute` mapping and the runtime half's `prefixPath` mapping come from one construction call; an explicit `store` still bypasses internal construction (characterization contract preserved). The four consumption points (object-field / array-field `createItemFormProxy` / condition-builder `createItemForm` / variant-field `createVariantFormProxy`) all use the single-call form; ad-hoc paired `createProjectedFormStore` construction is gone from production code (the export survives only for the two characterization suites that consume it directly).
+
 ## Diagnostics And AI Extension Packages
 
 - `@nop-chaos/nop-debugger` attaches at the host boundary (`decorateEnv` / plugin / `setRuntime` / `setComponentRegistry`); it is diagnostics infrastructure, not part of the `flux-core → flux-runtime → flux-react` execution chain, and it never mutates runtime semantics.

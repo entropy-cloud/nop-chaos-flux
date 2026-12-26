@@ -32,7 +32,7 @@ import {
   useFieldPresentation,
 } from '@nop-chaos/flux-renderers-form';
 import { cn } from '@nop-chaos/ui';
-import { createProjectedFormStore, createProjectedFormRuntime } from '../detail-view/projected-form-runtime.js';
+import { createProjectedFormRuntime } from '../detail-view/projected-form-runtime.js';
 import { projectOwnerScope } from '../projected-scope.js';
 import { createProjectedValidationRuntime } from '../detail-view/projected-validation-runtime.js';
 
@@ -436,12 +436,12 @@ export function ObjectFieldRenderer(props: RendererComponentProps<ObjectFieldSch
 
     return createProjectedFormRuntime(parentForm, {
       ownerRootPath: name,
-      store: createProjectedFormStore(parentForm.store, {
+      storeProjection: {
         ownerRootPath: name,
         projectValues() {
           return (projectedValue ?? {}) as Record<string, unknown>;
         },
-      }),
+      },
       prefixPath(path) {
         if (!path || !name) {
           return path;

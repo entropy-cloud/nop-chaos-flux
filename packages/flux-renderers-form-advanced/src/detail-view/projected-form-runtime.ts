@@ -25,7 +25,8 @@ interface CreateProjectedFormRuntimeOptions {
   ownerRootPath?: string;
   scalarValueAlias?: string;
   prefixPath: (path: string) => string;
-  store: FormStoreApi;
+  store?: FormStoreApi;
+  storeProjection?: CreateProjectedFormStoreOptions;
   mapChildPath?: (path: string) => string;
   supportsArrayMutations?: boolean;
   setValue?: (path: string, value: unknown) => void;
@@ -135,6 +136,16 @@ export function createProjectedFormRuntime(
   parentForm: FormRuntime,
   options: CreateProjectedFormRuntimeOptions,
 ): FormRuntime {
+  let projectedStore = options.store;
+  if (!projectedStore) {
+    if (!options.storeProjection) {
+      throw new Error(
+        'createProjectedFormRuntime requires either an explicit `store` or a `storeProjection` config',
+      );
+    }
+    projectedStore = createProjectedFormStore(parentForm.store, options.storeProjection);
+  }
+
   const mapChildPath = options.mapChildPath ?? options.prefixPath;
   let lastParentValidation: CompiledFormValidationModel | undefined;
   let lastProjectedValidation: CompiledFormValidationModel | undefined;
@@ -173,7 +184,7 @@ export function createProjectedFormRuntime(
   const proxy: FormRuntime = {
     ...parentForm,
     get store() {
-      return options.store;
+      return projectedStore;
     },
     get validation() {
       return getProjectedValidation();
@@ -262,7 +273,7 @@ export function createProjectedFormRuntime(
         // the whole parent form. Enumerate the projected field states that carry errors
         // and clear each on the parent so sibling fields outside this owner are preserved.
         const storeState =
-          typeof options.store.getState === 'function' ? options.store.getState() : undefined;
+          typeof projectedStore.getState === 'function' ? projectedStore.getState() : undefined;
         const projectedFieldStates = storeState?.fieldStates;
         if (projectedFieldStates && typeof projectedFieldStates === 'object') {
           for (const [relativePath, fieldState] of Object.entries(projectedFieldStates)) {

@@ -1,6 +1,6 @@
 import type { FormRuntime, FormStoreApi, ScopeRef } from '@nop-chaos/flux-core';
 import { getIn } from '@nop-chaos/flux-core';
-import { createProjectedFormStore, createProjectedFormRuntime } from '../detail-view/projected-form-runtime.js';
+import { createProjectedFormRuntime } from '../detail-view/projected-form-runtime.js';
 import { projectOwnerScope } from '../projected-scope.js';
 
 export function createVariantFormProxy(parentForm: FormRuntime, prefix: string): FormRuntime {
@@ -21,7 +21,7 @@ export function createVariantFormProxy(parentForm: FormRuntime, prefix: string):
     prefixPath,
     scalarValueAlias: 'value',
     supportsArrayMutations: true,
-    store: createProjectedFormStore(parentForm.store, {
+    storeProjection: {
       ownerRootPath: prefix,
       scalarValueAlias: 'value',
       projectValues(state) {
@@ -34,7 +34,7 @@ export function createVariantFormProxy(parentForm: FormRuntime, prefix: string):
           : never
         : never;
       },
-    }),
+    },
   });
 }
 

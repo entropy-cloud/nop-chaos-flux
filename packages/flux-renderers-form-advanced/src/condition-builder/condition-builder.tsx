@@ -46,7 +46,7 @@ import {
   setNestedPath,
 } from './utils.js';
 
-import { createProjectedFormStore, createProjectedFormRuntime } from '../detail-view/projected-form-runtime.js';
+import { createProjectedFormRuntime } from '../detail-view/projected-form-runtime.js';
 import { createProjectedValidationRuntime } from '../detail-view/projected-validation-runtime.js';
 import { projectOwnerScope } from '../projected-scope.js';
 
@@ -292,13 +292,13 @@ export function ConditionBuilderRenderer(props: RendererComponentProps<Condition
 
       const form = createProjectedFormRuntime(currentForm, {
         ownerRootPath: name,
-        store: createProjectedFormStore(currentForm.store, {
+        storeProjection: {
           ownerRootPath: name,
           scalarValueAlias: 'value',
           projectValues() {
             return { value: item.right };
           },
-        }),
+        },
         prefixPath(path) {
           if (path === 'value') {
             return name;

@@ -1,6 +1,6 @@
 import type { FormRuntime, ScopeRef } from '@nop-chaos/flux-core';
 import { getIn, toRecord } from '@nop-chaos/flux-core';
-import { createProjectedFormStore, createProjectedFormRuntime } from '../detail-view/projected-form-runtime.js';
+import { createProjectedFormRuntime } from '../detail-view/projected-form-runtime.js';
 import { projectOwnerScope } from '../projected-scope.js';
 
 export function createItemScope(
@@ -62,7 +62,7 @@ export function createItemFormProxy(
     prefixPath,
     scalarValueAlias: itemKind === 'scalar' ? 'value' : undefined,
     supportsArrayMutations: true,
-    store: createProjectedFormStore(parentForm.store, {
+    storeProjection: {
       ownerRootPath: itemFullPrefix,
       scalarValueAlias: itemKind === 'scalar' ? 'value' : undefined,
       projectValues(state) {
@@ -71,6 +71,6 @@ export function createItemFormProxy(
         ? { value: rawItemValue ?? '' }
         : ((rawItemValue ?? {}) as Record<string, unknown>);
       },
-    }),
+    },
   });
 }
