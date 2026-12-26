@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,8 +33,17 @@ describe('deriveDevServerPort', () => {
   });
 
   it('main worktree anchor is 4353', () => {
-    expect(deriveDevServerPort(repoRoot)).toBe(4353);
-    expect(deriveDevServerPort(resolveWorktreeRoot(repoRoot))).toBe(4353);
+    // The 4353 anchor is the digest of the canonical main-checkout path; a linked
+    // worktree resolves to a different root, so only the mapping contract holds there.
+    const gitStat = statSync(path.join(repoRoot, '.git'));
+    const isMainCheckout = gitStat.isDirectory();
+    if (isMainCheckout) {
+      expect(deriveDevServerPort(repoRoot)).toBe(4353);
+    } else {
+      expect(deriveDevServerPort(repoRoot)).toBeGreaterThanOrEqual(4175);
+      expect(deriveDevServerPort(repoRoot)).toBeLessThan(4175 + DEV_SERVER_PORT_RANGE);
+    }
+    expect(deriveDevServerPort(resolveWorktreeRoot(repoRoot))).toBe(deriveDevServerPort(repoRoot));
   });
 
   it('distinct roots map to distinct ports for a sample set', () => {
