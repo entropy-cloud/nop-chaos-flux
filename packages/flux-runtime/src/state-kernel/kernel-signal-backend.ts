@@ -1,4 +1,5 @@
-import { signal } from 'alien-signals';
+import { effect, signal } from 'alien-signals';
+import { normalizeRootPath } from '@nop-chaos/flux-core';
 import type { KernelKey } from './kernel-contract.js';
 
 /**
@@ -9,13 +10,18 @@ import type { KernelKey } from './kernel-contract.js';
  * `signal.set()`; `has` is registry existence over *written* keys only, so a
  * bare read never materializes business existence.
  *
- * Notification does NOT ride alien-signals propagation: per design §2.1
- * semantics 6 the kernel-owned ordered subscription table is the notification
- * mechanism in BOTH backends (signal effect natural order is not the notify
- * order). alien-signals here is the record storage substrate; the kernel
- * flush loop, Z1/Z3 candidate indexing, collector-based `watch`/`computed`,
- * equals-aware pruning (default `Object.is`) and the fn-内禁写 assertion are
- * shared kernel machinery and behave identically across backends.
+ * WI6 signal-graph track: invalidation DECISIONS for kernel-managed
+ * `watch`/`computed` entries ride alien-signals dependency edges — the
+ * optional `subscribeRoots` capability arms one `effect` per entry over
+ * per-root aggregate cells, and an upstream write propagates through the
+ * edge to mark the entry invalid. Notification does NOT ride alien-signals:
+ * per design §2.1 semantics 6 the kernel-owned ordered subscription table
+ * remains the notification mechanism in BOTH backends (signal effect natural
+ * order is not the notify order). The kernel flush loop, Z1/Z3 candidate
+ * indexing, collector-based dependency recording (diagnostics face), the
+ * recheck verification, equals-aware pruning (default `Object.is`) and the
+ * fn-内禁写 assertion are shared kernel machinery and behave identically
+ * across backends.
  */
 export interface KernelRecordStorage<K extends KernelKey = KernelKey> {
   /** Raw synchronous record read (kernel `get` body after dep tracking). */
@@ -28,6 +34,16 @@ export interface KernelRecordStorage<K extends KernelKey = KernelKey> {
    * mutations (stage-A writeRecord semantics, byte-equivalent).
    */
   write(key: K, value: unknown): boolean;
+  /**
+   * WI6 signal-graph capability (optional — the stage-A replica deliberately
+   * does not provide it; the cross-backend differential locks behavior, not
+   * mechanism): arm an alien-signals `effect` subscribing to the per-root
+   * aggregate cells of the given root-normalized paths. Each later write
+   * under any of those roots propagates through the edge and invokes
+   * `notify` exactly per propagation; the returned disposer stops the
+   * effect. `notify` is never invoked by the arming run itself.
+   */
+  subscribeRoots?(roots: readonly string[], notify: () => void): () => void;
 }
 
 type SignalCell = {
@@ -37,6 +53,7 @@ type SignalCell = {
 
 export function createSignalRecordStorage(): KernelRecordStorage {
   const cells = new Map<KernelKey, SignalCell>();
+  const rootCells = new Map<string, SignalCell>();
   const written = new Set<KernelKey>();
 
   function cellOf(key: KernelKey): SignalCell {
@@ -44,6 +61,15 @@ export function createSignalRecordStorage(): KernelRecordStorage {
     if (!cell) {
       cell = signal<unknown>(undefined) as SignalCell;
       cells.set(key, cell);
+    }
+    return cell;
+  }
+
+  function rootCellOf(root: string): SignalCell {
+    let cell = rootCells.get(root);
+    if (!cell) {
+      cell = signal<unknown>(undefined) as SignalCell;
+      rootCells.set(root, cell);
     }
     return cell;
   }
@@ -61,7 +87,30 @@ export function createSignalRecordStorage(): KernelRecordStorage {
       }
       written.add(key);
       cellOf(key)(value);
+      const root = normalizeRootPath(key);
+      if (root) rootCellOf(root)(value);
       return true;
+    },
+    subscribeRoots(roots: readonly string[], notify: () => void): () => void {
+      const cells = roots.map(rootCellOf);
+      let armed = false;
+      let stopped = false;
+      const stop = effect(() => {
+        for (const cell of cells) {
+          cell();
+        }
+        if (armed) {
+          notify();
+        }
+      });
+      armed = true;
+      return () => {
+        if (stopped) {
+          return;
+        }
+        stopped = true;
+        stop?.();
+      };
     },
   };
 }

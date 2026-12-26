@@ -103,6 +103,8 @@ interface Computed<T> {
 
 **阶段 B 落地注记（WI11，2026-12-25）**：signal 实现已落地（`state-kernel/kernel-signal-backend.ts`，`alien-signals@~3.2`）并成为 `createStateKernel` 生产缺省（测试级 `options.backend` seam 可选 `'stage-a'` 副本，D1）。按 §2.1 语义 6 的双实现审查结论，**通知与失效机制在两个后端共用 kernel 自有有序订阅表**（登记序 / 级联下批 BFS / 错误隔离 / fn-内禁写断言 / `kernelFlushStats` 计数同语义）；signal 列的落地形态为：记录存储 = `ScopeSignalRegistry`（同一路径 → 一个 `signal()` 惰性 cell，`KernelKey` 键空间），`get/set/update/has` 走同步 `signal.get()/set()`；`watch`/`computed` 沿用 kernel collector 收集轨（**Decision**：不采用 alien-signals effect 依赖边——为保持 `Computed.dependencies: readonly string[]` 路径诊断面、登记序通知与两后端同剪枝决策 S-15；equals-aware 剪枝（缺省 `Object.is`）为两后端共用 kernel 层包装）。
 
+**阶段 B 图式传播轨注记（WI6，2026-12-26）**：WI11 collector-轨 Decision **改判**——signal 后端的 `watch`/`computed` 失效判定现由 alien-signals 依赖边驱动：`ScopeSignalRegistry` 增设 per-root 聚合 cell，`storage.subscribeRoots(roots, notify)`（可选能力，stage-A 副本不提供）为每个 kernel 管理的 watch/computed entry 武装一个 `effect` 边；上游写入经边传播标脏 entry，kernel flush 对带边 entry 以「边脏」为失效判定门，`scopeChangeHitsDependencies` recheck 保留为锁定验证面（对 collector 产出的 root-normalized deps 与边判定同谓词，hit 集/通知序与 collector 轨逐字节一致）。**机制分工不变**：边只决定「谁失效」，通知序仍归 kernel 有序订阅表（登记序 / 级联下批 BFS / 错误隔离 / equals 剪枝 / fn-内禁写断言原样），`Computed.dependencies` 诊断面仍由并行 collector 读保持 `readonly string[]` 语义；`subscribeDeps` 原始多段路径 entries 不带边（recheck 精确命中语义不变），stage-A 后端行为零改动（差分锁行为不锁机制）。粒度裁定：边为 **root-normalized 粒度**——collector 依赖集本就是 root 归一化（保守），键级精确边会漏「子路径写 → root 读」通知，违反既有锁定失效语义，故不采用。wake-up 实证：M5 协议 3+3 runs 对比 **99=99 持平**（本轨的失效判定与 recheck 已等精确，通知面不缩减——具名裁决落 `docs/logs/2026/12-26.md`）；flux-slice 图形态收益（重算 200,970→4,030 / 节点 9,570→967）为切片建模形态收益，不外推到本键控粒度的 M5 页面态。
+
 ### 2.2 ScopeView：三概念取代 12 类作用域 + 7 种包装
 
 | 概念                                                       | 语义                                                                                                                                                                                                                                    | 取代                                                                                                                                                                                     |
@@ -157,7 +159,7 @@ total.get(); // 惰性求值
 total.subscribe(() => { ... }); // 依赖精确：只读它读过的 path
 ```
 
-- 用途：`NodeRendererResolved` 的 props/meta 解析 → `computed`；`useScopeSelector` → `watch` 自动收集 selector 读路径为兜底（WI7 D-3 口径：`paths` hint 降级为**预订阅通道**——阶段 A kernel 键控是 snapshot 级，hint 保持精确命中语义，watch 收集的依赖集是无 hint 时的兜底，并非"取代"关系）；行内派生（`subtotal = price * qty`）→ item scope 上的 `computed`；`$form/$crud/$page/$slot` → locals computed。
+- 用途：`NodeRendererResolved` 的 props/meta 解析 → `computed`；`useScopeSelector` → `watch` 自动收集 selector 读路径为兜底（WI7 D-3 口径：`paths` hint 降级为**预订阅通道**——阶段 A kernel 键控是 snapshot 级，hint 保持精确命中语义，watch 收集的依赖集是无 hint 时的兜底，并非"取代"关系；WI7 Deferred reopen 条件「per-path signal 键控 = `ScopeSignalRegistry`」已由 WI11 落地，WI6 图式轨落地后 watch/computed 失效判定归依赖边，本「hint 为唯一精确通道」的约束正式解除——hint 保留为订阅命中优化通道）；行内派生（`subtotal = price * qty`）→ item scope 上的 `computed`；`$form/$crud/$page/$slot` → locals computed。
 - 阶段 A 语义：缓存 + 依赖集 + `equals` 剪枝（无拓扑图/无 Recursed 协议）；阶段 B 换 signal 实现时同一 `Computed<T>` 契约。
 - 循环检测：`computed` 求值中重入自身 → fail-fast（阶段 A 用 evaluating 集合；阶段 B 用 signal 的 cycle 检查）。
 - 节点 props/meta 稳定化：`_lastPropsResult`（`node-runtime.ts:405-409`）由 `computed` 的 `equals` 语义取代，不再单独保留。
@@ -264,6 +266,8 @@ scope.update(path, value)
 **状态注记（WI9，2026-12-25）**：阶段 A 差分为验收工件，其 legacy 侧（旧 zustand store 链路）已随 WI9 legacy 退役删除（kernel-differential 整套件 + S-15 legacy 半边），验收证据版本钉死 06f3f751c；跨后端（signal）真形态断言宿主为 WI11。
 
 **状态注记（WI11，2026-12-25）**：跨后端差分真形态已落地——`kernel-cross-backend-differential.test.ts`（stage-A zustand 副本 vs signal 后端，同操作序列 `resolveNodeProps` 逐项一致 + 六语义触发序一致 + ERP 红线双后端一致）；stage-A 侧载体为测试本地副本 `__tests__/stage-a-kernel-replica.ts`（D1，派生钉 06f3f751c），生产 `src/` 零 stage-A 残留；S-15 跨后端半边在 `kernel-semantics.test.ts` 转真（同 equals 双后端同决策）。
+
+**状态注记（WI6，2026-12-26）**：图式轨落地后差分/语义证据复核通过且零测试修改——S-01…S-15 双后端全绿（`kernel-semantics.test.ts` 未动）、跨后端差分绿（`kernel-cross-backend-differential.test.ts` 未动）、消费面 characterization（`wi12-kernel-flush-stats-characterization` / `kernel-subscription-index` / `wi7-migration-lock` 等）零修改绿；S-15 同 equals 双后端同剪枝决策在图式轨下保持（剪枝时机在 kernel 层包装，边不参与剪枝）；S-11 cycle fail-fast 仍由 kernel `evaluating` 断言承载（alien-signals 边只读 root cell，不进入 kernel 求值栈，无双层抛错分歧）。新增具名钉 `__tests__/wi6-signal-graph-track.test.ts`（触发序双后端对拍 / dependencies 诊断面 vs 边导出 / 登记序+级联 BFS 图式轨钉 / equals 剪枝钉）。
 
 **差分方法**：同一操作序列（初始化 → 一组写/batch/订阅/销毁步骤）分别在旧实现与 kernel 实现上运行，逐节点对比 `resolveNodeProps` 输出序列——两个实现产出的 props/meta 序列必须逐项一致，且 kernel 实现的订阅触发次数**不增**（语义等价 + 订阅面不放大）。旧实现即现网 zustand store 链路；kernel 实现即 WI2 起的 kernel 适配层。
 

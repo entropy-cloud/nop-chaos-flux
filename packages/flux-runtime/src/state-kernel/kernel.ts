@@ -54,6 +54,16 @@ interface SubscriberEntry {
   seq: number;
   indexMode: 'none' | 'always' | 'roots';
   roots: readonly string[];
+  /**
+   * WI6 signal-graph track: when the backend provides `subscribeRoots`,
+   * kernel-managed `watch`/`computed` entries carry an armed alien-signals
+   * dependency edge. The edge only DECIDES invalidation (dirty flag);
+   * notification order, cascade BFS and equals pruning stay on the kernel's
+   * ordered subscription table (§2.1 semantics 6). Entries without an edge
+   * (stage-A backend, wildcard/empty deps, `subscribeDeps` entries) keep the
+   * pure collector-track behavior.
+   */
+  graph?: { dirty: boolean; roots: readonly string[]; dispose: () => void };
 }
 
 // WI13 (Z1/Z3) flush diagnostics for equivalence tests and micro-benchmarks.
@@ -95,6 +105,7 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
   let changeSeq = 0;
   let computedSeq = 0;
   let entrySeq = 0;
+  let edgeFirings = 0;
 
   function reportIssue(error: unknown): void {
     if (options?.env) {
@@ -167,6 +178,23 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
     unindexEntry(entry);
     entry.deps = deps;
     indexEntry(entry);
+    armGraphEdge(entry, deps);
+  }
+
+  function armGraphEdge(entry: SubscriberEntry, deps: ScopeDependencySet | undefined): void {
+    entry.graph?.dispose();
+    entry.graph = undefined;
+    const subscribeRoots = storage.subscribeRoots;
+    if (!subscribeRoots || !deps || deps.wildcard || deps.paths.length === 0) {
+      return;
+    }
+    const roots = [...deps.paths];
+    const graph: SubscriberEntry['graph'] = { dirty: false, roots, dispose: () => {} };
+    graph.dispose = subscribeRoots(roots, () => {
+      graph.dirty = true;
+      edgeFirings += 1;
+    });
+    entry.graph = graph;
   }
 
   function buildDependencySet(deps: readonly string[] | undefined): ScopeDependencySet | undefined {
@@ -225,6 +253,17 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
           if (!entry.active) {
             continue;
           }
+          // WI6 signal-graph track: for entries with an armed dependency
+          // edge, the edge decides invalidation. The kernel recheck below
+          // stays as the locked verification face (identical predicate for
+          // collector-produced root deps), so hit sets and notification
+          // order are byte-identical to the collector track.
+          if (entry.graph) {
+            if (!entry.graph.dirty) {
+              continue;
+            }
+            entry.graph.dirty = false;
+          }
           kernelFlushStats.recheckCalls += 1;
           // D-5: per-entry pre-notify candidate filtering. Applied after
           // candidate collection, before the hit test; the shared change is
@@ -271,6 +310,8 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
       return;
     }
     entry.active = false;
+    entry.graph?.dispose();
+    entry.graph = undefined;
     const index = subscribers.indexOf(entry);
     if (index >= 0) {
       subscribers.splice(index, 1);
@@ -295,6 +336,7 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
     };
     state.entry = entry;
     indexEntry(entry);
+    armGraphEdge(entry, state.deps);
     subscribers.push(entry);
   }
 
@@ -590,6 +632,21 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
               : undefined,
         onFlush: (change) => spec.onFlush(change),
       }),
+    enumerable: false,
+  });
+
+  // WI6 internal graph-edge diagnostics (non-enumerable: never part of the
+  // public StateKernel surface). Consumed by the wi6 regression pins only.
+  Object.defineProperty(kernel, '__graphEdgeStats__', {
+    value: () => {
+      const armed: readonly (readonly string[])[] = [];
+      for (const entry of subscribers) {
+        if (entry.graph) {
+          (armed as string[][]).push([...entry.graph.roots]);
+        }
+      }
+      return { armedEdges: armed.length, edgeFirings, edgeRoots: armed };
+    },
     enumerable: false,
   });
 
