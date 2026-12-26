@@ -2,11 +2,11 @@
   "_header": {
     "description": "knip baseline: registered dead-code inventory. New hits fail check:knip-baseline; shrink via --update-baselines.",
     "knipVersion": "6.9.0",
-    "lastUpdated": "2026-12-26",
+    "lastUpdated": "2026-12-27",
     "counts": {
       "files": 313,
       "exports": 353,
-      "types": 585,
+      "types": 584,
       "dependencies": 0,
       "devDependencies": 17,
       "unlisted": 30
@@ -1165,6 +1165,7 @@
     "packages/flux-renderers-scheduling/src/schemas.ts#GanttColumn",
     "packages/flux-renderers-scheduling/src/schemas.ts#GanttScale",
     "packages/flux-renderers-scheduling/src/schemas.ts#GanttZoomLevel",
+    "packages/flux-renderers-scheduling/src/shared/create-store.ts#VanillaStore",
     "packages/flux-runtime/src/action-adapter.ts#ActionAdapterInput",
     "packages/flux-runtime/src/async-data/api-data-source-controller-runtime.ts#DataSourceRequestRunOutcome",
     "packages/flux-runtime/src/async-data/reaction-runtime.ts#ReactionRegistration",
