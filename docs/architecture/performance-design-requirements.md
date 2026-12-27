@@ -191,6 +191,14 @@ measurement modules and must not stack a second `<Profiler>` on the page.
   close. Metric 3 is observational (signal-projection gate input).
 - If after-numbers breach a threshold (越线判据命中), the T4-4
   signal-projection work opens a successor plan; it never starts inside M5.
+- Dated-note (2026-12-27, FW-11 plan): the M5 collection 工艺 is productized
+  as `scripts/bench/m5-bench-probe.mjs` / `m5-bench-batch.mjs` /
+  `m5-bench-ab.mjs` (+ `scripts/bench/lib/m5-bench-*.mjs`; root script
+  `bench:m5`) — same collection surface and load contract calibers as above
+  (contract window load <40, quiet window load <25); the scripts change no
+  contract semantics, only replace the former `_tmp` drivers (overwrite
+  protection, parameterized outputs, A/B interleave driver with guarded
+  DEFAULT_BACKEND flip + git-clean restore).
 
 ### M5 Closure Record (2026-11-29)
 
