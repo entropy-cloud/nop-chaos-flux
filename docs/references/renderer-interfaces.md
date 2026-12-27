@@ -134,6 +134,23 @@ Stable field groups:
 - Authoring adaptation: slot contract metadata (read through `resolveRendererPropContracts` / `resolveRendererEventContracts` into `PropContractView` / `EventContractView`), `authoringTransform`
 - Host-only contract: `hostContract`
 
+Category vocabulary grammar (PU-08, wave-3 code-health plan): the first-level
+`category` value is the owning package family name in kebab-case (`basic`,
+`form`, `data`, `content`, `layout`, `ai`, `scheduling`, `report-designer`,
+`designer`, ...). A new category family MUST equal its package family name —
+this is the PU-02 anti-recurrence clause in owner-doc form; a category that is
+not a package family name is a registration defect, not a free-form label.
+Two legacy families are registered as-is (登记留痕, registered 2026-12-27):
+`'Date'` ×7 (`flux-renderers-form/src/renderers/date-renderer-definitions.ts`,
+input-date family, Title Case) and `'Form Advanced'` ×20
+(`flux-renderers-form-advanced` 19 + `flux-renderers-form/src/renderers/markdown-editor-renderer.tsx`
+1 — a form-package definition borrowing the form-advanced family label).
+Neither value is in the `palette-filter.ts` stage whitelists (s2/s3 exclude
+them; only the `s4-full` full palette shows them, grouped by the raw category
+string), so keeping the values unchanged is zero-behavior-change; migrating
+them to kebab family names is deferred to the next behavioral date-family
+slice (plan Decision: `2026-12-27-code-health-wave-3-plan.md` §Deferred, PU-08).
+
 WI10 metadata note: `support?: RendererSupportContract` (`platforms` non-empty, `levels`
 keys a subset of `platforms`, omitted level = `full`) and `a11yPattern?: string` are the
 only added optional static discovery fields. Proposal `id`/`name`/`kind`/`valueKind`

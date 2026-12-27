@@ -1,12 +1,8 @@
 import type { BaseSchema } from '@nop-chaos/flux-core';
 
-export const XUI_ACTIONS_KEY = 'xui:actions';
+export { XUI_ACTIONS_KEY, XUI_IMPORTS_KEY, XUI_VERSION_KEY, XUI_SID_KEY } from '@nop-chaos/flux-core';
 
-export const XUI_IMPORTS_KEY = 'xui:imports';
-
-export const XUI_VERSION_KEY = 'xui:version';
-
-export const XUI_SID_KEY = 'xui:sid';
+import { XUI_ACTIONS_KEY } from '@nop-chaos/flux-core';
 
 export function readXuiActionsRecord(
   schema: BaseSchema,

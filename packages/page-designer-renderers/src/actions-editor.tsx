@@ -13,6 +13,7 @@
 import { useState } from 'react';
 import { Badge, Button, Input, Label, NativeSelect } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
+import { XUI_ACTIONS_KEY as ACTIONS_RECORD_KEY } from '@nop-chaos/flux-core';
 import type { BaseSchema } from '@nop-chaos/flux-core';
 import {
   KNOWN_ACTION_TYPES,
@@ -23,7 +24,7 @@ import {
 } from './actions-model.js';
 import type { ActionArgPair, ActionRow } from './actions-model.js';
 
-export const ACTIONS_RECORD_KEY = 'xui:actions';
+export { ACTIONS_RECORD_KEY };
 
 export interface ActionsEditorPanelProps {
   node: BaseSchema | null;

@@ -1,11 +1,9 @@
+import { isRecord } from '@nop-chaos/flux-core';
+
 /**
  * Per-shape 校验器共享的 helper 与常量（plan 2026-08-08-0748-1 Phase 1：validate.ts 拆分）。
  * 这些 helper 与常量被多个 per-shape 校验器以及 legacy 扫描器共用，故独立成模块。
  */
-
-export function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
 
 export function isPrimitive(value: unknown): value is number | boolean | string {
   return typeof value === 'number' || typeof value === 'boolean' || typeof value === 'string';
@@ -70,7 +68,7 @@ export function assertShape(
         ok = typeof v === 'boolean';
         break;
       case 'object':
-        ok = isPlainObject(v);
+        ok = isRecord(v);
         break;
       case 'array':
         ok = Array.isArray(v);

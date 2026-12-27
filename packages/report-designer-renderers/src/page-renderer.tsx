@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+  isRecord,
   reportRuntimeHostIssue,
   type RendererComponentProps,
   type RenderNodeInput,
@@ -78,10 +79,6 @@ export {
 // cohesive — it manages a single report designer instance's full lifecycle and rendering.
 // Splitting would scatter lifecycle management across files without clear responsibility gain.
 // Decision: current cohesion is acceptable, no extraction needed.
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === 'object' && !Array.isArray(value);
-}
 
 function isReportTemplateDocument(value: unknown): value is ReportTemplateDocument {
   return (

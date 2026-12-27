@@ -38,7 +38,7 @@ export function matchesSearchQuery(event: NopDebugEvent, rawQuery: string): bool
   }
 
   if (query.startsWith('path:')) {
-    const pathQuery = query.slice(5).trim();
+    const pathQuery = query.slice('path:'.length).trim();
     if (!pathQuery) {
       return true;
     }

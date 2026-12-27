@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "_header": {
     "description": "Style-system regression ratchet (M1-WI2): unlayered CSS rules/files, !important declarations, arbitrary-value utility tokens, literal color tokens, and duplicate global custom-property sources. Any growth fails check:style-system-ratchet; shrink the baseline consciously via --update-baselines.",
-    "lastUpdated": "2026-12-20",
+    "lastUpdated": "2026-12-27",
     "scope": "packages/** + apps/** excluding node_modules/dist/.turbo/coverage/temp/test-results/.git and test paths (shared isTestFile substring match: .test., .spec., __tests__, test-support); duplicate-token scan excludes packages/flux-test-server/**.",
     "reRegistrationNotes": [
       "2026-12-17 UTC closure-audit rework: aligned test-path scope wording with shared isTestFile substring predicate (test-support substring); metrics delta 0 across all seven metrics; no metric debt changed.",
@@ -25,7 +25,8 @@
       "2026-12-20 M2-WI24 literal-color token convergence (re-adjudicated scope): literalColorTokens 2561 -> 2496 (F1 dead-global fallbacks -8: theme-utilities surface x4, calendar surface-overlay x2 + shadow-md, ai shadow-xs; F2 same-file dead repl fallbacks -21; D dedupes net -41: replication chrome tokens 34 sites -> 15 scoped tokens, flow-designer-nodes shadow/muted tokens, theme-utilities lift-shadow, ai dark shadows, calendar panel shadow; zero-consumer theme-card/nop-glass-card-glow vocabulary deleted (-3) + @supports theme-card fallback block; offsetting +22 new page/package-scope token declarations). Other six metrics unchanged 136/18/31/1862/0/0. Residual 2496 = permanent classes (a)-(h) per docs/audits/style-system-refactor/wi24-literal-color-token-convergence.md; drafting-phase <=2361 anchor falsified by Phase 1 ground truth (cons 292 not ~333), ambition transferred to WI26 per plan Deferred section. Computed probes 0 CSS-caused diffs (241 faces, runId wi24-probe 2026-12-20); style-system-baseline --visual compare pass zero tag changes.",
       "2026-12-20 M2-WI25 arbitrary-utility token convergence: 136/18/31/1862/2496/0/0 -> 136/18/31/1841/2496/0/0. Ground-truth statement-level subclassification of all 1862 arbitrary tokens (A structural variants 330 / B1 semantic-token var() 556 / B2 spacing literals 315 / C hex 304 / D one-off design 357; reconcile exact via ratchet counter). Honest migratable set M=21, all migrated with real-Chrome computed-equality probes (light+dark, 0 diffs, runId wi25-computed-probe-2026-12-20T05-42-24-204Z): 12 B2 integer-4px-scale control spacings (min-h/py/h/gap) to named utilities, 9 B1 scheduling calendar/kanban --color-* consumptions to 39-key semantic utilities. C hex: zero migrations (no semantic equivalents; no new global tokens per M1-WI4) so literalColorTokens unchanged 2496. Remaining 1841 registered as permanent classes A-E (WI26 terminal-gate input); evidence docs/audits/style-system-refactor/wi25-arbitrary-utility-token-convergence.md.",
       "M2-WI26 terminal acceptance: register-relative-zero terminal hard gate (D1). Freeze equals live measurement 136/18/31/1841/2496/0/0; no metric changed. literalColorTokens terminal 2496 (permanent classes (a)-(h) = terminal exemption; <=2361 ambition adjudicated option (1), no successor work item); arbitraryUtilityTokens terminal 1841 (permanent classes A-E; B1 named-ization and dynamic-scale line not relaxed, no successor). Residual baseline re-registered schemaVersion 2: 12 page-skin rows -> terminal-adjudicated-keep, page-skin-approved-waiver retired.",
-      "post-terminal CSS audit remediation (docs/plans/style-system-refactor/post-terminal-remediation-plan.md): importantDeclarations 31→27 (all 4 replication inline-winner flags retired — floating-panel placement/radius tokenized to --nop-floating-panel-bottom/-radius and 3 gap flags retired by aligning the owning page schemas, audit C1/C2); literalColorTokens 2496→2484 (12 byte-identical light-block surface-token duplicates removed, audit A6). Register replication row important 4→0 (schemaVersion 2, same 20 rows)."
+      "post-terminal CSS audit remediation (docs/plans/style-system-refactor/post-terminal-remediation-plan.md): importantDeclarations 31→27 (all 4 replication inline-winner flags retired — floating-panel placement/radius tokenized to --nop-floating-panel-bottom/-radius and 3 gap flags retired by aligning the owning page schemas, audit C1/C2); literalColorTokens 2496→2484 (12 byte-identical light-block surface-token duplicates removed, audit A6). Register replication row important 4→0 (schemaVersion 2, same 20 rows).",
+      "2026-12-27 code-health wave-3 coordinator closeout (plan docs/plans/2026-12-27-code-health-wave-3-plan.md): arbitraryUtilityTokens 1841 -> 1840 shrink — the wave-3 mechanical merge batch (SD-12/13/15/16 dedupe + PF-07/08/10 render-path consolidation) removed exactly one arbitrary-utility token usage; fresh live recount at coordinator full-chain verification (gate output 'baseline can be tightened: 1840 < 1841'). Other six metrics unchanged 136/18/27/2484/0/0 (terminal freeze intact). Hand-edit per registry precedent; WI26 terminal adjudication unaffected (shrink, not relaxation)."
     ]
   },
   "measuredAt": "2026-12-20T11:46:33.694Z",
@@ -34,7 +35,7 @@
     "unlayeredCssRules": 136,
     "unlayeredCssFiles": 18,
     "importantDeclarations": 27,
-    "arbitraryUtilityTokens": 1841,
+    "arbitraryUtilityTokens": 1840,
     "literalColorTokens": 2484,
     "duplicateGlobalTokenNames": 0,
     "duplicateGlobalTokenExtraDefinitions": 0

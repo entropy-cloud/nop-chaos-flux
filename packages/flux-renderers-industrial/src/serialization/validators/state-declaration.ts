@@ -1,16 +1,17 @@
-import { checkNumberField, isPlainObject } from './helpers.js';
+import { isRecord } from '@nop-chaos/flux-core';
+import { checkNumberField } from './helpers.js';
 
 export function validateStateDeclaration(value: unknown, errors: string[], scope: string): void {
-  if (!isPlainObject(value)) {
+  if (!isRecord(value)) {
     errors.push(`${scope} must be an object`);
     return;
   }
   const decl = value as Record<string, unknown>;
-  if (!isPlainObject(decl.states)) {
+  if (!isRecord(decl.states)) {
     errors.push(`${scope}.states must be an object`);
   } else {
     for (const [stateName, stateValue] of Object.entries(decl.states)) {
-      if (!isPlainObject(stateValue)) {
+      if (!isRecord(stateValue)) {
         errors.push(`${scope}.states.${stateName} must be an object`);
       }
     }
@@ -20,7 +21,7 @@ export function validateStateDeclaration(value: unknown, errors: string[], scope
       errors.push(`${scope}.ranges must be an array`);
     } else {
       decl.ranges.forEach((range, index) => {
-        if (!isPlainObject(range)) {
+        if (!isRecord(range)) {
           errors.push(`${scope}.ranges[${index}] must be an object`);
           return;
         }
@@ -34,7 +35,7 @@ export function validateStateDeclaration(value: unknown, errors: string[], scope
     }
   }
   if ('booleanMap' in decl) {
-    if (!isPlainObject(decl.booleanMap)) {
+    if (!isRecord(decl.booleanMap)) {
       errors.push(`${scope}.booleanMap must be an object`);
     } else {
       const booleanMap = decl.booleanMap as Record<string, unknown>;
@@ -43,7 +44,7 @@ export function validateStateDeclaration(value: unknown, errors: string[], scope
       }
     }
   }
-  if ('valueMap' in decl && !isPlainObject(decl.valueMap)) {
+  if ('valueMap' in decl && !isRecord(decl.valueMap)) {
     errors.push(`${scope}.valueMap must be an object`);
   }
   // plan 2026-08-05-0653-3 B3：stateSource 为非空字符串（格式 "pointId" 或 "pointId.property"）。

@@ -1,10 +1,10 @@
+import { isRecord } from '@nop-chaos/flux-core';
 import {
   MAX_TOTAL_NODES,
   MAX_VALIDATE_DEPTH,
   assertShape,
   checkNumberField,
   checkStringField,
-  isPlainObject,
 } from './helpers.js';
 import { validateAnimation } from './animation.js';
 import { validateBinding } from './binding.js';
@@ -44,7 +44,7 @@ export function validateSymbolNode(
     errors.push(`${scope} exceeds maximum nesting depth`);
     return;
   }
-  if (!isPlainObject(node)) {
+  if (!isRecord(node)) {
     errors.push(`${scope} must be an object`);
     return;
   }
@@ -76,11 +76,11 @@ export function validateSymbolNode(
   }
   if ('fillStyle' in nodeObj) {
     const fillStyle = nodeObj.fillStyle;
-    if (typeof fillStyle !== 'string' && !isPlainObject(fillStyle)) {
+    if (typeof fillStyle !== 'string' && !isRecord(fillStyle)) {
       errors.push(`${scope}.fillStyle must be an object or a string`);
     }
   }
-  if ('shadow' in nodeObj && !isPlainObject(nodeObj.shadow)) {
+  if ('shadow' in nodeObj && !isRecord(nodeObj.shadow)) {
     errors.push(`${scope}.shadow must be an object`);
   } else if (nodeObj.shadow !== undefined) {
     // plan 2026-08-06-0900-1 P2-6：shadow 子形状校验（旧实现仅 isPlainObject，子字段 malformed 全过）。
@@ -94,7 +94,7 @@ export function validateSymbolNode(
   if ('visible' in nodeObj && typeof nodeObj.visible !== 'boolean') {
     errors.push(`${scope}.visible must be a boolean`);
   }
-  if ('flow' in nodeObj && !isPlainObject(nodeObj.flow)) {
+  if ('flow' in nodeObj && !isRecord(nodeObj.flow)) {
     errors.push(`${scope}.flow must be an object`);
   } else if (nodeObj.flow !== undefined) {
     const flow = nodeObj.flow as Record<string, unknown>;
@@ -113,7 +113,7 @@ export function validateSymbolNode(
   if ('align' in nodeObj && !['left', 'center', 'right'].includes(nodeObj.align as string)) {
     errors.push(`${scope}.align must be one of: left | center | right`);
   }
-  if ('custom' in nodeObj && !isPlainObject(nodeObj.custom)) {
+  if ('custom' in nodeObj && !isRecord(nodeObj.custom)) {
     errors.push(`${scope}.custom must be an object`);
   } else if (nodeObj.custom !== undefined) {
     // I8.1 增量：image/video 占位符号的 URL 字段（custom.url）须为非空字符串（image-load-error 前置校验）
@@ -124,14 +124,14 @@ export function validateSymbolNode(
       }
     }
   }
-  if ('bindings' in nodeObj && !isPlainObject(nodeObj.bindings)) {
+  if ('bindings' in nodeObj && !isRecord(nodeObj.bindings)) {
     errors.push(`${scope}.bindings must be an object`);
   } else if (nodeObj.bindings !== undefined) {
     Object.entries(nodeObj.bindings as Record<string, unknown>).forEach(([property, binding]) => {
       validateBinding(binding, errors, `${scope}.bindings.${property}`);
     });
   }
-  if ('states' in nodeObj && !isPlainObject(nodeObj.states)) {
+  if ('states' in nodeObj && !isRecord(nodeObj.states)) {
     errors.push(`${scope}.states must be an object`);
   } else if (nodeObj.states !== undefined) {
     validateStateDeclaration(nodeObj.states, errors, `${scope}.states`);

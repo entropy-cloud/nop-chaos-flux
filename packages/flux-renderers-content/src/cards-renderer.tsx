@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { InstanceFrame, RendererComponentProps } from '@nop-chaos/flux-core';
 import { getIn, toPositiveNumber, toRecord } from '@nop-chaos/flux-core';
 import { t } from '@nop-chaos/flux-i18n';
@@ -11,7 +11,12 @@ import {
   useRenderInstancePath,
   useScopeSelector,
 } from '@nop-chaos/flux-react';
-import { useItemScopeBinding } from '@nop-chaos/flux-renderers-data';
+import {
+  clampPage,
+  computeTotalPages,
+  toggleKeySelection,
+  useItemScopeBinding,
+} from '@nop-chaos/flux-renderers-data';
 /* Adjudication SD-03: cross-package coupling content→data for useItemScopeBinding. Same-family item containers (cards/list); WI4 unified item-scope construction owner = data package (single hook over its createItemScopeOn adapter). Accept-and-annotate. */
 import { Card, CardContent, cn, useIsMobile } from '@nop-chaos/ui';
 import type {
@@ -43,26 +48,6 @@ function isCardsPaginationConfig(value: unknown): CardsPaginationConfig | undefi
 function resolveCardsPageSize(configured: unknown): number {
   const resolved = toPositiveNumber(configured, DEFAULT_CARDS_PAGE_SIZE);
   return resolved >= 1 ? resolved : DEFAULT_CARDS_PAGE_SIZE;
-}
-
-function computeTotalPages(total: number, pageSize: number): number {
-  if (total <= 0 || pageSize <= 0) {
-    return 1;
-  }
-  return Math.ceil(total / pageSize);
-}
-
-function clampPage(page: number, totalPages: number): number {
-  if (totalPages <= 0) {
-    return 1;
-  }
-  if (!Number.isFinite(page) || page < 1) {
-    return 1;
-  }
-  if (page > totalPages) {
-    return totalPages;
-  }
-  return Math.trunc(page);
 }
 
 function toCardKey(item: unknown, keyField: string, index: number): string {
@@ -160,63 +145,78 @@ interface CardItemViewProps {
   onSelect: (key: string) => void;
 }
 
-function CardItemView(props: CardItemViewProps) {
-  const { owner, item, index, itemKey, instancePath, selectionMode, selected, onSelect } = props;
-  const itemScope = useItemScopeBinding(owner.helpers, item, index, itemKey);
+// Uncompiled-host locality (PF-07, list-item-view H10 precedent): without this
+// memo a selection click re-rendered every mounted card. instancePath is
+// deliberately excluded — it is derived from (parentInstancePath, itemKey), and
+// itemKey is compared directly.
+const CardItemView = React.memo(
+  function CardItemView(props: CardItemViewProps) {
+    const { owner, item, index, itemKey, instancePath, selectionMode, selected, onSelect } = props;
+    const itemScope = useItemScopeBinding(owner.helpers, item, index, itemKey);
 
-  const content = owner.regions.card
-    ? asReactNode(
-        owner.regions.card.render({
-          scope: itemScope,
-          bindings: { item, index },
-          instancePath,
-        }),
-      )
-    : null;
+    const content = owner.regions.card
+      ? asReactNode(
+          owner.regions.card.render({
+            scope: itemScope,
+            bindings: { item, index },
+            instancePath,
+          }),
+        )
+      : null;
 
-  const interactive = selectionMode !== 'none' || Boolean(owner.events.onItemClick);
+    const interactive = selectionMode !== 'none' || Boolean(owner.events.onItemClick);
 
-  const handleClick = (_event: React.MouseEvent<HTMLDivElement>) => {
-    onSelect(itemKey);
-    const itemPayload = {
-      type: 'cards:item-click',
-      item,
-      index,
-      key: itemKey,
+    const handleClick = (_event: React.MouseEvent<HTMLDivElement>) => {
+      onSelect(itemKey);
+      const itemPayload = {
+        type: 'cards:item-click',
+        item,
+        index,
+        key: itemKey,
+      };
+      void owner.events.onItemClick?.(itemPayload, {
+        event: itemPayload,
+        evaluationBindings: itemPayload,
+        scope: itemScope,
+      });
     };
-    void owner.events.onItemClick?.(itemPayload, {
-      event: itemPayload,
-      evaluationBindings: itemPayload,
-      scope: itemScope,
-    });
-  };
 
-  return (
-    <Card
-      data-slot="cards-item"
-      data-item-key={itemKey}
-      data-selected={selected || undefined}
-      role="listitem"
-      // CR P2-1 (selectable-card ARIA adjudication): the interactive card's
-      // role is forced to "button" by the ui Card primitive (onClick present),
-      // where aria-selected is not a normative attribute. aria-pressed is the
-      // ARIA-conformant toggle state for button role. Non-interactive items
-      // stay plain listitems (no ui Card role override, no pressed state).
-      aria-pressed={selectionMode !== 'none' ? selected : undefined}
-      tabIndex={interactive ? 0 : undefined}
-      onClick={interactive ? handleClick : undefined}
-      className={cn(
-        'transition-colors',
-        interactive
-          ? 'cursor-pointer hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
-          : null,
-        selected ? 'border-primary ring-2 ring-primary/40' : null,
-      )}
-    >
-      <CardContent>{content}</CardContent>
-    </Card>
-  );
-}
+    return (
+      <Card
+        data-slot="cards-item"
+        data-item-key={itemKey}
+        data-selected={selected || undefined}
+        role="listitem"
+        // CR P2-1 (selectable-card ARIA adjudication): the interactive card's
+        // role is forced to "button" by the ui Card primitive (onClick present),
+        // where aria-selected is not a normative attribute. aria-pressed is the
+        // ARIA-conformant toggle state for button role. Non-interactive items
+        // stay plain listitems (no ui Card role override, no pressed state).
+        aria-pressed={selectionMode !== 'none' ? selected : undefined}
+        tabIndex={interactive ? 0 : undefined}
+        onClick={interactive ? handleClick : undefined}
+        className={cn(
+          'transition-colors',
+          interactive
+            ? 'cursor-pointer hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+            : null,
+          selected ? 'border-primary ring-2 ring-primary/40' : null,
+        )}
+      >
+        <CardContent>{content}</CardContent>
+      </Card>
+    );
+  },
+  (prev, next) =>
+    prev.item === next.item &&
+    prev.index === next.index &&
+    prev.itemKey === next.itemKey &&
+    prev.selectionMode === next.selectionMode &&
+    prev.selected === next.selected &&
+    prev.onSelect === next.onSelect &&
+    prev.owner.helpers === next.owner.helpers &&
+    prev.owner.regions === next.owner.regions,
+);
 
 export function CardsRenderer(props: RendererComponentProps<CardsSchema>) {
   const schemaProps = props.props;
@@ -299,17 +299,12 @@ export function CardsRenderer(props: RendererComponentProps<CardsSchema>) {
       ? items.slice((currentPage - 1) * pageSize, (currentPage - 1) * pageSize + pageSize)
       : items;
 
-  const handleSelect = (key: string) => {
+  // Stable identity so the memoized CardItemView comparator (above) can skip
+  // unchanged cards. The latest-ref pattern keeps the callback identity stable
+  // while the implementation closure always sees current selection state.
+  const handleSelectImpl = (key: string) => {
     if (selectionMode === 'none') return;
-    const prev = selectedKeys;
-    let next: Set<string>;
-    if (selectionMode === 'single') {
-      next = prev.has(key) ? new Set<string>() : new Set<string>([key]);
-    } else {
-      next = new Set<string>(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-    }
+    const next = toggleKeySelection(selectedKeys, key, selectionMode);
     setSelectedKeys(next);
     const payload = {
       type: 'cards:selection-change',
@@ -322,6 +317,11 @@ export function CardsRenderer(props: RendererComponentProps<CardsSchema>) {
       scope: props.node.scope,
     });
   };
+  const handleSelectImplRef = useRef(handleSelectImpl);
+  useEffect(() => {
+    handleSelectImplRef.current = handleSelectImpl;
+  });
+  const handleSelect = useCallback((key: string) => handleSelectImplRef.current(key), []);
 
   if (items.length === 0) {
     return (

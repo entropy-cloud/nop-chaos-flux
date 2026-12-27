@@ -90,7 +90,7 @@ export function commitRowRecord(
   if (typeof merger.mergeChangedRoots === 'function') {
     // WI5: frame + business roots move together through the ItemScope
     // changed-roots merge (the `$slot` frame rides the locals channel).
-    merger.mergeChangedRoots({ ...record, $slot: slot });
+    merger.mergeChangedRoots({ ...record, [SLOT_LOCALS_KEY]: slot });
     return;
   }
   rowScope.merge(record);

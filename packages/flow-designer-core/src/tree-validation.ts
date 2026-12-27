@@ -112,14 +112,13 @@ function makeError(code: TreeProjectionErrorCode, message: string, errorPath?: s
   return { code, message, path: errorPath };
 }
 
-function validateId(id: unknown, errorPath: string): string | null {
+function validateId(id: unknown): string | null {
   if (typeof id !== 'string' || id.length === 0) {
     return null;
   }
   if (id.startsWith(TREE_INTERNAL_ID_PREFIX)) {
     return 'reserved';
   }
-  void errorPath;
   return id;
 }
 
@@ -181,7 +180,7 @@ function validateTreeNodeRecursive(
     return makeError('invalid-tree', `TreeNode is not an object at ${path}`, path);
   }
 
-  const idResult = validateId(node.id, `${path}/id`);
+  const idResult = validateId(node.id);
   if (idResult === null) {
     return makeError('invalid-tree', `Invalid node id at ${path}/id`, `${path}/id`);
   }
@@ -232,7 +231,7 @@ function validateTreeNodeRecursive(
       if (!isPlainJsonObject(branch)) {
         return makeError('invalid-tree', `Branch is not an object at ${branchPath}`, branchPath);
       }
-      const branchIdResult = validateId((branch as TreeNodeBranch).id, `${branchPath}/id`);
+      const branchIdResult = validateId((branch as TreeNodeBranch).id);
       if (branchIdResult === null) {
         return makeError('invalid-tree', `Invalid branch id at ${branchPath}/id`, `${branchPath}/id`);
       }

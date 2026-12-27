@@ -4,6 +4,7 @@ import type {
   SchemaInput,
   XuiImportSpec,
 } from '@nop-chaos/flux-core';
+import { SLOT_LOCALS_KEY, SLOT_PARENT_KEY } from '@nop-chaos/flux-core';
 
 import { XUI_IMPORTS_KEY } from './xui-schema-keys.js';
 
@@ -173,10 +174,10 @@ export function pushRegionParamSymbols(
     return symbolTable;
   }
 
-  const members = [...params, '$parent'];
+  const members = [...params, SLOT_PARENT_KEY];
   const symbols: Record<string, import('@nop-chaos/flux-core').SymbolInfo> = {
-    $slot: {
-      name: '$slot',
+    [SLOT_LOCALS_KEY]: {
+      name: SLOT_LOCALS_KEY,
       kind: 'slot-root',
       members,
     },

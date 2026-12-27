@@ -47,13 +47,13 @@ export function parseUnifiedDiff(input: string): RawDiff[] {
 
     if (line.startsWith('--- ')) {
       if (!currentFile) currentFile = { hunks: [] };
-      currentFile.oldFileName = line.slice(4);
+      currentFile.oldFileName = line.slice('--- '.length);
       continue;
     }
 
     if (line.startsWith('+++ ')) {
       if (!currentFile) currentFile = { hunks: [] };
-      currentFile.newFileName = line.slice(4);
+      currentFile.newFileName = line.slice('+++ '.length);
       continue;
     }
 

@@ -13,13 +13,10 @@
  * - a source key absent from target is assigned directly (cloned)
  */
 
+import { isRecord } from '@nop-chaos/flux-core';
 import type { AiConnectorChunk, ChatMessage, ChatMessageContentPart, ChatMessageMetadata } from './types.js';
 
 export type AnyRecord = Record<string, unknown>;
-
-function isPlainObject(value: unknown): value is AnyRecord {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
 
 // Deltas are parsed from server/model JSON, where `__proto__` is an own key.
 const DANGEROUS_DELTA_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -42,7 +39,7 @@ function deepClone<T>(value: T): T {
 function arrayItemsAreIndexed(arr: unknown[]): boolean {
   return (
     arr.length > 0 &&
-    arr.every((item) => isPlainObject(item) && typeof item.index === 'number')
+    arr.every((item) => isRecord(item) && typeof item.index === 'number')
   );
 }
 
@@ -89,7 +86,7 @@ export function combineDeltaData<T>(target: T, source: unknown): T {
   }
 
   // Both plain objects → recursive merge.
-  if (isPlainObject(target) && isPlainObject(source)) {
+  if (isRecord(target) && isRecord(source)) {
     const obj = target as AnyRecord;
     for (const key of Object.keys(source)) {
       if (DANGEROUS_DELTA_KEYS.has(key)) continue;

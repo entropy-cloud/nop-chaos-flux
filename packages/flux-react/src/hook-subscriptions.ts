@@ -6,7 +6,7 @@ import type {
   ScopeDependencySet,
   ScopeRef,
 } from '@nop-chaos/flux-core';
-import { parsePath } from '@nop-chaos/flux-core';
+import { parsePath, toDependencySetWildcardTail } from '@nop-chaos/flux-core';
 import { EMPTY_FORM_STORE_STATE } from './form-state.js';
 
 /**
@@ -74,23 +74,13 @@ function createScopeDependencySet(paths: readonly string[] | undefined): ScopeDe
     }
   }
 
-  if (wildcard) {
-    return {
-      paths: ['*'],
-      wildcard: true,
-      broadAccess: true,
-    };
-  }
+  const candidatePaths = Array.from(normalizedPaths).sort();
 
-  if (normalizedPaths.size === 0) {
+  if (candidatePaths.length === 0 && !wildcard) {
     return undefined;
   }
 
-  return {
-    paths: Array.from(normalizedPaths).sort(),
-    wildcard: false,
-    broadAccess: false,
-  };
+  return toDependencySetWildcardTail(candidatePaths, wildcard);
 }
 
 /**

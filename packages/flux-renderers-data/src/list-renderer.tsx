@@ -23,6 +23,7 @@ import {
   type ResolvedListPagination,
 } from './list-pagination.js';
 import { useInfiniteScroll } from './use-infinite-scroll.js';
+import { toggleKeySelection } from './selection-toggle.js';
 import { consumeLoadResult } from './infinite-load.js';
 import { useListWindowing } from './use-list-windowing.js';
 import { useListReorder } from './list-reorder.js';
@@ -396,19 +397,7 @@ export function ListRenderer(props: ListOwner) {
       return;
     }
 
-    const prev = effectiveSelectedKeys;
-    let next: Set<string>;
-
-    if (selectionMode === 'single') {
-      next = prev.has(key) ? new Set<string>() : new Set<string>([key]);
-    } else {
-      next = new Set<string>(prev);
-      if (next.has(key)) {
-        next.delete(key);
-      } else {
-        next.add(key);
-      }
-    }
+    const next = toggleKeySelection(effectiveSelectedKeys, key, selectionMode);
 
     setSelectedKeys(next);
 

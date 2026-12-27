@@ -1,3 +1,4 @@
+import { isRecord } from '@nop-chaos/flux-core';
 import type {
   BaseSchema,
   RendererSchemaValidationContext,
@@ -22,7 +23,7 @@ function toJsonPointer(path: string, key: string) {
 }
 
 function isHiddenFieldPolicyShape(value: unknown): value is HiddenFieldPolicy {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  return isRecord(value);
 }
 
 export function validateHiddenFieldPolicySchema(

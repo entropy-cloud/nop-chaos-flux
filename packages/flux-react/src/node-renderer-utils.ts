@@ -1,3 +1,4 @@
+import { XUI_IMPORTS_KEY } from '@nop-chaos/flux-core';
 import type { FrameWrapMode, XuiImportSpec } from '@nop-chaos/flux-core';
 
 /**
@@ -55,7 +56,7 @@ export function collectSchemaImports(input: unknown): readonly XuiImportSpec[] {
     }
 
     const record = value as Record<string, unknown>;
-    const imports = record['xui:imports'];
+    const imports = record[XUI_IMPORTS_KEY];
     if (Array.isArray(imports)) {
       for (const spec of imports) {
         if (!spec || typeof spec !== 'object') {

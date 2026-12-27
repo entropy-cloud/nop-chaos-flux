@@ -55,7 +55,7 @@ function resolveItemKey(input: { item: unknown; index: number; keyBy?: unknown }
     const path = keyBy.startsWith('${') && keyBy.endsWith('}') ? keyBy.slice(2, -1).trim() : keyBy;
 
     if (path.startsWith('item.')) {
-      const value = isRecord(item) ? getIn(item, path.slice(5)) : undefined;
+      const value = isRecord(item) ? getIn(item, path.slice('item.'.length)) : undefined;
 
       if (value !== undefined && value !== null && value !== '') {
         return String(value);

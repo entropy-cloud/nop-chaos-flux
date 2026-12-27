@@ -2,6 +2,7 @@ import { startTransition, useCallback, useState } from 'react';
 import { shallowEqual, type FluxActionEvent, type RendererComponentProps, type ScopeRef } from '@nop-chaos/flux-core';
 import { useOwnershipScopeValue, useRenderScope } from '@nop-chaos/flux-react';
 import type { TableSchema } from '../schemas.js';
+import { computeTotalPages } from '../list-pagination.js';
 import { toPositiveNumber } from './table-data.js';
 import { createTableEventContext } from './table-event-context.js';
 
@@ -120,7 +121,7 @@ export function useTablePagination(
         return currentPage;
       }
 
-      const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+      const totalPages = computeTotalPages(totalRows, pageSize);
       const clampedPage = Math.min(Math.max(1, nextPage), totalPages);
 
       if (clampedPage === currentPage) {

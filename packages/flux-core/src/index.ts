@@ -41,6 +41,7 @@ export {
   resolveRelativePath,
   toJsonPointer,
   appendToJsonPointer,
+  toDependencySetWildcardTail,
 } from './utils/path.js';
 export {
   readOptionField,

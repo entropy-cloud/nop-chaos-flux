@@ -4,6 +4,7 @@ import type {
   SchemaDiagnosticCode,
   SchemaDiagnosticSeverity,
 } from '@nop-chaos/flux-core';
+import { SLOT_LOCALS_KEY } from '@nop-chaos/flux-core';
 import type { FormulaAstNode } from '../ast.js';
 
 function buildMemberPath(node: FormulaAstNode): string[] | undefined {
@@ -50,7 +51,7 @@ function emitSymbolDiagnostics(ast: FormulaAstNode, options?: ExpressionCompileO
       return false;
     }
 
-    const resolvedSlot = requiredSymbolTable.resolve('$slot');
+    const resolvedSlot = requiredSymbolTable.resolve(SLOT_LOCALS_KEY);
     return (
       resolvedSlot?.kind === 'slot-root' &&
       resolvedSlot.members?.includes(path[0]) === true
@@ -80,7 +81,7 @@ function emitSymbolDiagnostics(ast: FormulaAstNode, options?: ExpressionCompileO
     if (node.type === 'Identifier' && node.name.startsWith('$')) {
       const resolved = requiredSymbolTable.resolve(node.name);
       if (!resolved) {
-        if (node.name === '$slot') {
+        if (node.name === SLOT_LOCALS_KEY) {
           emit('slot-used-outside-region', '$slot can only be used inside a parameterized region.');
         } else {
           emit(
@@ -111,7 +112,7 @@ function emitSymbolDiagnostics(ast: FormulaAstNode, options?: ExpressionCompileO
         const resolved = requiredSymbolTable.resolve(path[0]);
 
         if (!resolved) {
-          if (path[0] === '$slot') {
+          if (path[0] === SLOT_LOCALS_KEY) {
             emit(
               'slot-used-outside-region',
               '$slot can only be used inside a parameterized region.',

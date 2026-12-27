@@ -344,7 +344,7 @@ const decorated = decorateRendererEnv(env, {
 
 以下能力当前**未**纳入 env，由 INV-2 评审流程处理：
 
-- **本地持久化**（`localStorage` / `IndexedDB` 统一抽象）：当前由 host 经 `xui:imports` 注入 storage adapter（B 档）；不扩 env
+- **本地持久化**（`localStorage` / `IndexedDB` 统一抽象）：当前由 host 经 `xui:imports` 注入 storage adapter（B 档）；机制二：包内注入槽位（word-editor-core `setDocumentStorage(adapter | null)`，宿主 app 接线——PU-01 终选案，2026-12-26 wave-2 落地）；不扩 env
 - **文件系统访问**（File System Access API / Node fs）：跨 host 场景暂无强需求
 - **蓝牙 / USB / 串口等设备 IO**：暂无需求
 

@@ -1,3 +1,4 @@
+import type { ScopeDependencySet } from '../types/scope.js';
 import { isPlainObject } from './object.js';
 
 /** Keys that must never be copied from external data into an object (security R6). */
@@ -147,6 +148,24 @@ export function normalizeRootPaths(paths: readonly string[]): string[] {
   }
 
   return wildcard ? ['*'] : Array.from(roots).sort();
+}
+
+/**
+ * Shared wildcard tail of ScopeDependencySet construction (SD-14, plan
+ * 2026-12-27-code-health-wave-3): the caller owns path normalization (none /
+ * root / full are per-callsite contracts — kernel raw keys, dependsOn roots,
+ * hook hint paths) and the wildcard verdict; this only collapses a positive
+ * verdict into the canonical `paths: ['*']` / `broadAccess: true` tail and
+ * otherwise passes the candidates through verbatim.
+ */
+export function toDependencySetWildcardTail(
+  paths: readonly string[],
+  wildcard: boolean,
+): ScopeDependencySet {
+  if (wildcard) {
+    return { paths: ['*'], wildcard: true, broadAccess: true };
+  }
+  return { paths, wildcard: false, broadAccess: false };
 }
 
 export function resolveRelativePath(currentPath: string, relativePath: string): string {

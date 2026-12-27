@@ -11,9 +11,10 @@
  * 对象策略：键级 add/remove/递归。其余形态整体 `replace`。
  */
 
+import { isRecord } from '@nop-chaos/flux-core';
 import type { SchemaInput } from '@nop-chaos/flux-core';
 import type { JsonTreePatch } from './types.js';
-import { formatJsonPointer, isPlainObject } from './round-trip.js';
+import { formatJsonPointer } from './round-trip.js';
 
 function deepEqual(a: unknown, b: unknown): boolean {
   if (a === b) return true;
@@ -21,7 +22,7 @@ function deepEqual(a: unknown, b: unknown): boolean {
     if (a.length !== b.length) return false;
     return a.every((item, i) => deepEqual(item, b[i]));
   }
-  if (isPlainObject(a) && isPlainObject(b)) {
+  if (isRecord(a) && isRecord(b)) {
     const aKeys = Object.keys(a);
     const bKeys = Object.keys(b);
     if (aKeys.length !== bKeys.length) return false;
@@ -149,7 +150,7 @@ function diffValue(prev: unknown, next: unknown, path: string, patches: JsonTree
     return;
   }
 
-  if (isPlainObject(prev) && isPlainObject(next)) {
+  if (isRecord(prev) && isRecord(next)) {
     for (const key of Object.keys(prev)) {
       if (!Object.hasOwn(next, key)) {
         patches.push({ op: 'remove', path: formatJsonPointer(path, key) });

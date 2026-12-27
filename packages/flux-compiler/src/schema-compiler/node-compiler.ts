@@ -29,7 +29,7 @@ import {
 } from './symbol-helpers.js';
 import { buildWrapProvidersClosure, computeStaticAnalysis } from './static-analysis.js';
 import { compileRuntimeValueTree } from './runtime-value-compilation.js';
-import { isImportSpecCandidate } from './node-compiler-helpers.js';
+import { isRecordLike } from './node-compiler-helpers.js';
 import { XUI_ACTIONS_KEY, XUI_IMPORTS_KEY, readXuiActionsRecord } from './xui-schema-keys.js';
 import type {
   CompileSingleNodeFn,
@@ -46,13 +46,13 @@ import {
 import { normalizeHiddenFieldPolicy } from '@nop-chaos/flux-core';
 import { compileNodePropEntries } from './node-props-compilation.js';
 
-// [R2.4] Utility functions (isImportSpecCandidate, isSourceCarrier,
+// [R2.4] Utility functions (isRecordLike, isSourceCarrier,
 // normalizeBooleanLikeCandidate, createCompileFailureNode) and types
 // (CompileSingleNodeFn, CompileSchemaToTemplateNodesFn) extracted to
 // node-compiler-helpers.ts.
 // The prop/region/event-plan collection loop is extracted to
 // node-props-compilation.ts; compileSingleNode keeps the node assembly.
-// [R2.4] Utility functions (isImportSpecCandidate, isSourceCarrier,
+// [R2.4] Utility functions (isRecordLike, isSourceCarrier,
 // normalizeBooleanLikeCandidate, createCompileFailureNode) and types
 // (CompileSingleNodeFn, CompileSchemaToTemplateNodesFn) extracted to
 // node-compiler-helpers.ts.
@@ -76,7 +76,7 @@ export function createCompileSingleNode(
     const reportDiagnostic = diagnostics.enabled ? diagnostics.emit : undefined;
     const rawLifecycleActions = extractLifecycleActions(schema);
     const nodeImports = Array.isArray(fieldInspection.extensions?.[XUI_IMPORTS_KEY])
-      ? (fieldInspection.extensions?.[XUI_IMPORTS_KEY] as unknown[]).filter(isImportSpecCandidate)
+      ? (fieldInspection.extensions?.[XUI_IMPORTS_KEY] as unknown[]).filter(isRecordLike)
       : undefined;
 
     let symbolTable = pushInjectedLocalSymbols(

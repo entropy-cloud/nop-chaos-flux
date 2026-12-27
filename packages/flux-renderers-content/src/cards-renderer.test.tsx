@@ -389,3 +389,73 @@ describe('CardsRenderer responsive — schema-driven columns (successor)', () =>
     expect(mobileRoot.getAttribute('data-responsive')).toBe('narrow');
   });
 });
+
+describe('CardsRenderer row-level bailout (PF-07)', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('skips sibling card re-renders when one card is clicked (render-count probe)', () => {
+    const probeCounts = new Map<string, number>();
+    const probeCardText: RendererBindingInput = {
+      type: 'probe-card-text',
+      component: (props) => {
+        const label = String(props.props.label ?? '');
+        probeCounts.set(label, (probeCounts.get(label) ?? 0) + 1);
+        return <span data-probe-label={label}>{label}</span>;
+      },
+    };
+    const SchemaRenderer = createSchemaRenderer(
+      toRendererBindings([pageRenderer, textRenderer, probeCardText, ...contentRendererBindings]),
+    );
+    render(
+      <SchemaRenderer
+        schemaUrl="test://content/cards-bailout"
+        schema={{
+          type: 'page',
+          body: [
+            {
+              type: 'cards',
+              selectionMode: 'single',
+              items: '${rows}',
+              card: { type: 'probe-card-text', label: '${$slot.item.label}' },
+            },
+          ],
+        }}
+        data={{
+          rows: [
+            { id: 'a', label: 'Alpha' },
+            { id: 'b', label: 'Beta' },
+            { id: 'c', label: 'Gamma' },
+          ],
+        }}
+        env={env}
+        formulaCompiler={formulaCompiler}
+      />,
+    );
+
+    expect(screen.getByText('Alpha')).toBeTruthy();
+    const baseline = {
+      alpha: probeCounts.get('Alpha') ?? 0,
+      beta: probeCounts.get('Beta') ?? 0,
+      gamma: probeCounts.get('Gamma') ?? 0,
+    };
+    expect(baseline.alpha).toBeGreaterThan(0);
+    expect(baseline.beta).toBeGreaterThan(0);
+    expect(baseline.gamma).toBeGreaterThan(0);
+
+    // Real click on card A drives handleSelect through the DOM onClick path.
+    const cards = document.querySelectorAll('[data-slot="cards-item"]');
+    fireEvent.click(cards[0] as HTMLElement);
+
+    expect(cards[0].getAttribute('data-selected')).toBe('true');
+    // Sibling cards must bail out with zero re-renders (the PF-07 discriminator).
+    expect(probeCounts.get('Beta')).toBe(baseline.beta);
+    expect(probeCounts.get('Gamma')).toBe(baseline.gamma);
+    // The clicked card re-rendered (selected flips). Observed delta is +2: the
+    // selection commit plus a post-commit local re-render of the clicked card's
+    // resolved-props subtree — present identically with and without the memo,
+    // so it is orthogonal to the row-level bailout under test here.
+    expect(probeCounts.get('Alpha')).toBeGreaterThan(baseline.alpha);
+  });
+});

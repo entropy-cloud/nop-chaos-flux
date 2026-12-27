@@ -1,4 +1,5 @@
 import type { StructuralLoopBindings } from '@nop-chaos/flux-core';
+import { SLOT_LOCALS_KEY, SLOT_PARENT_KEY } from '@nop-chaos/flux-core';
 
 /**
  * WI4 (D-3): unified locals base frame for the loop/recurse/tabs fragment
@@ -49,8 +50,8 @@ export function applyItemDataToLocalsFrame(
   }
   for (const [key, value] of Object.entries(input.itemData)) {
     if (
-      key === '$slot' ||
-      key === '$parent' ||
+      key === SLOT_LOCALS_KEY ||
+      key === SLOT_PARENT_KEY ||
       key === input.bindings.itemName ||
       key === input.bindings.indexName ||
       (input.bindings.keyName && key === input.bindings.keyName)

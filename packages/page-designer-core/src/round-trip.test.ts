@@ -15,7 +15,6 @@ import {
   createSessionNodeId,
   getSessionId,
   injectSessionIds,
-  isPlainObject,
   stripSessionIds,
   walkSchemaNodes,
 } from './round-trip.js';
@@ -205,13 +204,6 @@ describe('round-trip inject/strip', () => {
     // 剥离后（合法导出物）再次注入再剥离仍恒等。
     const roundAgain = stripSessionIds(injectSessionIds(stripped, createSeededRandom(6)));
     expect(JSON.stringify(roundAgain)).toBe(JSON.stringify(stripped));
-  });
-
-  it('isPlainObject excludes arrays and nulls', () => {
-    expect(isPlainObject({})).toBe(true);
-    expect(isPlainObject([])).toBe(false);
-    expect(isPlainObject(null)).toBe(false);
-    expect(isPlainObject('x')).toBe(false);
   });
 
   it('createSessionNodeId retries when the generated id is taken (INV-D uniqueness)', () => {

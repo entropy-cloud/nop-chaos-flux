@@ -27,11 +27,11 @@
  * schema-array、深层嵌套构造一视同仁；非 schema 的纯数据对象（无 `type`）永不注入。
  */
 
-import { isSchema } from '@nop-chaos/flux-core';
+import { isRecord, isSchema, XUI_SID_KEY as SESSION_ID_KEY } from '@nop-chaos/flux-core';
 import type { BaseSchema, SchemaInput } from '@nop-chaos/flux-core';
 
 /** 设计器私有保留键（S1 §6，`xui:*` 保留命名空间）。 */
-export const SESSION_ID_KEY = 'xui:sid';
+export { SESSION_ID_KEY };
 
 // WA-page-designer-core-001: SessionNodeId is declared once in types.ts;
 // the second declaration here was a dead twin (knip-registered).
@@ -39,10 +39,6 @@ import type { SessionNodeId } from './types.js';
 
 /** 可注入 PRNG（S1 §6.1）。返回 [0, 1) 随机数；fuzz 用固定种子实现。 */
 export type SidRandom = () => number;
-
-export function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /**
  * mulberry32 固定种子 PRNG（[0, 1)）。测试注入固定种子；运行时缺省 PRNG 亦由此构造。
@@ -77,7 +73,7 @@ export function createSessionNodeId(rng: SidRandom, exclude?: ReadonlySet<string
 }
 
 function readSid(node: unknown): string | undefined {
-  if (!isPlainObject(node)) return undefined;
+  if (!isRecord(node)) return undefined;
   const sid = node[SESSION_ID_KEY];
   return typeof sid === 'string' ? sid : undefined;
 }
@@ -104,7 +100,7 @@ function injectInto(value: unknown, rng: SidRandom, used: Set<string>): unknown 
   if (Array.isArray(value)) {
     return value.map((item) => injectInto(item, rng, used));
   }
-  if (!isPlainObject(value)) {
+  if (!isRecord(value)) {
     return value;
   }
   const next: Record<string, unknown> = {};
@@ -136,7 +132,7 @@ function stripFrom(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(stripFrom);
   }
-  if (!isPlainObject(value)) {
+  if (!isRecord(value)) {
     return value;
   }
   const next: Record<string, unknown> = {};
@@ -160,7 +156,7 @@ function collectFrom(value: unknown, out: Set<string>): void {
     for (const item of value) collectFrom(item, out);
     return;
   }
-  if (!isPlainObject(value)) return;
+  if (!isRecord(value)) return;
   const sid = readSid(value);
   if (sid !== undefined) out.add(sid);
   for (const key of Object.keys(value)) {
@@ -189,7 +185,7 @@ export function walkSchemaNodes(doc: SchemaInput): SchemaNodeEntry[] {
       value.forEach((item, index) => visit(item, `${path}/${index}`));
       return;
     }
-    if (!isPlainObject(value)) return;
+    if (!isRecord(value)) return;
     if (isSchema(value)) {
       out.push({ node: value, path });
     }

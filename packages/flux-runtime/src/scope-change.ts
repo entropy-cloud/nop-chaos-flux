@@ -1,5 +1,10 @@
 import type { ScopeChange, ScopeDependencySet } from '@nop-chaos/flux-core';
-import { normalizeRootPath, normalizeRootPaths, parsePath } from '@nop-chaos/flux-core';
+import {
+  normalizeRootPath,
+  normalizeRootPaths,
+  parsePath,
+  toDependencySetWildcardTail,
+} from '@nop-chaos/flux-core';
 
 function normalizePathForMatch(path: string): string {
   if (!path.includes('[')) {
@@ -144,11 +149,7 @@ export function createRootDependencySet(
 
   const wildcard = normalizedPaths.includes('*');
 
-  return {
-    paths: wildcard ? ['*'] : normalizedPaths,
-    wildcard,
-    broadAccess: wildcard,
-  };
+  return toDependencySetWildcardTail(normalizedPaths, wildcard);
 }
 
 export function filterScopeChangeByIgnoredRoots(
@@ -174,14 +175,23 @@ export function filterScopeChangeByIgnoredRoots(
     return change;
   }
 
+  let anyIgnoredRoot = false;
+  for (const path of change.paths) {
+    const root = normalizeRootPath(path);
+    if (root && ignoredRoots.has(root)) {
+      anyIgnoredRoot = true;
+      break;
+    }
+  }
+
+  if (!anyIgnoredRoot) {
+    return change;
+  }
+
   const filteredPaths = change.paths.filter((path) => {
     const root = normalizeRootPath(path);
     return !root || !ignoredRoots.has(root);
   });
-
-  if (filteredPaths.length === change.paths.length) {
-    return change;
-  }
 
   if (filteredPaths.length === 0) {
     return undefined;

@@ -1,4 +1,5 @@
-import { isPlainObject, MAX_VALIDATE_DEPTH } from './validators/helpers.js';
+import { isRecord } from '@nop-chaos/flux-core';
+import { MAX_VALIDATE_DEPTH } from './validators/helpers.js';
 
 /** I18 迁移期：检测旧 `@{pointId}` 方言表达式，warn（不 fail）+ 错误码 `legacy-at-syntax`。 */
 const LEGACY_AT_PATTERN = /@\{[^}]*\}?/;
@@ -15,7 +16,7 @@ export function scanLegacyAtSyntax(config: Record<string, unknown>, warnings: st
   const variables = config.variables;
   if (Array.isArray(variables)) {
     variables.forEach((decl, index) => {
-      if (!isPlainObject(decl)) return;
+      if (!isRecord(decl)) return;
       const expression = decl.expression;
       if (typeof expression === 'string' && LEGACY_AT_PATTERN.test(expression)) {
         warnings.push(
@@ -23,7 +24,7 @@ export function scanLegacyAtSyntax(config: Record<string, unknown>, warnings: st
         );
       }
       const scale = decl.scale;
-      if (isPlainObject(scale) && typeof scale.expression === 'string' && LEGACY_AT_PATTERN.test(scale.expression)) {
+      if (isRecord(scale) && typeof scale.expression === 'string' && LEGACY_AT_PATTERN.test(scale.expression)) {
         warnings.push(
           `legacy-at-syntax: variables[${index}].scale.expression uses deprecated '@{pointId}' dialect; run scripts/scada-expression-codemod.mjs to migrate`,
         );
@@ -41,11 +42,11 @@ export function scanLegacyAtSyntax(config: Record<string, unknown>, warnings: st
 function scanSymbolLegacy(node: unknown, scope: string, warnings: string[], depth = 0): void {
   // plan 2026-08-06-0900-1 P2-9：与 validateSymbolNode 对称的深度上限 fail-closed，防深嵌套 stack overflow。
   if (depth > MAX_VALIDATE_DEPTH) return;
-  if (!isPlainObject(node)) return;
+  if (!isRecord(node)) return;
   const bindings = (node as Record<string, unknown>).bindings;
-  if (isPlainObject(bindings)) {
+  if (isRecord(bindings)) {
     for (const [prop, binding] of Object.entries(bindings)) {
-      if (!isPlainObject(binding)) continue;
+      if (!isRecord(binding)) continue;
       const expression = binding.expression;
       if (typeof expression === 'string' && LEGACY_AT_PATTERN.test(expression)) {
         warnings.push(
@@ -53,7 +54,7 @@ function scanSymbolLegacy(node: unknown, scope: string, warnings: string[], dept
         );
       }
       const scale = binding.scale;
-      if (isPlainObject(scale) && typeof scale.expression === 'string' && LEGACY_AT_PATTERN.test(scale.expression)) {
+      if (isRecord(scale) && typeof scale.expression === 'string' && LEGACY_AT_PATTERN.test(scale.expression)) {
         warnings.push(
           `legacy-at-syntax: ${scope}.bindings.${prop}.scale.expression uses deprecated '@{pointId}' dialect; run scripts/scada-expression-codemod.mjs to migrate`,
         );

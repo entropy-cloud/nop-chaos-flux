@@ -1,5 +1,10 @@
 import type { RendererEnv, ScopeChange, ScopeDependencySet } from '@nop-chaos/flux-core';
-import { isPlainObject, normalizeRootPaths, reportRuntimeHostIssue } from '@nop-chaos/flux-core';
+import {
+  isPlainObject,
+  normalizeRootPaths,
+  reportRuntimeHostIssue,
+  toDependencySetWildcardTail,
+} from '@nop-chaos/flux-core';
 import { createScopeDependencyCollector } from '@nop-chaos/flux-formula';
 import { filterScopeChangeByIgnoredRoots, scopeChangeHitsDependencies } from '../scope-change.js';
 import { createSignalRecordStorage } from './kernel-signal-backend.js';
@@ -233,11 +238,7 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
       return { paths: [], wildcard: false, broadAccess: false };
     }
     const wildcard = deps.includes('*');
-    return {
-      paths: wildcard ? ['*'] : [...deps],
-      wildcard,
-      broadAccess: wildcard,
-    };
+    return toDependencySetWildcardTail([...deps], wildcard);
   }
 
   function recordRead(key: string): void {

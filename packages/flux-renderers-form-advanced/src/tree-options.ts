@@ -1,4 +1,4 @@
-import { readOptionField } from '@nop-chaos/flux-core';
+import { isRecord, readOptionField } from '@nop-chaos/flux-core';
 
 export interface TreeOptionRecord {
   [key: string]: unknown;
@@ -38,7 +38,7 @@ const DEFAULT_VALUE_FIELD = 'value';
 const DEFAULT_PATH_SEPARATOR = '/';
 
 function isTreeOptionRecord(value: unknown): value is TreeOptionRecord {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  return isRecord(value);
 }
 
 function toTreeOptionArray(value: unknown): TreeOptionRecord[] {

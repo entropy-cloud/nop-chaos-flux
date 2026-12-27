@@ -1,7 +1,8 @@
-import { assertShape, isPlainObject } from './helpers.js';
+import { isRecord } from '@nop-chaos/flux-core';
+import { assertShape } from './helpers.js';
 
 export function validateBinding(value: unknown, errors: string[], scope: string): void {
-  if (!isPlainObject(value)) {
+  if (!isRecord(value)) {
     errors.push(`${scope} must be an object`);
     return;
   }
@@ -16,7 +17,7 @@ export function validateBinding(value: unknown, errors: string[], scope: string)
   if ('expression' in binding && (typeof binding.expression !== 'string' || binding.expression.trim() === '')) {
     errors.push(`${scope}.expression must be a non-empty string`);
   }
-  if ('map' in binding && !isPlainObject(binding.map)) {
+  if ('map' in binding && !isRecord(binding.map)) {
     errors.push(`${scope}.map must be an object`);
   }
   if ('scale' in binding) {
@@ -25,7 +26,7 @@ export function validateBinding(value: unknown, errors: string[], scope: string)
     // binding 层支持 expression-scale（bind-resolver applyScale 求值），与 declaration 层（拒 expression）不同，
     // 故 expression-scale 分支校验非空字符串；linear 分支 assertShape {k,b} 拒 NaN/Infinity（旧 typeof-only
     // 放行 → applyScale k*x+b 产 NaN/Infinity corrupt 绑定值）。
-    if (!isPlainObject(binding.scale)) {
+    if (!isRecord(binding.scale)) {
       errors.push(`${scope}.scale must be an object`);
     } else if ('expression' in (binding.scale as Record<string, unknown>)) {
       const expr = (binding.scale as Record<string, unknown>).expression;

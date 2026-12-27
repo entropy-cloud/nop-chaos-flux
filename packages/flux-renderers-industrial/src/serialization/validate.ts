@@ -1,6 +1,7 @@
 import { hasScadaSymbol } from '../symbols/symbol-registry.js';
 import { scanLegacyAtSyntax } from './legacy-scan.js';
-import { assertShape, checkNumberField, isPlainObject, MAX_SYMBOLS, MAX_VARIABLES } from './validators/helpers.js';
+import { isRecord } from '@nop-chaos/flux-core';
+import { assertShape, checkNumberField, MAX_SYMBOLS, MAX_VARIABLES } from './validators/helpers.js';
 import { validatePointDeclaration, validateSymbolNode } from './validators/index.js';
 
 export type ScadaValidationResult =
@@ -13,7 +14,7 @@ export function validateScadaConfig(
 ): ScadaValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
-  if (!isPlainObject(json)) {
+  if (!isRecord(json)) {
     return { ok: false, errors: ['scada config must be an object'] };
   }
   const config = json as Record<string, unknown>;
@@ -48,7 +49,7 @@ export function validateScadaConfig(
     }
   }
   if (config.viewport !== undefined) {
-    if (!isPlainObject(config.viewport)) {
+    if (!isRecord(config.viewport)) {
       errors.push('config.viewport must be an object');
     } else {
       for (const field of ['x', 'y', 'scale']) {
@@ -56,7 +57,7 @@ export function validateScadaConfig(
       }
     }
   }
-  if (config.background !== undefined && !isPlainObject(config.background)) {
+  if (config.background !== undefined && !isRecord(config.background)) {
     errors.push('config.background must be an object');
   } else if (config.background !== undefined) {
     // plan 2026-08-06-0900-1 P2-6：background 子形状校验（color 非字符串 malformed 全过）。
@@ -64,7 +65,7 @@ export function validateScadaConfig(
     // HCA4-P3-2：background.grid 子形状（{size:number;color:string}）未校验——malformed grid 旧实现静默放行。
     const grid = (config.background as Record<string, unknown>).grid;
     if (grid !== undefined) {
-      if (!isPlainObject(grid)) {
+      if (!isRecord(grid)) {
         errors.push('background.grid must be an object');
       } else {
         assertShape(grid as Record<string, unknown>, { size: 'number', color: 'string' }, 'background.grid', errors);

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { getIn, normalizeRootPath, normalizeRootPaths, parsePath, resolveRelativePath, setIn } from './path.js';
+import {
+  getIn,
+  normalizeRootPath,
+  normalizeRootPaths,
+  parsePath,
+  resolveRelativePath,
+  setIn,
+  toDependencySetWildcardTail,
+} from './path.js';
 
 describe('parsePath contract', () => {
   it('returns empty array for empty string', () => {
@@ -319,5 +327,40 @@ describe('normalizeRootPaths contract', () => {
 
   it('sorts roots', () => {
     expect(normalizeRootPaths(['c.a', 'b.x', 'a.y'])).toEqual(['a', 'b', 'c']);
+  });
+});
+
+// SD-14 (plan 2026-12-27-code-health-wave-3): the wildcard tail is the only
+// shared step of the three ScopeDependencySet builders — normalization tiers
+// (none / root / full) are per-callsite contracts owned by the callers.
+describe('toDependencySetWildcardTail contract', () => {
+  it('collapses a positive wildcard verdict to the canonical ["*"] tail', () => {
+    expect(toDependencySetWildcardTail(['a', 'b'], true)).toEqual({
+      paths: ['*'],
+      wildcard: true,
+      broadAccess: true,
+    });
+  });
+
+  it('ignores the paths argument when wildcard — even unsorted or unnormalized', () => {
+    expect(toDependencySetWildcardTail([' b ', 'a'], true)).toEqual({
+      paths: ['*'],
+      wildcard: true,
+      broadAccess: true,
+    });
+    expect(toDependencySetWildcardTail([], true)).toEqual({
+      paths: ['*'],
+      wildcard: true,
+      broadAccess: true,
+    });
+  });
+
+  it('passes non-wildcard candidates through verbatim — no trim, parse, dedupe, or sort', () => {
+    const candidates = ['b', ' a.b ', 'a', 'b'];
+    expect(toDependencySetWildcardTail(candidates, false)).toEqual({
+      paths: ['b', ' a.b ', 'a', 'b'],
+      wildcard: false,
+      broadAccess: false,
+    });
   });
 });

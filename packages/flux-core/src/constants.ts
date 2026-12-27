@@ -335,3 +335,15 @@ export const XUI_ACTIONS_NAMESPACE = '__xui_actions__';
 
 /** ItemScope locals-frame key; the literal value is a frozen byte-path contract. */
 export const SLOT_LOCALS_KEY = '$slot';
+
+/** Slot parent-frame key; the literal value is a frozen byte-path contract. */
+export const SLOT_PARENT_KEY = '$parent';
+
+/** Wire-protocol keys of the `xui:*` reserved namespace; literal values are frozen contracts. */
+export const XUI_ACTIONS_KEY = 'xui:actions';
+
+export const XUI_IMPORTS_KEY = 'xui:imports';
+
+export const XUI_VERSION_KEY = 'xui:version';
+
+export const XUI_SID_KEY = 'xui:sid';

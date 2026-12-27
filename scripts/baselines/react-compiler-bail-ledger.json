@@ -1,8 +1,8 @@
 {
   "_header": {
     "description": "React Compiler 'use no memo' bail ledger: live directive sites (apps/ packages/ tests/, comment-aware, test files excluded) keyed by file:line. Any unregistered new bail fails check:react-compiler-bail-ledger; any registered entry missing from the live set (deleted or line-drifted) fails too — re-register drifted lines so the ledger stays honest. Every entry carries an adjudicated reason + the plan that registered it.",
-    "lastUpdated": "2026-12-24",
-    "count": 4
+    "lastUpdated": "2026-12-27",
+    "count": 5
   },
   "entries": [
     {

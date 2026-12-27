@@ -1,9 +1,5 @@
 import React from 'react';
-import { getIn } from '@nop-chaos/flux-core';
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-}
+import { getIn, isRecord } from '@nop-chaos/flux-core';
 
 /**
  * Resolve the preferred (data-derived) identity key for an object array item.

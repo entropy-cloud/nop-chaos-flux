@@ -11,9 +11,8 @@
  * 非法输入返回 `{ ok: false, error }` 而不是抛异常（协作入站流不可信面）。
  */
 
-import { isSchemaInput } from '@nop-chaos/flux-core';
+import { isRecord, isSchemaInput } from '@nop-chaos/flux-core';
 import type { SchemaInput } from '@nop-chaos/flux-core';
-import { isPlainObject } from './round-trip.js';
 import type { DesignerTreeCommand } from './types.js';
 
 /** 序列化形态：JSON-able 的 `{ kind, ...fields }` 记录。 */
@@ -25,10 +24,6 @@ export type DeserializedCommand =
 
 function isSid(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return isPlainObject(value);
 }
 
 /**

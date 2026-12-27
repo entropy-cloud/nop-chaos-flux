@@ -335,7 +335,7 @@ class Parser {
 
     while (true) {
       if (this.match('operator', '?.')) {
-        const operator = this.consume();
+        this.consume();
         if (this.match('punctuation', '[')) {
           // Optional computed member: `?.[expr]` (e.g. `items?.[0]`).
           this.consume();
@@ -361,7 +361,6 @@ class Parser {
             this.throwSyntaxError('Optional call is not supported');
           }
         }
-        void operator;
         continue;
       }
 

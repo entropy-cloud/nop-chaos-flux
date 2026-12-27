@@ -1,7 +1,8 @@
-import { assertShape, checkNumberField, isPlainObject, isPrimitive } from './helpers.js';
+import { isRecord } from '@nop-chaos/flux-core';
+import { assertShape, checkNumberField, isPrimitive } from './helpers.js';
 
 export function validatePointDeclaration(node: unknown, seenIds: Set<string>, errors: string[], scope: string): void {
-  if (!isPlainObject(node)) {
+  if (!isRecord(node)) {
     errors.push(`${scope} must be an object`);
     return;
   }
@@ -28,7 +29,7 @@ export function validatePointDeclaration(node: unknown, seenIds: Set<string>, er
     errors.push(`${scope}.flux must be a non-empty string for source=flux`);
   }
   if ('scale' in decl) {
-    if (!isPlainObject(decl.scale)) {
+    if (!isRecord(decl.scale)) {
       errors.push(`${scope}.scale must be an object`);
     } else if ('expression' in (decl.scale as Record<string, unknown>)) {
       // plan 2026-08-05-0653-3 B4：declaration 级 scale.expression 经 point-store.convert 与

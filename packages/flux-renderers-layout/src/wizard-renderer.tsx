@@ -38,7 +38,7 @@ function warnWizardGuardOnce(
 ): void {
   if (import.meta.env?.DEV !== true || wizardGuardWarned.has(kind)) return;
   wizardGuardWarned.add(kind);
-  console.warn(`[flux:wizard] wizard-transition-guard-${kind}: ${phase} guard ${detail} — navigation aborted.`);
+  console.warn(`[flux-renderers-layout] wizard-transition-guard-${kind}: ${phase} guard ${detail} — navigation aborted.`);
 }
 
 // ───────────────────────────── Interaction state (step switching) ─────────────────────────────

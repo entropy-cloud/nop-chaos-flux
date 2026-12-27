@@ -19,6 +19,7 @@ import {
   createNodeId,
   createTemplateRegion,
   isPlainObject,
+  isRecord,
   isSchemaInput,
   resolveRendererPropContracts,
   toCompiledRendererContract,
@@ -32,8 +33,8 @@ const compileFailureRenderer: RendererDefinition = {
   type: '__compile-failure__',
 };
 
-export function isImportSpecCandidate(value: unknown): value is XuiImportSpec {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
+export function isRecordLike(value: unknown): value is XuiImportSpec {
+  return isRecord(value);
 }
 
 export function isSourceCarrier(value: unknown): value is { type: 'source' } {

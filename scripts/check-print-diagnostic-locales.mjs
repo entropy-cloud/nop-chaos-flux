@@ -86,15 +86,97 @@ async function collectEmittedCodes() {
   return codes;
 }
 
-async function collectLocaleKeys(localeFile) {
-  const content = await readFile(localeFile, 'utf8');
+// Locale-side extraction must honor nesting (PU-10): the runtime consumer looks
+// keys up at `flux.print.diagnostic.<code>` only, so a PRINT_*-shaped key placed
+// in any other subtree (e.g. flux.print.element) must NOT satisfy the
+// reconciliation — extracting it would keep the gate green while the runtime
+// lookup silently falls back to the raw message. Strategy (subtree scan): locate
+// each `diagnostic: {` opener, then walk the body with a string/comment-aware
+// char scanner tracking brace depth, and collect PRINT_* keys only inside that
+// span. Strings are blanked during the walk so interpolation placeholders like
+// `{{id}}` inside quoted values never disturb the depth; sibling keys on the
+// same line before/after the subtree span are naturally excluded.
+const DIAGNOSTIC_OPENER = /\bdiagnostic\s*:\s*\{/g;
+const DIAGNOSTIC_KEY = /\b(PRINT_[A-Z_]+)\s*:/g;
+
+function skipStringLiteral(content, start) {
+  const quote = content[start];
+  let i = start + 1;
+  while (i < content.length) {
+    const char = content[i];
+    if (char === '\\') {
+      i += 2;
+      continue;
+    }
+    if (char === quote) {
+      return i + 1;
+    }
+    i += 1;
+  }
+  return content.length;
+}
+
+// Walks the subtree body from just past the opener's `{`. Returns the index
+// just past the matching `}` (EOF on unbalanced input — fail-closed) and the
+// body text with string/comment spans blanked, ready for key matching.
+function scanDiagnosticBody(content, start) {
+  let depth = 1;
+  let i = start;
+  let cleaned = '';
+  while (i < content.length) {
+    const char = content[i];
+    const nextChar = content[i + 1] ?? '';
+    if (char === "'" || char === '"' || char === '`') {
+      i = skipStringLiteral(content, i);
+      cleaned += ' ';
+      continue;
+    }
+    if (char === '/' && nextChar === '/') {
+      const newline = content.indexOf('\n', i);
+      i = newline === -1 ? content.length : newline + 1;
+      cleaned += ' ';
+      continue;
+    }
+    if (char === '/' && nextChar === '*') {
+      const close = content.indexOf('*/', i + 2);
+      i = close === -1 ? content.length : close + 2;
+      cleaned += ' ';
+      continue;
+    }
+    if (char === '{') {
+      depth += 1;
+    }
+    if (char === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        return { end: i + 1, cleaned };
+      }
+    }
+    cleaned += char;
+    i += 1;
+  }
+  return { end: content.length, cleaned };
+}
+
+function collectDiagnosticSubtreeKeys(content) {
   const keys = new Set();
-  const re = /\b(PRINT_[A-Z_]+)\s*:/g;
-  let match;
-  while ((match = re.exec(content)) !== null) {
-    keys.add(match[1]);
+  DIAGNOSTIC_OPENER.lastIndex = 0;
+  let opener;
+  while ((opener = DIAGNOSTIC_OPENER.exec(content)) !== null) {
+    const { end, cleaned } = scanDiagnosticBody(content, opener.index + opener[0].length);
+    DIAGNOSTIC_OPENER.lastIndex = end;
+    let match;
+    DIAGNOSTIC_KEY.lastIndex = 0;
+    while ((match = DIAGNOSTIC_KEY.exec(cleaned)) !== null) {
+      keys.add(match[1]);
+    }
   }
   return keys;
+}
+
+async function collectLocaleKeys(localeFile) {
+  const content = await readFile(localeFile, 'utf8');
+  return collectDiagnosticSubtreeKeys(content);
 }
 
 function diffSets(expected, actual) {

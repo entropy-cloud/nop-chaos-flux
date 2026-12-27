@@ -24,6 +24,8 @@ export { crudRendererBinding, crudRendererDefinition } from './crud-renderer-def
 export { dataRendererBindings, dataRendererDefinitions } from './data-renderer-definitions.js';
 export { useItemScopeBinding } from './use-item-scope-binding.js';
 export type { ItemScopeRef } from './item-scope.js';
+export { computeTotalPages, clampPage } from './list-pagination.js';
+export { toggleKeySelection } from './selection-toggle.js';
 export { echartsRendererBinding, echartsRendererDefinition } from './echarts-renderer-definition.js';
 export { queryFilterRendererBinding, queryFilterRendererDefinition } from './query-filter-definition.js';
 export { sparklineRendererBinding, sparklineRendererDefinition } from './sparkline-renderer-definition.js';

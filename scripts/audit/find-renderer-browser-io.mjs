@@ -146,11 +146,16 @@ async function main() {
     const relativePath = toScanRelativePath(filePath);
     // The `flux-renderers-*` family is a prefix match; the other renderer
     // families and the designer/editor `*-core` packages (2026-12-26 PU-01
-    // widening, code-health-wave-2 plan) are exact package names. (The
-    // 2026-08-07 "widen" commit wrote `(flux-renderers-|...)` with a trailing
-    // `/`, which required a literal `/` right after the prefix and silently
-    // dropped all flux-renderers-* packages from the scan — fixed 2026-08-08.)
-    if (!/^packages\/(?:flux-renderers-[^/]+|flow-designer-renderers|spreadsheet-renderers|report-designer-renderers|word-editor-renderers|word-editor-core|flow-designer-core|spreadsheet-core|report-designer-core|page-designer-core|editor-core)\//.test(relativePath)) {
+    // widening, code-health-wave-2 plan) are exact package names. The
+    // 2026-12-27 widening (PU-09/ARCH-06, code-health-wave-3 plan, lesson 42
+    // discipline: scan set = behavior-reachable set) adds the two registered
+    // packages the families missed (flux-code-editor, flux-xlang-debug), the
+    // designer tool renderers package, and the print renderers pair incl. its
+    // delegated core. (The 2026-08-07 "widen" commit wrote
+    // `(flux-renderers-|...)` with a trailing `/`, which required a literal
+    // `/` right after the prefix and silently dropped all flux-renderers-*
+    // packages from the scan — fixed 2026-08-08.)
+    if (!/^packages\/(?:flux-renderers-[^/]+|flow-designer-renderers|spreadsheet-renderers|report-designer-renderers|word-editor-renderers|word-editor-core|flow-designer-core|spreadsheet-core|report-designer-core|page-designer-core|page-designer-renderers|editor-core|flux-code-editor|flux-xlang-debug|flux-print-renderers|flux-print-core)\//.test(relativePath)) {
       continue;
     }
     if (isTestFile(relativePath)) {

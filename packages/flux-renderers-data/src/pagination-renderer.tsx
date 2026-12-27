@@ -14,6 +14,7 @@ import {
 } from '@nop-chaos/ui';
 import { useStatusPathPublication } from '@nop-chaos/flux-react';
 import type { PaginationMode, PaginationSchema } from './schemas.js';
+import { computeTotalPages } from './list-pagination.js';
 import {
   buildPageWindow,
   shouldShowFirstPage,
@@ -40,13 +41,6 @@ function toNumber(value: unknown, fallback: number): number {
 
 function toPositiveNumber(value: number, min: number): number {
   return Number.isFinite(value) && value >= min ? Math.trunc(value) : min;
-}
-
-function computeTotalPages(total: number, pageSize: number): number {
-  if (total <= 0 || pageSize <= 0) {
-    return 1;
-  }
-  return Math.ceil(total / pageSize);
 }
 
 /**

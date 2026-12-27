@@ -1,4 +1,5 @@
 import type { CrudFilterToggleConfig } from './crud-schema.js';
+import { computeTotalPages } from './list-pagination.js';
 
 export interface CrudQueryRegionProps {
   filterTogglable: boolean | CrudFilterToggleConfig | undefined;
@@ -31,7 +32,7 @@ export function isAtLastPage(
   if (typeof total !== 'number' || !Number.isFinite(total)) {
     return false;
   }
-  const lastPage = Math.max(1, Math.ceil(total / pageSize));
+  const lastPage = computeTotalPages(total, pageSize);
   return currentPage >= lastPage;
 }
 

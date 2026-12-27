@@ -45,8 +45,8 @@ describe('check-print-diagnostic-locales', () => {
   it('fails on stale locale keys without an emitted code', async () => {
     const root = await stageFixture(
       `diagnostics.push({ level: 'error', code: 'PRINT_ID_DUPLICATE', message: 'x' });\n`,
-      `export const zhCN = { PRINT_ID_DUPLICATE: 'x', PRINT_REMOVED_CODE: 'y' };\n`,
-      `export const enUS = { PRINT_ID_DUPLICATE: 'x' };\n`,
+      `export const zhCN = { flux: { print: { diagnostic: { PRINT_ID_DUPLICATE: 'x', PRINT_REMOVED_CODE: 'y' } } } };\n`,
+      `export const enUS = { flux: { print: { diagnostic: { PRINT_ID_DUPLICATE: 'x' } } } };\n`,
     );
     try {
       const result = runGate(root);
@@ -61,8 +61,40 @@ describe('check-print-diagnostic-locales', () => {
   it('passes when both locales carry every emitted code', async () => {
     const root = await stageFixture(
       `push('warning', 'PRINT_SOURCE_REQUIRED', 'x');\n`,
-      `export const zhCN = { PRINT_SOURCE_REQUIRED: 'x' };\n`,
-      `export const enUS = { PRINT_SOURCE_REQUIRED: 'x' };\n`,
+      `export const zhCN = { flux: { print: { diagnostic: { PRINT_SOURCE_REQUIRED: 'x' } } } };\n`,
+      `export const enUS = { flux: { print: { diagnostic: { PRINT_SOURCE_REQUIRED: 'x' } } } };\n`,
+    );
+    try {
+      const result = runGate(root);
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain('1 PRINT_* diagnostic codes');
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it('fails when a PRINT_ key lives outside the diagnostic: subtree (PU-10)', async () => {
+    const root = await stageFixture(
+      `export function validate() { push('error', 'PRINT_FIELD_REQUIRED', 'x'); }\n`,
+      `export const zhCN = { flux: { print: { element: { PRINT_FIELD_REQUIRED: 'x' }, diagnostic: {} } } };\n`,
+      `export const enUS = { flux: { print: { diagnostic: { PRINT_FIELD_REQUIRED: 'x' } } } };\n`,
+    );
+    try {
+      const result = runGate(root);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain('PRINT_FIELD_REQUIRED');
+      expect(result.stderr).toContain('zh-CN.ts');
+      expect(result.stderr).toContain('missing');
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it('ignores PRINT_-shaped keys outside the diagnostic: subtree (PU-10 scoping)', async () => {
+    const root = await stageFixture(
+      `export function validate() { push('error', 'PRINT_FIELD_REQUIRED', 'x'); }\n`,
+      `export const zhCN = { flux: { print: { element: { PRINT_DECOY: 'y' }, diagnostic: { PRINT_FIELD_REQUIRED: 'x' } } } };\n`,
+      `export const enUS = { flux: { print: { element: { PRINT_DECOY: 'y' }, diagnostic: { PRINT_FIELD_REQUIRED: 'x' } } } };\n`,
     );
     try {
       const result = runGate(root);

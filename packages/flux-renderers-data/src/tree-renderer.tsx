@@ -469,9 +469,13 @@ export function TreeRenderer(props: RendererComponentProps<TreeSchema>) {
     });
   }, []);
   const [searchQuery, setSearchQuery] = useState('');
-  const searchState = searchable
-    ? computeTreeSearch(data, searchQuery, childrenKey, labelField, keyField)
-    : EMPTY_TREE_SEARCH;
+  const searchState = useMemo(
+    () =>
+      searchable
+        ? computeTreeSearch(data, searchQuery, childrenKey, labelField, keyField)
+        : EMPTY_TREE_SEARCH,
+    [searchable, data, searchQuery, childrenKey, labelField, keyField],
+  );
   const searchActive = searchState.active;
   const searchHasMatch = searchState.visibleNodeIds.size > 0;
   const resolvedActiveNodeId =

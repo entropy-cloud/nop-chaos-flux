@@ -3,6 +3,7 @@ import { GripVertical } from 'lucide-react';
 import { cn } from '@nop-chaos/ui';
 import { getOptionRowStateAttributes } from '@nop-chaos/flux-react';
 import { useItemScopeBinding } from './use-item-scope-binding.js';
+import type { ItemScopeRef } from './item-scope.js';
 import { asReactNode, type ListOwner, type ListItemOptionRowState } from './list-renderer.js';
 import type { ListSelectionMode } from './schemas.js';
 import type { ListReorderHandleProps } from './list-reorder.js';
@@ -16,50 +17,28 @@ export const ListItemView = React.memo(
     return <ListItemViewBase {...props} rowRef={rowRef} />;
   },
   (prev, next) => {
-  // G6: reorder handle identity changes when drag state or the underlying
-  // collection changes — the comparator must not memo it away.
-  const reorderEqual =
-    prev.reorder === next.reorder ||
-    (prev.reorder !== undefined &&
-      next.reorder !== undefined &&
-      prev.reorder.dragging === next.reorder.dragging &&
-      prev.reorder.over === next.reorder.over &&
-      prev.reorder.handleProps === next.reorder.handleProps);
-  if (!reorderEqual) {
-    return false;
-  }
-  return (
-  prev.item === next.item &&
-  prev.index === next.index &&
-  prev.itemKey === next.itemKey &&
-  prev.selectionMode === next.selectionMode &&
-  prev.selected === next.selected &&
-  prev.ownerDisabled === next.ownerDisabled &&
-  prev.isLast === next.isLast &&
-  prev.isMobile === next.isMobile &&
-  prev.onSelect === next.onSelect &&
-  prev.owner.helpers === next.owner.helpers &&
-  prev.owner.regions === next.owner.regions &&
-  prev.optionRow === next.optionRow ||
-  (
-    prev.item === next.item &&
-    prev.index === next.index &&
-    prev.itemKey === next.itemKey &&
-    prev.selectionMode === next.selectionMode &&
-    prev.selected === next.selected &&
-    prev.ownerDisabled === next.ownerDisabled &&
-    prev.isLast === next.isLast &&
-    prev.isMobile === next.isMobile &&
-    prev.onSelect === next.onSelect &&
-    prev.owner.helpers === next.owner.helpers &&
-    prev.owner.regions === next.owner.regions &&
-    prev.optionRow !== undefined &&
-    next.optionRow !== undefined &&
-    prev.optionRow.selected === next.optionRow.selected &&
-    prev.optionRow.disabled === next.optionRow.disabled &&
-    prev.optionRow.selectedClass === next.optionRow.selectedClass
-    )
-  );
+    // G6: reorder handle identity changes when drag state or the underlying
+    // collection changes — the comparator must not memo it away.
+    const reorderEqual =
+      prev.reorder === next.reorder ||
+      (prev.reorder !== undefined &&
+        next.reorder !== undefined &&
+        prev.reorder.dragging === next.reorder.dragging &&
+        prev.reorder.over === next.reorder.over &&
+        prev.reorder.handleProps === next.reorder.handleProps);
+    if (!reorderEqual) {
+      return false;
+    }
+    const identityEqual = sharedListItemPropsEqual(prev, next);
+    return (
+      (identityEqual && prev.optionRow === next.optionRow) ||
+      (identityEqual &&
+        prev.optionRow !== undefined &&
+        next.optionRow !== undefined &&
+        prev.optionRow.selected === next.optionRow.selected &&
+        prev.optionRow.disabled === next.optionRow.disabled &&
+        prev.optionRow.selectedClass === next.optionRow.selectedClass)
+    );
   },
 );
 
@@ -84,6 +63,43 @@ interface ListItemViewProps {
     over: boolean;
   };
   ref?: React.Ref<HTMLDivElement>;
+}
+
+function sharedListItemPropsEqual(prev: ListItemViewProps, next: ListItemViewProps): boolean {
+  return (
+    prev.item === next.item &&
+    prev.index === next.index &&
+    prev.itemKey === next.itemKey &&
+    prev.selectionMode === next.selectionMode &&
+    prev.selected === next.selected &&
+    prev.ownerDisabled === next.ownerDisabled &&
+    prev.isLast === next.isLast &&
+    prev.isMobile === next.isMobile &&
+    prev.onSelect === next.onSelect &&
+    prev.owner.helpers === next.owner.helpers &&
+    prev.owner.regions === next.owner.regions
+  );
+}
+
+function fireItemClick(
+  owner: ListOwner,
+  itemScope: ItemScopeRef,
+  itemRef: { item: unknown; index: number; itemKey: string },
+): void {
+  // CX-10 / bug-83 family convention: the second dispatch arg carries
+  // { event, evaluationBindings, scope } so action args templates can read
+  // payload keys (${item} / ${index} / ${key}) as bare bindings.
+  const payload = {
+    type: 'list:item-click',
+    item: itemRef.item,
+    index: itemRef.index,
+    key: itemRef.itemKey,
+  };
+  void owner.events.onItemClick?.(payload, {
+    event: payload,
+    evaluationBindings: payload,
+    scope: itemScope,
+  });
 }
 
 function ListItemViewBase(props: ListItemViewProps & { rowRef?: React.Ref<HTMLDivElement> }) {
@@ -122,15 +138,7 @@ function ListItemViewBase(props: ListItemViewProps & { rowRef?: React.Ref<HTMLDi
       return;
     }
     onSelect(itemKey);
-    // CX-10 / bug-83 family convention: the second dispatch arg carries
-    // { event, evaluationBindings, scope } so action args templates can read
-    // payload keys (${item} / ${index} / ${key}) as bare bindings.
-    const payload = { type: 'list:item-click', item, index, key: itemKey };
-    void owner.events.onItemClick?.(payload, {
-      event: payload,
-      evaluationBindings: payload,
-      scope: itemScope,
-    });
+    fireItemClick(owner, itemScope, { item, index, itemKey });
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -144,12 +152,7 @@ function ListItemViewBase(props: ListItemViewProps & { rowRef?: React.Ref<HTMLDi
 
     event.preventDefault();
     onSelect(itemKey);
-    const payload = { type: 'list:item-click', item, index, key: itemKey };
-    void owner.events.onItemClick?.(payload, {
-      event: payload,
-      evaluationBindings: payload,
-      scope: itemScope,
-    });
+    fireItemClick(owner, itemScope, { item, index, itemKey });
   };
 
   return (

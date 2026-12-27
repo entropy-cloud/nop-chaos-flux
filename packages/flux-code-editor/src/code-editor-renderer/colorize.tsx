@@ -19,6 +19,21 @@ interface HighlightRange {
 function resolveHighlightStyle(editorTheme: 'light' | 'dark'): HighlightStyle {
   return editorTheme === 'dark' ? oneDarkHighlightStyle : defaultHighlightStyle;
 }
+// PF-10: style-mod's getRules() re-joins the full ruleset on every call, yet
+// only the two module-level HighlightStyle constants above can reach it. Cache
+// the rules string per style so per-render cost drops to one Map lookup; the
+// cached string content is identical to a fresh getRules() result, so the
+// content-keyed injection adjudication below is unchanged.
+const colorizeRulesCache = new WeakMap<HighlightStyle, string>();
+function getColorizeRules(highlightStyle: HighlightStyle): string {
+  const cached = colorizeRulesCache.get(highlightStyle);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const rules = highlightStyle.module?.getRules() ?? '';
+  colorizeRulesCache.set(highlightStyle, rules);
+  return rules;
+}
 interface ColorizeResult {
   ranges: HighlightRange[] | null;
   fallback: boolean;
@@ -110,7 +125,7 @@ export function ColorizeView({ value, language, editorTheme, className, style }:
   const code = value ?? '';
   const highlightStyle = resolveHighlightStyle(editorTheme);
   const result = buildColorize(code, language, highlightStyle);
-  ensureColorizeRulesInjected(highlightStyle.module?.getRules() ?? '');
+  ensureColorizeRulesInjected(getColorizeRules(highlightStyle));
   const content = renderHighlighted(code, result.ranges);
   return (
     <pre

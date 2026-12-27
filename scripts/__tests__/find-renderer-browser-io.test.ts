@@ -81,6 +81,46 @@ describe('find-renderer-browser-io', () => {
     });
   });
 
+  it('hits direct fetch in flux-code-editor (PU-09 widened registered package)', async () => {
+    await stageFixture('flux-code-editor', 'flux-code-editor-fixture.ts');
+    await expect(runGate()).rejects.toMatchObject({
+      stdout: expect.stringContaining('renderer-direct-fetch'),
+      stdout: expect.stringContaining('flux-code-editor-fixture.ts:2'),
+    });
+  });
+
+  it('hits direct WebSocket in flux-xlang-debug (PU-09 widened registered package)', async () => {
+    await stageFixture('flux-xlang-debug', 'flux-xlang-debug-fixture.ts');
+    await expect(runGate()).rejects.toMatchObject({
+      stdout: expect.stringContaining('renderer-direct-websocket'),
+      stdout: expect.stringContaining('flux-xlang-debug-fixture.ts:2'),
+    });
+  });
+
+  it('hits direct fetch in page-designer-renderers (PU-09 widened designer family)', async () => {
+    await stageFixture('page-designer-renderers', 'page-designer-renderers-fixture.ts');
+    await expect(runGate()).rejects.toMatchObject({
+      stdout: expect.stringContaining('renderer-direct-fetch'),
+      stdout: expect.stringContaining('page-designer-renderers-fixture.ts:2'),
+    });
+  });
+
+  it('hits direct fetch in flux-print-renderers (PU-09 widened print family)', async () => {
+    await stageFixture('flux-print-renderers', 'flux-print-renderers-fixture.ts');
+    await expect(runGate()).rejects.toMatchObject({
+      stdout: expect.stringContaining('renderer-direct-fetch'),
+      stdout: expect.stringContaining('flux-print-renderers-fixture.ts:2'),
+    });
+  });
+
+  it('hits direct localStorage in flux-print-core (PU-09 widened delegated core, lesson 42)', async () => {
+    await stageFixture('flux-print-core', 'flux-print-core-fixture.ts');
+    await expect(runGate()).rejects.toMatchObject({
+      stdout: expect.stringContaining('renderer-direct-storage'),
+      stdout: expect.stringContaining('flux-print-core-fixture.ts:2'),
+    });
+  });
+
   it('ignores browser IO in packages outside the renderer scope', async () => {
     await stageFixture('nop-debugger', 'nop-debugger-fixture.ts');
     const { stdout } = await runGate();

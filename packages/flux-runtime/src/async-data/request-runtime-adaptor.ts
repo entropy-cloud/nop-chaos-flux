@@ -16,7 +16,7 @@ function normalizeAdaptorSource(source: string): string {
   const trimmed = source.trim();
 
   if (trimmed.startsWith('return ')) {
-    return trimmed.slice(7).replace(/;\s*$/, '').trim();
+    return trimmed.slice('return '.length).replace(/;\s*$/, '').trim();
   }
 
   return trimmed.replace(/;\s*$/, '').trim();

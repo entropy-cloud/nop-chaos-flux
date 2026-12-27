@@ -1,7 +1,8 @@
-import { ANIMATION_KINDS, assertShape, checkNumberField, isPlainObject } from './helpers.js';
+import { isRecord } from '@nop-chaos/flux-core';
+import { ANIMATION_KINDS, assertShape, checkNumberField } from './helpers.js';
 
 export function validateAnimation(value: unknown, errors: string[], scope: string): void {
-  if (!isPlainObject(value)) {
+  if (!isRecord(value)) {
     errors.push(`${scope} must be an object`);
     return;
   }
@@ -16,7 +17,7 @@ export function validateAnimation(value: unknown, errors: string[], scope: strin
       const v = anim[field];
       if (typeof v === 'number') continue;
       // plan 2026-08-06-0900-1 P2-6：object 形态时校验子形状（{x:number,y:number}）。
-      if (isPlainObject(v)) {
+      if (isRecord(v)) {
         assertShape(v, { x: 'number', y: 'number' }, `${scope}.${field}`, errors);
       } else {
         errors.push(`${scope}.${field} must be a number or an object`);
@@ -25,7 +26,7 @@ export function validateAnimation(value: unknown, errors: string[], scope: strin
   }
   if ('when' in anim) {
     const when = anim.when;
-    if (when !== 'always' && !(isPlainObject(when) && typeof when.state === 'string')) {
+    if (when !== 'always' && !(isRecord(when) && typeof when.state === 'string')) {
       errors.push(`${scope}.when must be 'always' or an object with a state string`);
     }
   }

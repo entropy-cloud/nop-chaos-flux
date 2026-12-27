@@ -1,4 +1,5 @@
 import { Group } from 'leafer-ui';
+import { isRecord } from '@nop-chaos/flux-core';
 import type { ScadaSymbolNode } from '../serialization/config-types.js';
 import { deepEqual } from '../serialization/equality.js';
 import { getScadaSymbolDefinition } from './symbol-registry.js';
@@ -19,10 +20,6 @@ export const scadaGroupType = 'scada-group';
  * - instance：注册符号模板复用（参数化实例），实例属性覆盖深合并，
  *   优先级链 `defaults` ← 实例 JSON 属性 ← 绑定/动画/事件声明层；`scale` 整体缩放；`custom` 透传。
  */
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
 
 /**
  * Single typed<->record conversion seam (cq-6 Phase 1): ScadaSymbolProps is a
@@ -55,12 +52,12 @@ export function deepMergeInstanceProps(
   for (const [key, value] of Object.entries(readPropsRecord(instance))) {
     if (DANGEROUS_PATH_SEGMENTS.has(key) || value === undefined) continue;
     const baseValue = Object.hasOwn(baseRecord, key) ? baseRecord[key] : undefined;
-    if (isPlainObject(value) && isPlainObject(baseValue)) {
+    if (isRecord(value) && isRecord(baseValue)) {
       out[key] = deepMergeInstanceProps(
         writePropsRecord(baseValue),
         writePropsRecord(value),
       );
-    } else if (isPlainObject(value)) {
+    } else if (isRecord(value)) {
       out[key] = deepMergeInstanceProps(undefined, writePropsRecord(value));
     } else {
       out[key] = value;

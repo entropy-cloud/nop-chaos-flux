@@ -1,4 +1,4 @@
-import { getIn } from '@nop-chaos/flux-core';
+import { getIn, isRecord } from '@nop-chaos/flux-core';
 
 export interface TreeNodeRecord {
   [key: string]: unknown;
@@ -13,7 +13,7 @@ export function createTreeNodeRepeatedTemplateId(ownerId: string): string {
 }
 
 export function isTreeNodeRecord(value: unknown): value is TreeNodeRecord {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  return isRecord(value);
 }
 
 export function toTreeNodes(value: unknown): TreeNodeRecord[] {

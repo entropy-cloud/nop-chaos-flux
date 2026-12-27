@@ -1,3 +1,4 @@
+import { isRecord } from '@nop-chaos/flux-core';
 import { CaptureError } from './capture/screenshot.js';
 import { validateAgainst } from './protocol/codec.js';
 import type { DevSession } from './protocol/types.js';
@@ -5,12 +6,8 @@ import { envFrameStub, replaySession as runReplay } from './replayer.js';
 import type { DiagnosticBundle } from './types.js';
 import type { IsolatedReplayFactory } from './isolated-replay-target.js';
 
-function record(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
 function exact(value: unknown, required: string[], optional: string[] = []): value is Record<string, unknown> {
-  return record(value) && required.every((key) => Object.hasOwn(value, key)) &&
+  return isRecord(value) && required.every((key) => Object.hasOwn(value, key)) &&
     Object.keys(value).every((key) => required.includes(key) || optional.includes(key));
 }
 
@@ -19,8 +16,8 @@ export function readLocalDevSession(value: unknown): DevSession {
   catch { throw new CaptureError('session-invalid', 'session-invalid'); }
   const session = value as DevSession;
   for (const { payload } of session.inputs) {
-    if (record(payload) && Object.hasOwn(payload, 'actionSchema') &&
-      (!record(payload.actionSchema) || typeof payload.actionSchema.action !== 'string' || !payload.actionSchema.action)) {
+    if (isRecord(payload) && Object.hasOwn(payload, 'actionSchema') &&
+      (!isRecord(payload.actionSchema) || typeof payload.actionSchema.action !== 'string' || !payload.actionSchema.action)) {
       throw new CaptureError('session-invalid', 'session-invalid');
     }
   }
