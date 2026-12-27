@@ -39,6 +39,28 @@ describe('parseArgs P1 batch-executor flags', () => {
     expect(parsed.reuseBrowser).toBe(true);
   });
 
+  it('parses --wait-for-kernel-ms and --no-debugger-kernel with valid values', () => {
+    const parsed = parseArgs(['--wait-for-kernel-ms', '500', '--no-debugger-kernel']);
+    expect(parsed.malformed).toBeUndefined();
+    expect(parsed.waitForKernelMs).toBe(500);
+    expect(parsed.noDebuggerKernel).toBe(true);
+  });
+
+  it('marks malformed=true for invalid --wait-for-kernel-ms values', () => {
+    expect(parseArgs(['--wait-for-kernel-ms', '-1']).malformed).toBe(true);
+    expect(parseArgs(['--wait-for-kernel-ms', 'abc']).malformed).toBe(true);
+    expect(parseArgs(['--wait-for-kernel-ms']).malformed).toBe(true);
+    expect(parseArgs(['--wait-for-kernel-ms', '--serial']).malformed).toBe(true);
+    expect(parseArgs(['--wait-for-kernel-ms', '0']).malformed).toBeUndefined();
+  });
+
+  it('sharedRunOptions threads kernel-wait/kernel-injection flags (default injection on)', () => {
+    expect(sharedRunOptions(parseArgs([])).waitForKernelMs).toBeUndefined();
+    expect(sharedRunOptions(parseArgs([])).enableDebuggerKernel).toBeUndefined();
+    expect(sharedRunOptions(parseArgs(['--wait-for-kernel-ms', '750'])).waitForKernelMs).toBe(750);
+    expect(sharedRunOptions(parseArgs(['--no-debugger-kernel'])).enableDebuggerKernel).toBe(false);
+  });
+
   it('marks malformed=true (exit 2) for invalid --workers, --retries, and --shard values', () => {
     expect(parseArgs(['--workers', '0']).malformed).toBe(true);
     expect(parseArgs(['--workers', '-1']).malformed).toBe(true);

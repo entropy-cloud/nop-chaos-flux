@@ -46,9 +46,15 @@ describe('deriveDevServerPort', () => {
     expect(deriveDevServerPort(resolveWorktreeRoot(repoRoot))).toBe(deriveDevServerPort(repoRoot));
   });
 
-  it('distinct roots map to distinct ports for a sample set', () => {
-    const ports = Array.from({ length: 8 }, () => deriveDevServerPort(makeTempDir()));
-    expect(new Set(ports).size).toBe(8);
+  it('distributes distinct roots across the port range without collapsing to one port', () => {
+    // Fixed roots, not random temp dirs: over a 200-port range, 8 random draws
+    // collide with ~13% probability (birthday) — a probabilistic flake, not a
+    // behavior signal. A hash-mod mapping cannot guarantee injectivity, so the
+    // honest contract is: deterministic per root, in range, and non-degenerate
+    // (a sample of 32 distinct roots spreads well past one or two ports).
+    const roots = Array.from({ length: 32 }, (_, i) => path.join(repoRoot, `wt-port-sample-${i}`));
+    const samplePorts = roots.map((root) => deriveDevServerPort(root));
+    expect(new Set(samplePorts).size).toBeGreaterThanOrEqual(16);
   });
 });
 

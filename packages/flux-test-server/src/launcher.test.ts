@@ -198,6 +198,30 @@ describe('fresh-context storage isolation', () => {
     expect(methods).not.toContain('Target.disposeBrowserContext');
     await handle.close();
   });
+
+  it('registers initScripts via addScriptToEvaluateOnNewDocument before navigating', async () => {
+    const methods: string[] = [];
+    const server = new MockCdpServer({ handler: pageHandlers(() => {}, methods) });
+    const info = await server.listen();
+    servers.push(server);
+    const client = await CdpClient.connect(info.wsEndpoint);
+    const handle = createBrowserHandle(client, info.wsEndpoint, undefined, {
+      pageLoadTimeoutMs: 300,
+    });
+
+    const page = await handle.newPage('http://127.0.0.1:59998/', {
+      initScripts: ['window.__FLUX_DEVTOOLS__ = true;'],
+    });
+    const scriptIdx = methods.indexOf('Page.addScriptToEvaluateOnNewDocument');
+    const sources = server.requests
+      .filter((r) => r.method === 'Page.addScriptToEvaluateOnNewDocument')
+      .map((r) => String(r.params.source ?? ''));
+    expect(sources.some((s) => s.includes('__FLUX_DEVTOOLS__'))).toBe(true);
+    expect(scriptIdx).toBeGreaterThanOrEqual(0);
+    expect(methods.indexOf('Page.navigate')).toBeGreaterThan(scriptIdx);
+    await page.close();
+    await handle.close();
+  });
 });
 
 describe('keyPress CDP dispatch semantics', () => {

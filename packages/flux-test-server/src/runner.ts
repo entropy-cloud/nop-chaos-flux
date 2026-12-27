@@ -4,12 +4,10 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   createSpecCapture,
-  wireSpecCapture,
   type ScreenshotMode,
-  type SpecCapture,
   type UnattributedException,
 } from './artifacts.js';
-import { createDomCapture, type FrameStrategy, type SnapshotDensity } from './dom-capture.js';
+import type { FrameStrategy, SnapshotDensity } from './dom-capture.js';
 import { TestGateway } from './gateway.js';
 import {
   launchBrowser,
@@ -19,7 +17,6 @@ import {
 } from './launcher.js';
 import { createRunDir } from './run-dir.js';
 import {
-  buildRunnerKernelModeInjectionSource,
   isDefaultKernelTestPolicy,
   parseKernelTestPolicy,
   resolveKernelTestPolicy,
@@ -29,10 +26,8 @@ import type { RunSummary, SpecDiagnostics, SpecResult } from './runner-types.js'
 export type { RunSummary, SpecResult, TestRecord } from './runner-types.js';
 import {
   createSharedBrowserRuntime,
-  createSpecContext,
   createSpecEventWindow,
   disposeSharedBrowserRuntime,
-  disposeSpecContext,
   ensureHealthyBrowser,
   isBrowserCrashError,
   toCrashMessage,
@@ -40,16 +35,14 @@ import {
   type SharedBrowserRuntime,
   type SpecExecutionContext,
 } from './spec-context.js';
-import { finalizeSpecDiagnostics } from './spec-diagnostics.js';
 import {
   bundleSpec,
   bundleStandalone,
-  specEvaluateExpression,
   type BundleCache,
   type BundledSpec,
 } from './spec-loader.js';
-import { armSpecRecording, collectSpecShare } from './spec-replay.js';
 import type { VisualRunConfig } from './visual-snapshot.js';
+import { runSingleSpec } from './runner-spec.js';
 import { closeSpecWindow } from './spec-window.js';
 import {
   applyShardAndOrder,
@@ -121,6 +114,14 @@ export interface RunnerOptions {
    * driver installs. Env fallback: FLUX_TEST_KERNEL_POLICY (JSON, partial).
    */
   kernelTestPolicy?: Partial<KernelTestPolicy>;
+  /**
+   * Inject `window.__FLUX_DEVTOOLS__ = true` before the first navigation
+   * (default on): fast ready-gate for apps shipping the kernel + diagnostics.
+   * Opt out with `--no-debugger-kernel`.
+   */
+  enableDebuggerKernel?: boolean;
+  /** Max ms installFt waits for `window.__NOP_DEBUGGER_API__` (default 15_000). */
+  waitForKernelMs?: number;
 }
 
 type BundleOutcome = { ok: true; bundled: BundledSpec } | { ok: false; error: unknown };
@@ -353,6 +354,8 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
         ...(options.frameStrategy ? { frameStrategy: options.frameStrategy } : {}),
         ...(expectFail ? {} : options.onShareEvidence ? { onShareEvidence: options.onShareEvidence } : {}),
         runId: run.runId,
+        enableDebuggerKernel: options.enableDebuggerKernel !== false,
+        ...(options.waitForKernelMs !== undefined ? { waitForKernelMs: options.waitForKernelMs } : {}),
       });
       result = {
         spec: specName,
@@ -493,207 +496,3 @@ export async function runSpecs(options: RunnerOptions): Promise<RunSummary> {
   };
 }
 
-interface SingleSpecOptions {
-  specName: string;
-  bundled: BundledSpec;
-  baseUrl: string;
-  slot: SharedBrowserRuntime;
-  ctxMap: Map<string, SpecExecutionContext>;
-  gatewayPort: number;
-  /** P1-MA2.1R2-01: present when the active gateway enforces a handshake token. */
-  gatewayToken?: string;
-  timeoutMs: number;
-  /** Resolved kernel test mode for this run (launcher global ⊔ spec export); default = off, injects nothing. */
-  kernelTestPolicy?: KernelTestPolicy;
-  viewport?: { width: number; height: number };
-  isolatedContext: boolean;
-  driverCode?: string;
-  diagnosticsRef?: { current?: SpecDiagnostics };
-  capture: SpecCapture;
-  window: ReturnType<typeof createSpecEventWindow>;
-  screenshotMode: ScreenshotMode;
-  exportScreenshots?: boolean;
-  visual?: VisualRunConfig;
-  video: boolean;
-  unattributed: UnattributedException[];
-  consoleBaseUrl?: string;
-  runId?: string;
-  captureDomSnapshots?: boolean;
-  snapshotDensity?: SnapshotDensity;
-  frameStrategy?: FrameStrategy;
-  onShareEvidence?: RunnerOptions['onShareEvidence'];
-}
-
-async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
-  const { slot, ctxMap, gatewayPort, timeoutMs, baseUrl } = options;
-  const newPageArg = options.isolatedContext
-    ? { ...(options.viewport ? { viewport: options.viewport } : {}), isolatedContext: true }
-    : options.viewport;
-  const page = await slot.browser.newPage(baseUrl, newPageArg);
-  const ctx = createSpecContext({
-    specName: options.specName,
-    page,
-    capture: options.capture,
-    bridgeState: slot.bridgeState,
-    window: options.window,
-    exportScreenshots: options.exportScreenshots === true,
-    ...(options.visual ? { visual: options.visual } : {}),
-  });
-  ctxMap.set(page.targetId, ctx);
-  slot.bridgeState.downloadRouter.registerPage(page);
-  void slot.bridgeState.downloadRouter.syncFrames(page);
-
-  let abortedByCrash = false;
-  let rejectAbort!: (err: Error) => void;
-  const abortPromise = new Promise<never>((_, reject) => {
-    rejectAbort = reject;
-  });
-  abortPromise.catch(() => {});
-  slot.abortHandlers.set(page.targetId, (reason) => {
-    abortedByCrash = true;
-    rejectAbort(new Error(reason));
-  });
-
-  const cdp = slot.cdp;
-  const disposeCapture = cdp
-    ? wireSpecCapture(cdp, page.sessionId, options.capture, {
-        screenshot: options.screenshotMode,
-        video: options.video,
-        unattributed: options.unattributed,
-        targetId: page.targetId,
-        spec: options.specName,
-        onScreencastFrame: () => ctx.wt9Ref.current?.onScreencastFrame(),
-      })
-    : null;
-
-  const wt9 =
-    cdp &&
-    (options.captureDomSnapshots ||
-      options.frameStrategy === 'mutation' ||
-      options.frameStrategy === 'every-event')
-      ? createDomCapture(cdp, page.sessionId, options.capture, {
-          density: options.snapshotDensity ?? 'sampled',
-          strategy: options.frameStrategy ?? 'off',
-        })
-      : null;
-  if (wt9) {
-    ctx.wt9Ref.current = wt9;
-    try {
-      await page.evaluate('window.__FLUX_TEST_CAPTURE_MUTATIONS__ = true; true');
-      await cdp!.send(
-        'Page.addScriptToEvaluateOnNewDocument',
-        { source: 'window.__FLUX_TEST_CAPTURE_MUTATIONS__ = true;' },
-        page.sessionId,
-      );
-    } catch {
-      // arming is best-effort
-    }
-  }
-
-  let succeeded = false;
-  let armed = false;
-  let specTimer: NodeJS.Timeout | undefined;
-  const visualGlobals =
-    options.visual && options.visual.mode !== 'none'
-      ? ` window.__FLUX_TEST_VISUAL__ = ${JSON.stringify({
-          mode: options.visual.mode,
-          threshold: options.visual.threshold,
-        })};`
-      : '';
-  try {
-    // Kernel test mode injection (plan kernel-deterministic-test-mode):
-    // registered via the init-script channel so future navigations re-arm
-    // before page scripts, and evaluated immediately for the already-loaded
-    // page (clock-shim precedent). Mode-off runs take zero branches here.
-    const kernelPolicy = options.kernelTestPolicy;
-    if (kernelPolicy && !isDefaultKernelTestPolicy(kernelPolicy)) {
-      const kernelModeSource = buildRunnerKernelModeInjectionSource(kernelPolicy);
-      try {
-        await cdp?.send(
-          'Page.addScriptToEvaluateOnNewDocument',
-          { source: kernelModeSource },
-          page.sessionId,
-        );
-      } catch {
-        // init-script registration is best-effort (same page already covered below)
-      }
-      await Promise.race([
-        page.evaluate(kernelModeSource),
-        abortPromise,
-      ]);
-    }
-    await Promise.race([
-      page.evaluate(
-        `window.__FLUX_TEST_GATEWAY_PORT__ = ${gatewayPort}; window.__FLUX_TEST_TARGET_ID__ = ${JSON.stringify(page.targetId)};${
-          options.gatewayToken
-            ? ` window.__FLUX_TEST_GATEWAY_TOKEN__ = ${JSON.stringify(options.gatewayToken)};`
-            : ''
-        } window.__FLUX_TEST_EXPORT_SCREENSHOTS__ = ${options.exportScreenshots === true ? 'true' : 'false'};${visualGlobals} true`,
-      ),
-      abortPromise,
-    ]);
-    if (options.driverCode) {
-      await Promise.race([
-        page.evaluate(
-          `(async function () {\n${options.driverCode}\n;await flux_test_driver.installFt({ gateway: true, waitForKernelMs: 15_000 });\n})()`,
-          30_000,
-        ),
-        abortPromise,
-      ]);
-    }
-    try {
-      armed =
-        (await Promise.race([page.evaluate(armSpecRecording(), 2_000), abortPromise])) === true;
-    } catch {
-      armed = false;
-    }
-    options.capture.open = true;
-    const specPromise: Promise<unknown> = page.evaluate(
-      specEvaluateExpression(options.bundled),
-      timeoutMs + 5_000,
-    );
-    specPromise.catch(() => {});
-    const timeout = new Promise<never>((_, reject) => {
-      specTimer = setTimeout(
-        () => reject(new Error(`spec-timeout: exceeded ${timeoutMs}ms`)),
-        timeoutMs,
-      );
-    });
-    await Promise.race([specPromise, timeout, abortPromise]);
-    succeeded = true;
-  } finally {
-    if (specTimer) clearTimeout(specTimer);
-    slot.abortHandlers.delete(page.targetId);
-    options.capture.open = false;
-
-    if (!abortedByCrash && !slot.crashed) {
-      if (!succeeded && options.onShareEvidence) {
-        const serialized = await collectSpecShare(page);
-        if (serialized) options.onShareEvidence(serialized);
-      }
-      await finalizeSpecDiagnostics({
-        ctx,
-        wt9,
-        succeeded,
-        armed,
-        screenshotMode: options.screenshotMode,
-        video: options.video,
-        diagnosticsRef: options.diagnosticsRef,
-        consoleBaseUrl: options.consoleBaseUrl,
-        runId: options.runId,
-        frameStrategy: options.frameStrategy,
-      });
-    }
-
-    disposeCapture?.();
-    disposeSpecContext(ctx, ctxMap);
-    slot.closingTargets.add(page.targetId);
-    try {
-      if (!abortedByCrash && !slot.crashed) {
-        await page.close().catch(() => {});
-      }
-    } finally {
-      slot.closingTargets.delete(page.targetId);
-    }
-  }
-}

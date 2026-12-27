@@ -41,6 +41,10 @@ export interface CliArgs {
   reporter?: string;
   expectedFailures: string[];
   noDriver?: boolean;
+  /** Max ms the driver waits for the in-page kernel before giving up (default 15000). */
+  waitForKernelMs?: number;
+  /** Disable the runner's automatic `window.__FLUX_DEVTOOLS__ = true` init-script injection. */
+  noDebuggerKernel?: boolean;
   /** Explicit flux-test-driver source entry (TS or JS); overrides the upstream dev-repo layout. Env: FLUX_TEST_DRIVER_ENTRY. */
   driverEntry?: string;
   /** Prebuilt driver IIFE bundle to inject as-is (skips driver esbuild). Env: FLUX_TEST_DRIVER_BUNDLE. */
@@ -233,6 +237,12 @@ export function parseArgs(argv: string[]): CliArgs {
         args.expectedFailures.push(value);
       }
     } else if (arg === '--no-driver') args.noDriver = true;
+    else if (arg === '--wait-for-kernel-ms') {
+      const raw = argv[++i];
+      const parsed = raw && !raw.startsWith('--') ? Number(raw) : NaN;
+      if (!Number.isFinite(parsed) || parsed < 0) args.malformed = true;
+      else args.waitForKernelMs = parsed;
+    } else if (arg === '--no-debugger-kernel') args.noDebuggerKernel = true;
     else if (arg === '--driver-entry') {
       const value = argv[++i];
       if (!value || value.startsWith('--')) {
@@ -336,6 +346,8 @@ export function sharedRunOptions(args: CliArgs) {
         })(),
     screenshot: args.screenshot,
     ...(process.env.FTS_EXPORT_SCREENSHOTS === '1' ? { exportScreenshots: true } : {}),
+    waitForKernelMs: args.waitForKernelMs,
+    ...(args.noDebuggerKernel ? { enableDebuggerKernel: false } : {}),
     ...(visual.mode !== 'none' ? { visual } : {}),
     video: args.video,
     artifactsDir: args.artifactsDir,
