@@ -8,10 +8,9 @@ import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
 import { registerFormRenderers } from '@nop-chaos/flux-renderers-form';
 import { registerFormAdvancedRenderers } from '@nop-chaos/flux-renderers-form-advanced';
 import { registerDataRenderers } from '@nop-chaos/flux-renderers-data';
-import {
-  InfiniteScrollRenderer,
-  registerMobileRenderers,
-} from '@nop-chaos/flux-renderers-mobile';
+import { registerMobileRenderers } from '@nop-chaos/flux-renderers-mobile';
+// InfiniteScrollRenderer 实现不再从包入口 re-export（FW-4 lazy trim）：实现直用方走包内 relative path。
+import { InfiniteScrollRenderer } from '../../../../packages/flux-renderers-mobile/src/infinite-scroll';
 import type { InfiniteScrollSchema } from '@nop-chaos/flux-renderers-mobile';
 
 interface MobileComponentsDemoPageProps {

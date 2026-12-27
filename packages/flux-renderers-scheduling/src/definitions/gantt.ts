@@ -1,8 +1,15 @@
 import type { RendererDefinition, Slot, SlotKey } from '@nop-chaos/flux-core';
 import { bindComponent } from '@nop-chaos/flux-react';
+import { createLazyRendererComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { GanttSchema } from '../schemas.js';
-import { Gantt } from '../gantt/gantt.js';
+
+// 统一延迟加载机制（flux-react createLazyRendererComponent，3d 同构）：实现组件经
+// 动态 import 落独立异步 chunk，注册路径禁止静态触达实现。
+const LazyGantt = createLazyRendererComponent<GanttSchema>(() =>
+  import('../gantt/gantt.js').then((m) => m.Gantt),
+  { rendererType: 'gantt' },
+);
 
 const ganttRendererDefinition: RendererDefinition =     {
       unknownPropPolicy: 'closed',
@@ -280,5 +287,5 @@ const ganttRendererDefinition: RendererDefinition =     {
 
 export const ganttRendererBinding: RendererBinding = bindComponent(
   ganttRendererDefinition,
-  Gantt,
+  LazyGantt,
 );

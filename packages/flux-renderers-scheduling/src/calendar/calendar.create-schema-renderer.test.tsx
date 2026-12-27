@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { RendererEnv } from '@nop-chaos/flux-core';
@@ -31,24 +31,26 @@ const calendarSchema = {
 };
 
 describe('Calendar Schema Renderer Integration', () => {
-  it('renders calendar container via SchemaRenderer', () => {
+  it('renders calendar container via SchemaRenderer', async () => {
     const { container } = render(
       <SchemaRenderer schema={calendarSchema} schemaUrl="/calendar" env={env} formulaCompiler={formulaCompiler} />,
     );
-    expect(container.querySelector('.nop-calendar')).toBeTruthy();
+    // 懒边界（FW-4）：实现组件经异步 chunk 装载，首帧 Suspense fallback。
+    await waitFor(() => expect(container.querySelector('.nop-calendar')).toBeTruthy());
   });
 
-  it('renders with month view data attribute', () => {
+  it('renders with month view data attribute', async () => {
     const { container } = render(
       <SchemaRenderer schema={calendarSchema} schemaUrl="/calendar" env={env} formulaCompiler={formulaCompiler} />,
     );
-    expect(container.querySelector('[data-view="month"]')).toBeTruthy();
+    await waitFor(() => expect(container.querySelector('[data-view="month"]')).toBeTruthy());
   });
 
-  it('renders event count in calendar header', () => {
+  it('renders event count in calendar header', async () => {
     const { container } = render(
       <SchemaRenderer schema={calendarSchema} schemaUrl="/calendar" env={env} formulaCompiler={formulaCompiler} />,
     );
+    await waitFor(() => expect(container.querySelector('.sr-only')).toBeTruthy());
     const liveRegion = container.querySelector('.sr-only');
     expect(liveRegion?.textContent).toContain('4');
   });

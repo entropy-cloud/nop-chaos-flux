@@ -1,8 +1,15 @@
 import type { RendererDefinition, Slot, SlotKey } from '@nop-chaos/flux-core';
 import { bindComponent } from '@nop-chaos/flux-react';
+import { createLazyRendererComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { KanbanSchema } from '../schemas.js';
-import { KanbanBoard } from '../kanban/kanban-board.js';
+
+// 统一延迟加载机制（flux-react createLazyRendererComponent，3d 同构）：实现组件经
+// 动态 import 落独立异步 chunk，注册路径禁止静态触达实现。
+const LazyKanbanBoard = createLazyRendererComponent<KanbanSchema>(() =>
+  import('../kanban/kanban-board.js').then((m) => m.KanbanBoard),
+  { rendererType: 'kanban' },
+);
 
 const kanbanRendererDefinition: RendererDefinition =     {
       unknownPropPolicy: 'closed',
@@ -287,5 +294,5 @@ const kanbanRendererDefinition: RendererDefinition =     {
 
 export const kanbanRendererBinding: RendererBinding = bindComponent(
   kanbanRendererDefinition,
-  KanbanBoard,
+  LazyKanbanBoard,
 );

@@ -53,7 +53,7 @@ describe('calendar monthShape grid (L4.2)', () => {
   };
   const formulaCompiler = createFormulaCompiler();
 
-  it('renders the grid with zero events/resources (empty-state gate bypass)', () => {
+  it('renders the grid with zero events/resources (empty-state gate bypass)', async () => {
     const { container } = render(
       <SchemaRenderer
         schema={{ type: 'calendar', view: 'month', monthShape: 'grid' }}
@@ -62,7 +62,8 @@ describe('calendar monthShape grid (L4.2)', () => {
         formulaCompiler={formulaCompiler}
       />,
     );
-    expect(container.querySelector('[data-slot="calendar-grid"]')).toBeTruthy();
+    // 懒边界（FW-4）：实现组件经异步 chunk 装载，首帧 Suspense fallback。
+    await waitFor(() => expect(container.querySelector('[data-slot="calendar-grid"]')).toBeTruthy());
     expect(container.querySelectorAll('[data-slot="calendar-grid-cell"]').length).toBe(42);
   });
 

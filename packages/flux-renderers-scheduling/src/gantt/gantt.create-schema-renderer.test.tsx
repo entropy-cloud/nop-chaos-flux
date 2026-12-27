@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { RendererEnv } from '@nop-chaos/flux-core';
@@ -38,31 +38,34 @@ const ganttSchema = {
 };
 
 describe('Gantt Schema Renderer Integration', () => {
-  it('renders gantt container via SchemaRenderer', () => {
+  it('renders gantt container via SchemaRenderer', async () => {
     const { container } = render(
       <SchemaRenderer schema={ganttSchema} schemaUrl="/gantt" env={env} formulaCompiler={formulaCompiler} />,
     );
-    expect(container.querySelector('.nop-gantt')).toBeTruthy();
+    // 懒边界（FW-4）：实现组件经异步 chunk 装载，首帧 Suspense fallback。
+    await waitFor(() => expect(container.querySelector('.nop-gantt')).toBeTruthy());
   });
 
-  it('renders task bars with expected count', () => {
+  it('renders task bars with expected count', async () => {
     const { container } = render(
       <SchemaRenderer schema={ganttSchema} schemaUrl="/gantt" env={env} formulaCompiler={formulaCompiler} />,
     );
+    await waitFor(() => expect(container.querySelector('.nop-gantt')).toBeTruthy());
     const bars = container.querySelectorAll('[data-slot="gantt-bar"]');
     expect(bars.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('renders task names in bar text', () => {
+  it('renders task names in bar text', async () => {
     const { container } = render(
       <SchemaRenderer schema={ganttSchema} schemaUrl="/gantt" env={env} formulaCompiler={formulaCompiler} />,
     );
+    await waitFor(() => expect(container.querySelector('.nop-gantt')).toBeTruthy());
     expect(container.textContent).toContain('Design API');
     expect(container.textContent).toContain('Implement API');
     expect(container.textContent).toContain('Write Tests');
   });
 
-  it('renders schema-declared column regions (start/end/duration/predecessor/text)', () => {
+  it('renders schema-declared column regions (start/end/duration/predecessor/text)', async () => {
     const { container } = render(
       <SchemaRenderer
         schema={{
@@ -85,6 +88,8 @@ describe('Gantt Schema Renderer Integration', () => {
         formulaCompiler={formulaCompiler}
       />,
     );
+    // 懒边界（FW-4）：实现组件经异步 chunk 装载，首帧 Suspense fallback。
+    await waitFor(() => expect(container.querySelector('.nop-gantt')).toBeTruthy());
     expect(container.textContent).toContain('S:2026-01-01');
     expect(container.textContent).toContain('E:2026-01-10');
     expect(container.textContent).toContain('D:');

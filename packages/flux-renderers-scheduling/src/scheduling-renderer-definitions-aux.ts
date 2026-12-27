@@ -1,13 +1,25 @@
 import type { Slot } from '@nop-chaos/flux-core';
 import { bindComponent } from '@nop-chaos/flux-react';
+import { createLazyRendererComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
-import { Calendar } from './calendar/calendar.js';
-import { BarcodeInputRenderer } from './barcode-input/barcode-input.js';
 import { BARCODE_INPUT_CAPABILITY_CONTRACTS } from './barcode-input/barcode-input-capability-contracts.js';
+import type { CalendarSchema, BarcodeInputSchema } from './schemas.js';
 import {
   barcodeInputFieldRules,
   createBarcodeInputFieldValidation,
 } from './barcode-input/barcode-input-schemas.js';
+
+// 统一延迟加载机制（flux-react createLazyRendererComponent，3d 同构）：实现组件经
+// 动态 import 落独立异步 chunk，注册路径禁止静态触达实现。capability/schemas 元数据
+// 仍同步静态（定义注册面，非实现）。
+const LazyCalendar = createLazyRendererComponent<CalendarSchema>(() =>
+  import('./calendar/calendar.js').then((m) => m.Calendar),
+  { rendererType: 'calendar' },
+);
+const LazyBarcodeInputRenderer = createLazyRendererComponent<BarcodeInputSchema>(() =>
+  import('./barcode-input/barcode-input.js').then((m) => m.BarcodeInputRenderer),
+  { rendererType: 'barcode-input' },
+);
 
 export const schedulingAuxRendererBindings: RendererBinding[] = [
   bindComponent(
@@ -269,7 +281,7 @@ export const schedulingAuxRendererBindings: RendererBinding[] = [
         },
       },
     },
-    Calendar,
+    LazyCalendar,
   ),
   bindComponent(
     {
@@ -286,6 +298,6 @@ export const schedulingAuxRendererBindings: RendererBinding[] = [
       validation: createBarcodeInputFieldValidation(),
       wrap: false,
     },
-    BarcodeInputRenderer,
+    LazyBarcodeInputRenderer,
   ),
 ];

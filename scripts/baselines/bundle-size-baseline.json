@@ -4,9 +4,10 @@
     "tolerance": 0.05,
     "tarballName": "nop-chaos-flux-0.1.0.tgz",
     "version": "0.1.0",
-    "measuredAt": "2026-12-16",
-    "measuredAtCommit": "code-health-wave-1 (uncommitted working tree)",
+    "measuredAt": "2026-12-28",
+    "measuredAtCommit": "FW-4 lazy plan (uncommitted working tree)",
     "notes": [
+      "2026-12-28 FW-4 (plan docs/plans/2026-12-28-fw4-bundle-main-entry-lazy-plan.md): mobile/scheduling families converted to createLazyRendererComponent + dynamic import (3d pattern), mobile package-entry implementation re-exports trimmed. Same-pipeline before/after (HEAD vs FW-4 working tree, pnpm build + check:flux-bundle-pack + check:bundle-size): mainEntryBytes 5,663,178 -> 5,492,825 (-170,353 B, -3.0%); jsBytes 11,720,837 -> 11,734,658 (+13,821 B lazy-wrapper/stamp overhead) and tarball 7,982,076 — both live within the 5% tolerance of the existing baselines, baselines for those two left untouched. mainEntryBytes tightened to live 5,492,825 (lowering needs no note, note kept for provenance). 10x <1 MB target NOT met: remaining main-entry mass is dominated by the other five renderer families (basic/form/form-advanced/data + editors), registered as R-round candidates (basic/form/data lazy). Scheduling manualChunk (dist/scheduling ~830KB) is now the natural landing chunk of the scheduling lazy implementations — config unchanged.",
       "2026-12-16 code-health wave 1 (plan docs/plans/2026-12-16-code-health-wave-1-plan.md Phase 5): flux-bundle build now runs the React Compiler preset (reactCompilerPreset target 19 via @rolldown/plugin-babel, parity with apps/playground/vite.config.ts) so the distributed artifact carries the auto-memoized renderer rows/ items that the perf-doc locality gates assume (audit R1: the memoization previously existed ONLY in the playground build chain). Cost: compiler memo code +8.2% jsBytes (10853794 -> 11705570) and +13.1% tarballBytes (7019181 -> 7941722, includes regenerated maps); scheduling family split into its own 'scheduling' manualChunk (823KB, static import unchanged — organizational split, main chunk relief). mainEntryBytes tightened to live 5581699 (was 5479361). Raised with dated note per gate contract (raise needs a note).",
       "tarballBytes includes package/dist/index.js.map (10,279,010 B, ~60% of the tarball). Whether source maps ship is a release-strategy decision (roadmap PH-12); dropping them would surface as a tightening hint, not a red.",
       "jsBytes = sum of every .js entry (non-.map) incl. lazy chunks (three-canvas ~1.9 MB, src-* ~1.7 MB). mainEntryBytes = package/dist/index.js only.",
@@ -16,6 +17,6 @@
   "metrics": {
     "tarballBytes": 7941722,
     "jsBytes": 11705570,
-    "mainEntryBytes": 5581699
+    "mainEntryBytes": 5492825
   }
 }

@@ -6,7 +6,9 @@ import { createSchemaRenderer, createDefaultRegistry } from '@nop-chaos/flux-rea
 import type { RendererEnv } from '@nop-chaos/flux-core';
 import { registerBasicRenderers } from '@nop-chaos/flux-renderers-basic';
 import { registerFormRenderers } from '@nop-chaos/flux-renderers-form';
-import { registerMobileRenderers, ImageViewerRenderer } from '@nop-chaos/flux-renderers-mobile';
+import { registerMobileRenderers } from '@nop-chaos/flux-renderers-mobile';
+// ImageViewerRenderer 实现不再从包入口 re-export（FW-4 lazy trim）：实现直用方走包内 relative path。
+import { ImageViewerRenderer } from '../../../../packages/flux-renderers-mobile/src/image-viewer';
 
 interface M9ImageSignatureDemoPageProps {
   onBack: () => void;

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, waitFor } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
@@ -58,40 +58,42 @@ const ganttSchema = {
 // kanban / calendar stayed fully interactive (disabled-channel-block family,
 // P2-5 disabled contract on whole interaction surfaces).
 describe('[G4-R5-视角3-02] board-class surfaces honor meta.disabled', () => {
-  function expectDisabledBoard(container: HTMLElement, slot: string) {
+  async function expectDisabledBoard(container: HTMLElement, slot: string) {
+    // 懒边界（FW-4）：实现组件经异步 chunk 装载，首帧 Suspense fallback，微任务级落 DOM。
+    await waitFor(() => expect(container.querySelector(`[data-slot="${slot}"]`)).toBeTruthy());
     const board = container.querySelector(`[data-slot="${slot}"]`) as HTMLElement | null;
-    expect(board, `board [data-slot=${slot}] must render`).toBeTruthy();
     expect(board!.hasAttribute('inert'), `${slot} must be inert`).toBe(true);
     expect(board!.getAttribute('aria-disabled')).toBe('true');
     expect(board!.getAttribute('data-disabled')).toBe('true');
   }
 
-  it('disabled kanban renders an inert board', () => {
+  it('disabled kanban renders an inert board', async () => {
     const { container } = render(
       <SchemaRenderer schema={kanbanSchema} schemaUrl="/kanban-disabled" env={env} formulaCompiler={formulaCompiler} />,
     );
-    expectDisabledBoard(container, 'kanban');
+    await expectDisabledBoard(container, 'kanban');
   });
 
-  it('disabled calendar renders an inert board', () => {
+  it('disabled calendar renders an inert board', async () => {
     const { container } = render(
       <SchemaRenderer schema={calendarSchema} schemaUrl="/calendar-disabled" env={env} formulaCompiler={formulaCompiler} />,
     );
-    expectDisabledBoard(container, 'calendar');
+    await expectDisabledBoard(container, 'calendar');
   });
 
-  it('disabled gantt renders an inert board', () => {
+  it('disabled gantt renders an inert board', async () => {
     const { container } = render(
       <SchemaRenderer schema={ganttSchema} schemaUrl="/gantt-disabled" env={env} formulaCompiler={formulaCompiler} />,
     );
-    expectDisabledBoard(container, 'gantt');
+    await expectDisabledBoard(container, 'gantt');
   });
 
-  it('enabled kanban stays interactive (no regression)', () => {
+  it('enabled kanban stays interactive (no regression)', async () => {
     const enabled = { ...kanbanSchema, disabled: false } as typeof kanbanSchema;
     const { container } = render(
       <SchemaRenderer schema={enabled} schemaUrl="/kanban-enabled" env={env} formulaCompiler={formulaCompiler} />,
     );
+    await waitFor(() => expect(container.querySelector('[data-slot="kanban"]')).toBeTruthy());
     const board = container.querySelector('[data-slot="kanban"]') as HTMLElement;
     expect(board.hasAttribute('inert')).toBe(false);
     expect(board.getAttribute('data-disabled')).toBeNull();

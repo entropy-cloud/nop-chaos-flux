@@ -106,6 +106,10 @@ describe('wheel-time-picker real form-owner write path (P1-MA4.3-003)', () => {
       ).toBe(''),
     );
 
+    // 懒边界（FW-4）：wheel-time-picker 实现经异步 chunk 装载，触发器晚于首帧落 DOM。
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="wheel-picker-trigger"]')).not.toBeNull(),
+    );
     fireEvent.click(
       document.querySelector('[data-slot="wheel-picker-trigger"]') as HTMLElement,
     );

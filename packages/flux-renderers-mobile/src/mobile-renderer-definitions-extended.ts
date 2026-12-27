@@ -1,13 +1,5 @@
 import type { RendererDefinition, Slot, SlotKey } from '@nop-chaos/flux-core';
-import { WheelPickerRenderer } from './wheel-picker.js';
-import { WheelDatePickerRenderer } from './wheel-date-picker.js';
-import { WheelTimePickerRenderer } from './wheel-time-picker.js';
-import { WheelCascaderRenderer } from './wheel-cascader.js';
-import { ImageViewerRenderer } from './image-viewer.js';
-import { IndexBarRenderer } from './index-bar.js';
-import { NumberKeyboardRenderer } from './number-keyboard.js';
-
-import { bindComponent } from '@nop-chaos/flux-react';
+import { bindComponent, createLazyRendererComponent } from '@nop-chaos/flux-react';
 import { extendedAuxRendererBindings } from './mobile-renderer-definitions-aux.js';
 import type { RendererBinding } from '@nop-chaos/flux-react';
 import type { WheelCascaderSchema } from './schemas.js';
@@ -17,6 +9,37 @@ import type { WheelPickerSchema } from './schemas.js';
 import type { ImageViewerSchema } from './schemas.js';
 import type { IndexBarSchema } from './schemas.js';
 import type { NumberKeyboardSchema } from './schemas.js';
+
+// 统一延迟加载机制（flux-react createLazyRendererComponent，3d 同构）：实现组件经
+// 动态 import 落独立异步 chunk，注册路径禁止静态触达实现。
+const LazyNumberKeyboardRenderer = createLazyRendererComponent<NumberKeyboardSchema>(() =>
+  import('./number-keyboard.js').then((m) => m.NumberKeyboardRenderer),
+  { rendererType: 'number-keyboard' },
+);
+const LazyIndexBarRenderer = createLazyRendererComponent<IndexBarSchema>(() =>
+  import('./index-bar.js').then((m) => m.IndexBarRenderer),
+  { rendererType: 'index-bar' },
+);
+const LazyImageViewerRenderer = createLazyRendererComponent<ImageViewerSchema>(() =>
+  import('./image-viewer.js').then((m) => m.ImageViewerRenderer),
+  { rendererType: 'image-viewer' },
+);
+const LazyWheelPickerRenderer = createLazyRendererComponent<WheelPickerSchema>(() =>
+  import('./wheel-picker.js').then((m) => m.WheelPickerRenderer),
+  { rendererType: 'wheel-picker' },
+);
+const LazyWheelDatePickerRenderer = createLazyRendererComponent<WheelDatePickerSchema>(() =>
+  import('./wheel-date-picker.js').then((m) => m.WheelDatePickerRenderer),
+  { rendererType: 'wheel-date-picker' },
+);
+const LazyWheelTimePickerRenderer = createLazyRendererComponent<WheelTimePickerSchema>(() =>
+  import('./wheel-time-picker.js').then((m) => m.WheelTimePickerRenderer),
+  { rendererType: 'wheel-time-picker' },
+);
+const LazyWheelCascaderRenderer = createLazyRendererComponent<WheelCascaderSchema>(() =>
+  import('./wheel-cascader.js').then((m) => m.WheelCascaderRenderer),
+  { rendererType: 'wheel-cascader' },
+);
 /**
  * M7 wheel family + M8 bottom-panel renderer definitions (plan 665/666).
  * Split out of mobile-renderer-definitions.ts to stay under the file-size
@@ -116,7 +139,7 @@ export const extendedMobileRendererBindings: RendererBinding[] = [
         },
       },
     },
-    NumberKeyboardRenderer,
+    LazyNumberKeyboardRenderer,
   ),
   bindComponent(
     {
@@ -166,7 +189,7 @@ export const extendedMobileRendererBindings: RendererBinding[] = [
         },
       },
     },
-    IndexBarRenderer,
+    LazyIndexBarRenderer,
   ),
   bindComponent(
     {
@@ -236,7 +259,7 @@ export const extendedMobileRendererBindings: RendererBinding[] = [
         },
       },
     },
-    ImageViewerRenderer,
+    LazyImageViewerRenderer,
   ),
   bindComponent(
     {
@@ -319,7 +342,7 @@ export const extendedMobileRendererBindings: RendererBinding[] = [
         },
       },
     },
-    WheelPickerRenderer,
+    LazyWheelPickerRenderer,
   ),
   bindComponent(
     {
@@ -407,7 +430,7 @@ export const extendedMobileRendererBindings: RendererBinding[] = [
         },
       },
     },
-    WheelDatePickerRenderer,
+    LazyWheelDatePickerRenderer,
   ),
   bindComponent(
     {
@@ -490,7 +513,7 @@ export const extendedMobileRendererBindings: RendererBinding[] = [
         },
       },
     },
-    WheelTimePickerRenderer,
+    LazyWheelTimePickerRenderer,
   ),
   bindComponent(
     {
@@ -573,7 +596,7 @@ export const extendedMobileRendererBindings: RendererBinding[] = [
         },
       },
     },
-    WheelCascaderRenderer,
+    LazyWheelCascaderRenderer,
   ),
 ];
 

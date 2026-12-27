@@ -3,6 +3,7 @@ export {
   installBindings,
   resolveRendererComponent,
   toRendererBindings,
+  stampRendererRootElement,
 } from './renderer-binding.js';
 export type { RendererBindingInput } from './renderer-binding.js';
 export type {

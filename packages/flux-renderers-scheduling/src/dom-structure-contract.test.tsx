@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, waitFor } from '@testing-library/react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createSchemaRenderer, toRendererBindings } from '@nop-chaos/flux-react';
 import { assertRendererRootAnchors } from '@nop-chaos/flux-react/test-support';
@@ -43,7 +43,7 @@ function renderSchema(schema: Record<string, unknown>) {
 }
 
 describe('scheduling dom-structure contract (canvas a11y + root anchors, plan 535)', () => {
-  it('gantt canvas root: role=application + i18n aria-label + anchor triple; layout layer no duplicate root class', () => {
+  it('gantt canvas root: role=application + i18n aria-label + anchor triple; layout layer no duplicate root class', async () => {
     const { container } = renderSchema({
       type: 'gantt',
       tasks: [
@@ -52,8 +52,9 @@ describe('scheduling dom-structure contract (canvas a11y + root anchors, plan 53
       ],
       links: [{ id: 'l1', source: 't1', target: 't2', type: 'finish_to_start' }],
     });
+    // 懒边界（FW-4）：实现组件经异步 chunk 装载，首帧 Suspense fallback。
+    await waitFor(() => expect(container.querySelector('[data-slot="gantt"]')?.getAttribute('data-renderer')).toBe('gantt'));
     const root = container.querySelector('[data-slot="gantt"]')!;
-    expect(root).toBeTruthy();
     // D6 断言：gantt 的画布语义由既有键盘 a11y 层以命令式落
     // （use-gantt-keyboard.ts:139-142：role=grid + tabindex + chartLabel——
     // 表格语义比 application 更精确），命令式层晚于 JSX 提交，二者不双写。
@@ -65,7 +66,7 @@ describe('scheduling dom-structure contract (canvas a11y + root anchors, plan 53
     expect(container.querySelector('[data-slot="gantt-layout"]')).toBeTruthy();
   });
 
-  it('kanban canvas root: role=application + i18n aria-label + anchor triple', () => {
+  it('kanban canvas root: role=application + i18n aria-label + anchor triple', async () => {
     const { container } = renderSchema(
       {
         type: 'kanban',
@@ -84,14 +85,14 @@ describe('scheduling dom-structure contract (canvas a11y + root anchors, plan 53
         },
       },
     );
+    await waitFor(() => expect(container.querySelector('[data-slot="kanban"]')?.getAttribute('data-renderer')).toBe('kanban'));
     const root = container.querySelector('[data-slot="kanban"]')!;
-    expect(root).toBeTruthy();
     expect(root.getAttribute('role')).toBe('application');
     expect(root.getAttribute('aria-label') || '').not.toBe('');
     assertRendererRootAnchors(root, { type: 'kanban' });
   });
 
-  it('calendar canvas root: role=application + i18n aria-label + anchor triple', () => {
+  it('calendar canvas root: role=application + i18n aria-label + anchor triple', async () => {
     const { container } = renderSchema(
       {
         type: 'calendar',
@@ -103,8 +104,8 @@ describe('scheduling dom-structure contract (canvas a11y + root anchors, plan 53
         resources: [{ id: 'r1', title: 'Team A' }],
       },
     );
+    await waitFor(() => expect(container.querySelector('[data-slot="calendar"]')?.getAttribute('data-renderer')).toBe('calendar'));
     const root = container.querySelector('[data-slot="calendar"]')!;
-    expect(root).toBeTruthy();
     expect(root.getAttribute('role')).toBe('application');
     expect(root.getAttribute('aria-label') || '').not.toBe('');
     assertRendererRootAnchors(root, { type: 'calendar' });

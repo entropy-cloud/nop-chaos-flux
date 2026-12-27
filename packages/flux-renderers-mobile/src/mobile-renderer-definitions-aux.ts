@@ -1,10 +1,23 @@
 import type { Slot, SlotKey } from '@nop-chaos/flux-core';
 import type { ActionSheetSchema, FloatingBubbleSchema, FloatingPanelSchema } from './schemas.js';
 import { bindComponent } from '@nop-chaos/flux-react';
+import { createLazyRendererComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
-import { ActionSheetRenderer } from './action-sheet.js';
-import { FloatingBubbleRenderer } from './floating-bubble.js';
-import { FloatingPanelRenderer } from './floating-panel.js';
+
+// 统一延迟加载机制（flux-react createLazyRendererComponent，3d 同构）：实现组件经
+// 动态 import 落独立异步 chunk，注册路径禁止静态触达实现。
+const LazyFloatingPanelRenderer = createLazyRendererComponent<FloatingPanelSchema>(() =>
+  import('./floating-panel.js').then((m) => m.FloatingPanelRenderer),
+  { rendererType: 'floating-panel' },
+);
+const LazyFloatingBubbleRenderer = createLazyRendererComponent<FloatingBubbleSchema>(() =>
+  import('./floating-bubble.js').then((m) => m.FloatingBubbleRenderer),
+  { rendererType: 'floating-bubble' },
+);
+const LazyActionSheetRenderer = createLazyRendererComponent<ActionSheetSchema>(() =>
+  import('./action-sheet.js').then((m) => m.ActionSheetRenderer),
+  { rendererType: 'action-sheet' },
+);
 
 /**
  * Extended mobile-package tail definitions (floating-panel / floating-bubble /
@@ -64,7 +77,7 @@ export const extendedAuxRendererBindings: RendererBinding[] = [
         },
       },
     },
-    FloatingPanelRenderer,
+    LazyFloatingPanelRenderer,
   ),
   bindComponent(
     {
@@ -125,7 +138,7 @@ export const extendedAuxRendererBindings: RendererBinding[] = [
         },
       },
     },
-    FloatingBubbleRenderer,
+    LazyFloatingBubbleRenderer,
   ),
   bindComponent(
     {
@@ -217,6 +230,6 @@ export const extendedAuxRendererBindings: RendererBinding[] = [
         },
       },
     },
-    ActionSheetRenderer,
+    LazyActionSheetRenderer,
   ),
 ];

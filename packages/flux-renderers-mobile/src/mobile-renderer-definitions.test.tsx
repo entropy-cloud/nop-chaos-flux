@@ -1,6 +1,6 @@
 import { resolveRendererEventContracts, resolveExplicitFieldRules } from '@nop-chaos/flux-core';
 import type { RendererDefinition } from '@nop-chaos/flux-core';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mobileRendererBindings, mobileRendererDefinitions } from './mobile-renderer-definitions.js';
 import { createMockRendererProps } from './test-support.js';
@@ -50,7 +50,7 @@ describe('mobileRendererDefinitions', () => {
     expect(regionKeys).toEqual(['body', 'left', 'right']);
   });
 
-  it('countdown definition wires CountdownRenderer component', () => {
+  it('countdown definition wires CountdownRenderer component', async () => {
     const countdown = mobileRendererDefinitions.find((d) => d.type === 'countdown');
     expect(countdown?.category).toBe('content');
     const props = createMockRendererProps<CountdownSchema>({
@@ -59,10 +59,11 @@ describe('mobileRendererDefinitions', () => {
     });
     const Comp = mobileRendererBindings.find((b) => b.definition.type === 'countdown')?.component as React.ComponentType<typeof props>;
     const view = render(<Comp {...props} />);
-    expect(view.container.querySelector('[data-slot="countdown"]')).toBeTruthy();
+    // 懒边界（FW-4）：首帧 Suspense fallback，实现 chunk 微任务级装载后落 DOM。
+    await waitFor(() => expect(view.container.querySelector('[data-slot="countdown"]')).toBeTruthy());
   });
 
-  it('notice-bar definition wires NoticeBarRenderer component', () => {
+  it('notice-bar definition wires NoticeBarRenderer component', async () => {
     const noticeBar = mobileRendererDefinitions.find((d) => d.type === 'notice-bar');
     expect(noticeBar?.category).toBe('content');
     const props = createMockRendererProps<NoticeBarSchema>({
@@ -71,8 +72,11 @@ describe('mobileRendererDefinitions', () => {
     });
     const Comp = mobileRendererBindings.find((b) => b.definition.type === 'notice-bar')?.component as React.ComponentType<typeof props>;
     const view = render(<Comp {...props} />);
-    expect(view.container.querySelector('[data-slot="notice-bar"]')?.getAttribute('data-variant')).toBe(
-      'info',
+    // 懒边界（FW-4）：首帧 Suspense fallback，实现 chunk 微任务级装载后落 DOM。
+    await waitFor(() =>
+      expect(view.container.querySelector('[data-slot="notice-bar"]')?.getAttribute('data-variant')).toBe(
+        'info',
+      ),
     );
   });
 

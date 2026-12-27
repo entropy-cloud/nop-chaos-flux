@@ -27,23 +27,9 @@ export type {
   NoticeBarVariant,
 } from './schemas.js';
 
-export { PullRefreshRenderer } from './pull-refresh.js';
-export { InfiniteScrollRenderer } from './infinite-scroll.js';
-export { SwipeCellRenderer } from './swipe-cell.js';
-export { CountdownRenderer } from './countdown.js';
-export { NoticeBarRenderer } from './notice-bar.js';
-
-export { WheelPickerRenderer } from './wheel-picker.js';
-export { WheelDatePickerRenderer } from './wheel-date-picker.js';
-export { WheelTimePickerRenderer } from './wheel-time-picker.js';
-export { WheelCascaderRenderer } from './wheel-cascader.js';
-export { FloatingPanelRenderer } from './floating-panel.js';
-export { FloatingBubbleRenderer } from './floating-bubble.js';
-export { ActionSheetRenderer } from './action-sheet.js';
-export { ImageViewerRenderer } from './image-viewer.js';
-export { IndexBarRenderer } from './index-bar.js';
-export { NumberKeyboardRenderer } from './number-keyboard.js';
-export { PickerViewRenderer } from './picker-view.js';
+// 统一延迟加载：实现组件只能经 mobile-renderer-definitions*.ts 的异步 chunk 触达；
+// 包入口不再静态再导出 *Renderer 实现（3d 包「heavy re-exports trimmed」先例），
+// 宿主运行时只需 registerMobileRenderers；实现直用方走包内 relative path。
 
 export { mobileRendererDefinitions, mobileRendererBindings } from './mobile-renderer-definitions.js';
 export type { MobileRendererSchema } from './mobile-renderer-definitions.js';

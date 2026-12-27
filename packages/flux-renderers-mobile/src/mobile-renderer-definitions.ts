@@ -15,15 +15,36 @@ import type {
   WheelPickerSchema,
   WheelTimePickerSchema,
 } from './schemas.js';
-import { CountdownRenderer } from './countdown.js';
-import { InfiniteScrollRenderer } from './infinite-scroll.js';
-import { NoticeBarRenderer } from './notice-bar.js';
-import { PickerViewRenderer } from './picker-view.js';
-import { PullRefreshRenderer } from './pull-refresh.js';
-import { SwipeCellRenderer } from './swipe-cell.js';
-
-import { bindComponent } from '@nop-chaos/flux-react';
+import { bindComponent, createLazyRendererComponent } from '@nop-chaos/flux-react';
 import type { RendererBinding } from '@nop-chaos/flux-react';
+
+// 统一延迟加载机制（flux-react createLazyRendererComponent，3d renderer-definitions
+// 同构）：renderer-definitions 是宿主注册路径，定义元数据同步注册，实现组件经动态
+// import 落独立异步 chunk，禁止静态触达。
+const LazyPullRefreshRenderer = createLazyRendererComponent<PullRefreshSchema>(() =>
+  import('./pull-refresh.js').then((m) => m.PullRefreshRenderer),
+  { rendererType: 'pull-refresh' },
+);
+const LazyInfiniteScrollRenderer = createLazyRendererComponent<InfiniteScrollSchema>(() =>
+  import('./infinite-scroll.js').then((m) => m.InfiniteScrollRenderer),
+  { rendererType: 'infinite-scroll' },
+);
+const LazySwipeCellRenderer = createLazyRendererComponent<SwipeCellSchema>(() =>
+  import('./swipe-cell.js').then((m) => m.SwipeCellRenderer),
+  { rendererType: 'swipe-cell' },
+);
+const LazyCountdownRenderer = createLazyRendererComponent<CountdownSchema>(() =>
+  import('./countdown.js').then((m) => m.CountdownRenderer),
+  { rendererType: 'countdown' },
+);
+const LazyPickerViewRenderer = createLazyRendererComponent<PickerViewSchema>(() =>
+  import('./picker-view.js').then((m) => m.PickerViewRenderer),
+  { rendererType: 'picker-view' },
+);
+const LazyNoticeBarRenderer = createLazyRendererComponent<NoticeBarSchema>(() =>
+  import('./notice-bar.js').then((m) => m.NoticeBarRenderer),
+  { rendererType: 'notice-bar' },
+);
 export const mobileRendererBindings: RendererBinding[] = [
   ...extendedMobileRendererBindings,
   bindComponent(
@@ -114,7 +135,7 @@ export const mobileRendererBindings: RendererBinding[] = [
         },
       },
     },
-    PullRefreshRenderer,
+    LazyPullRefreshRenderer,
   ),
   bindComponent(
     {
@@ -200,7 +221,7 @@ export const mobileRendererBindings: RendererBinding[] = [
         },
       },
     },
-    InfiniteScrollRenderer,
+    LazyInfiniteScrollRenderer,
   ),
   bindComponent(
     {
@@ -309,7 +330,7 @@ export const mobileRendererBindings: RendererBinding[] = [
         },
       },
     },
-    SwipeCellRenderer,
+    LazySwipeCellRenderer,
   ),
   bindComponent(
     {
@@ -381,7 +402,7 @@ export const mobileRendererBindings: RendererBinding[] = [
         },
       } satisfies Record<SlotKey<CountdownSchema>, Slot>,
     },
-    CountdownRenderer,
+    LazyCountdownRenderer,
   ),
   bindComponent(
     {
@@ -442,7 +463,7 @@ export const mobileRendererBindings: RendererBinding[] = [
         },
       },
     },
-    PickerViewRenderer,
+    LazyPickerViewRenderer,
   ),
   bindComponent(
     {
@@ -526,7 +547,7 @@ export const mobileRendererBindings: RendererBinding[] = [
         },
       } satisfies Record<SlotKey<NoticeBarSchema>, Slot>,
     },
-    NoticeBarRenderer,
+    LazyNoticeBarRenderer,
   ),
 ];
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@nop-chaos/ui';
-import { NumberKeyboardRenderer } from '@nop-chaos/flux-renderers-mobile';
+// NumberKeyboardRenderer 实现不再从包入口 re-export（FW-4 lazy trim）：实现直用方走包内 relative path。
+import { NumberKeyboardRenderer } from '../../../../packages/flux-renderers-mobile/src/number-keyboard';
 
 interface M11NumberKeyboardDemoPageProps {
   onBack: () => void;

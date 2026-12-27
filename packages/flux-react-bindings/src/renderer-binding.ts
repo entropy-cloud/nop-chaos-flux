@@ -32,8 +32,15 @@ function isContextProviderElement(output: React.ReactElement): boolean {
   );
 }
 
-/** Drill through context Provider chains to the host element, then stamp. */
-function stampRenderedRoot(
+/**
+ * Drill through context Provider chains to the host element, then stamp.
+ * Exported (as stampRendererRootElement) for the flux-react lazy-renderer
+ * mechanism: a lazy renderer's output root only exists after the dynamic
+ * chunk resolves, so the resolve-time clone-stamp on the Suspense boundary
+ * cannot reach it — the post-load wrapper stamps at render time of the
+ * resolved implementation component (FW-4 lazy plan).
+ */
+export function stampRendererRootElement(
   output: React.ReactElement | null,
   rendererType: string,
 ): React.ReactElement | null {
@@ -49,7 +56,7 @@ function stampRenderedRoot(
   if (isContextProviderElement(output)) {
     const children = (output.props as Record<string, unknown>).children;
     if (!React.isValidElement(children)) return output;
-    const stampedChildren = stampRenderedRoot(children, rendererType);
+    const stampedChildren = stampRendererRootElement(children, rendererType);
     if (stampedChildren === children) return output;
     return React.cloneElement(output as React.ReactElement<Record<string, unknown>>, {
       children: stampedChildren,
@@ -72,7 +79,7 @@ function stampRenderedRoot(
   );
   const renderEl = props.render;
   if (React.isValidElement(renderEl)) {
-    const stamped = stampRenderedRoot(renderEl, rendererType);
+    const stamped = stampRendererRootElement(renderEl, rendererType);
     if (stamped !== renderEl) {
       result = React.cloneElement(result as React.ReactElement<Record<string, unknown>>, {
         render: stamped,
@@ -88,7 +95,7 @@ function stampRenderedRoot(
       : undefined;
   if (firstChild && React.isValidElement((firstChild.props as Record<string, unknown>).render)) {
     const childProps = firstChild.props as Record<string, unknown>;
-    const stampedRender = stampRenderedRoot(
+    const stampedRender = stampRendererRootElement(
       childProps.render as React.ReactElement,
       rendererType,
     );
@@ -190,7 +197,7 @@ export function resolveRendererComponent(
     const rendererType: string = definition.type;
     const component = binding.component;
     stamped = (props) =>
-      stampRenderedRoot(
+      stampRendererRootElement(
         invokeRendererComponent(component, props as unknown as Record<string, unknown>),
         rendererType,
       );

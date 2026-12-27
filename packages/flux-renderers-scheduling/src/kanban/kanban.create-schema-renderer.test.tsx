@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { schedulingRendererBindings } from '../scheduling-renderer-definitions.js';
 import React from 'react';
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { createSchemaRenderer } from '@nop-chaos/flux-react';
 import { createFormulaCompiler } from '@nop-chaos/flux-formula';
 import type { RendererEnv } from '@nop-chaos/flux-core';
@@ -66,35 +66,39 @@ const kanbanSchema = {
 };
 
 describe('Kanban Schema Renderer Integration', () => {
-  it('renders kanban board via SchemaRenderer', () => {
+  it('renders kanban board via SchemaRenderer', async () => {
     const { container } = render(
       <SchemaRenderer schema={kanbanSchema} schemaUrl="/kanban" env={env} formulaCompiler={formulaCompiler} />,
     );
-    expect(container.querySelector('[data-slot="kanban"]')).toBeTruthy();
+    // 懒边界（FW-4）：实现组件经异步 chunk 装载，首帧 Suspense fallback。
+    await waitFor(() => expect(container.querySelector('[data-slot="kanban"]')).toBeTruthy());
   });
 
-  it('renders expected number of columns', () => {
+  it('renders expected number of columns', async () => {
     const { container } = render(
       <SchemaRenderer schema={kanbanSchema} schemaUrl="/kanban" env={env} formulaCompiler={formulaCompiler} />,
     );
+    await waitFor(() => expect(container.querySelector('[data-slot="kanban"]')).toBeTruthy());
     const columns = container.querySelectorAll('[data-slot="kanban-column"]');
     expect(columns.length).toBe(3);
   });
 
-  it('renders correct card counts on columns', () => {
+  it('renders correct card counts on columns', async () => {
     const { container } = render(
       <SchemaRenderer schema={kanbanSchema} schemaUrl="/kanban" env={env} formulaCompiler={formulaCompiler} />,
     );
+    await waitFor(() => expect(container.querySelector('[data-slot="kanban"]')).toBeTruthy());
     const columns = container.querySelectorAll('[data-slot="kanban-column"]');
     expect(columns[0].getAttribute('data-card-count')).toBe('3');
     expect(columns[1].getAttribute('data-card-count')).toBe('2');
     expect(columns[2].getAttribute('data-card-count')).toBe('1');
   });
 
-  it('renders column titles', () => {
+  it('renders column titles', async () => {
     const { container } = render(
       <SchemaRenderer schema={kanbanSchema} schemaUrl="/kanban" env={env} formulaCompiler={formulaCompiler} />,
     );
+    await waitFor(() => expect(container.querySelector('[data-slot="kanban"]')).toBeTruthy());
     expect(container.textContent).toContain('Backlog');
     expect(container.textContent).toContain('In Progress');
     expect(container.textContent).toContain('Done');
