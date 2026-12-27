@@ -9,7 +9,7 @@ export interface SpecDiscoveryArgs {
 
 export function collectSpecFiles(args: SpecDiscoveryArgs): string[] {
   const specArg = args.spec;
-  if (specArg) {
+  if (specArg && specArg.length) {
     const list = Array.isArray(specArg) ? specArg : [specArg];
     const resolved = list.map((p) => path.resolve(p));
     // Dedupe while keeping first-seen order; sort like --dir mode for stable
