@@ -29,6 +29,7 @@ import { createPerformanceSchema } from './performance-table/schema.js';
 import { useConvergenceProfiler } from './performance-table/convergence-profile-install.js';
 import { recordM5CommitSample } from './performance-table/m5-bench.js';
 import { useM5BenchProfiler } from './performance-table/m5-bench-install.js';
+import { recordFw9CommitSample, useFw9CommitSampleBridge } from './performance-table/fw9-commit-profile-install.js';
 
 const TABLE_TARGET_ROW_INDEX = 24;
 const TABLE_PREV_SIBLING_ROW_INDEX = 23;
@@ -60,6 +61,7 @@ export function PerformanceTablePage({
   const diagnosticsStoreRef = useRef(createPerformanceDiagnosticsStore());
   useConvergenceProfiler(metricsRef);
   useM5BenchProfiler(metricsRef);
+  useFw9CommitSampleBridge();
 
   const initialRows = useMemo(() => createRows(1000), []);
   const initialLineItems = useMemo(() => createLineItems(12), []);
@@ -180,9 +182,11 @@ export function PerformanceTablePage({
     [diagnosticsEnabled, initialLineItems, initialRows, lineItems, perfRows],
   );
 
-  const handleProfilerCommit = useCallback((actualDuration: number) => {
+  const handleProfilerCommit = useCallback((actualDuration: number, phase: 'mount' | 'update' | 'nested-update') => {
     if (import.meta.env.DEV) {
       recordM5CommitSample(actualDuration);
+      // FW-9: forward the Profiler sample into the diag:commit channel (P8 caliber stamped by the channel)
+      recordFw9CommitSample(actualDuration, phase);
     }
     setMetrics((current) => {
       const next = recordProfilerCommit(current, actualDuration, Date.now());

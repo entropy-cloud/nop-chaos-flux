@@ -2,6 +2,9 @@ import { buildWhyReport, type WhyReport } from './why-report.js';
 import type { NopDebugEventKind } from './types.js';
 import type { DependencyGraph } from './dependency-graph.js';
 import type { ForestSnapshotCollector } from './snapshot-repository.js';
+import { resolveKernelProfileFromRuntime } from './kernel-perf-source.js';
+import { getCommitSamples } from './capture/commit-sample-channel.js';
+import { buildCommitProfileSection } from './commit-profile.js';
 
 interface RuntimeLike {
   getReactionDebugSnapshot?(): {
@@ -68,6 +71,18 @@ export function createWhyBridge(deps: WhyBridgeDeps) {
             }));
         },
         screenshot: (options) => deps.captureEvidence(options),
+        getCommitProfile: () => {
+          const samples = getCommitSamples();
+          if (!samples) {
+            return undefined;
+          }
+          const kernel = resolveKernelProfileFromRuntime(deps.getRuntime());
+          return buildCommitProfileSection({
+            samples,
+            kernelTimeline: kernel?.kernel.__kernelWriteTimeline__?.(),
+            kernelFanout: kernel?.kernel.__fanoutStats__?.(),
+          });
+        },
       });
       if (report.screenshotTag) {
         deps

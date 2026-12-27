@@ -11,6 +11,7 @@ import { buildAiRepairInput as buildAiRepairInputBase } from './ai-repair-input.
 import { CaptureError } from './capture/screenshot.js';
 import type { CdpChannelHook } from './capture/cdp-channel.js';
 import { redactData, type NormalizedRedactionOptions } from './redaction.js';
+import { getCommitSamples, type CommitSample } from './capture/commit-sample-channel.js';
 
 interface SessionBridgeDeps {
   sessionId: string;
@@ -30,6 +31,13 @@ interface SessionBridgeDeps {
    * the explicit "disabled" marker instead.
    */
   getKernelPerf?: () => KernelPerfDiagnosticsInput | undefined;
+  /**
+   * FW-9: commit-sample provider, or undefined while the commit sample
+   * bridge was never installed (the bundle's commitProfile section then
+   * reports the explicit disabled marker). Defaults to the module-level
+   * `diag:commit` channel singleton.
+   */
+  getCommitSamples?: () => CommitSample[] | undefined;
 }
 
 export function createSessionBridge(deps: SessionBridgeDeps) {
@@ -83,6 +91,7 @@ export function createSessionBridge(deps: SessionBridgeDeps) {
     async collectDiagnosticBundle(session: DevSession): Promise<unknown> {
       const cdpHook = deps.getCdpChannel?.() ?? null;
       const kernelPerf = deps.getKernelPerf?.();
+      const commitSamples = deps.getCommitSamples?.() ?? getCommitSamples();
       const bundle = await collectBundleBase({
         sessionId: deps.sessionId,
         store: deps.store,
@@ -92,6 +101,7 @@ export function createSessionBridge(deps: SessionBridgeDeps) {
         redact: (value) => redactData(value, deps.redaction),
         ...(cdpHook ? { cdpCapture: cdpHook } : {}),
         ...(kernelPerf ? { kernelPerf } : {}),
+        ...(commitSamples ? { commitSamples } : {}),
       });
       deps.diagnosticUpload?.();
       return bundle;

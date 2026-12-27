@@ -11,7 +11,7 @@ interface EvidenceLink {
 }
 
 interface WhyReportPart {
-  category: 'meta' | 'props' | 'notRendered' | 'reaction' | 'data';
+  category: 'meta' | 'props' | 'notRendered' | 'reaction' | 'data' | 'commit';
   verdict: string;
   confidence: 'high' | 'medium' | 'low';
   limitations?: string[];
@@ -35,6 +35,11 @@ export interface WhyReportDeps {
   collector: Pick<ForestSnapshotCollector, 'getLatest' | 'getRing'> | null;
   listReactions(cidScopeId?: string): Array<{ id: string; scopeId: string; when?: string; watch?: unknown; dependencies?: readonly string[]; disposed: boolean; fireCount: number }>;
   screenshot?(options: { tag: string; fresh: boolean }): Promise<unknown>;
+  /**
+   * FW-9: commit-profile input (commit samples × kernel timeline alignment).
+   * Absent / sample-less → the commit category stays absent (no fabrication).
+   */
+  getCommitProfile?: () => { commits?: ReadonlyArray<{ commitId: string; attribution: { kind: string; revision?: number; paths?: readonly string[]; fanoutHits?: number; cascadeCommitCount?: number; reason?: string }; actualDurationMs: number }> } | undefined;
 }
 
 function readMetaValue(inspect: NopComponentInspectResult | undefined, field: 'visible' | 'disabled'): { value: unknown; source: string } {
@@ -107,6 +112,35 @@ function collectDataPart(deps: WhyReportDeps, cid: number, inspect: NopComponent
   };
 }
 
+/** FW-9: commit category — attribute the most recent aligned commit for "why this commit / why re-render". */
+function collectCommitPart(deps: WhyReportDeps): WhyReportPart | null {
+  const profile = deps.getCommitProfile?.();
+  const commits = profile?.commits ?? [];
+  if (commits.length === 0) return null;
+  const last = commits.at(-1)!;
+  const attribution = last.attribution;
+  if (attribution.kind === 'direct-write') {
+    return {
+      category: 'commit',
+      verdict: `最近 commit ${last.commitId}（${last.actualDurationMs.toFixed(1)}ms，commit 渲染耗时）由 kernel 写 revision ${attribution.revision} 直接触发：paths [${attribution.paths?.join(', ')}]，扇出命中 ${attribution.fanoutHits ?? 0}`,
+      confidence: 'medium',
+    };
+  }
+  if (attribution.kind === 'cascade') {
+    return {
+      category: 'commit',
+      verdict: `最近 commit ${last.commitId}（${last.actualDurationMs.toFixed(1)}ms，commit 渲染耗时）为级联：kernel 写 revision ${attribution.revision} 的 paths [${attribution.paths?.join(', ')}]（扇出命中 ${attribution.fanoutHits ?? 0}）引发 ${attribution.cascadeCommitCount} 次 commit`,
+      confidence: 'medium',
+    };
+  }
+  return {
+    category: 'commit',
+    verdict: `最近 commit ${last.commitId} 无法归因到 kernel 写入（${attribution.reason}）`,
+    confidence: 'low',
+    limitations: ['unattributed — honest degradation, no guessed attribution'],
+  };
+}
+
 export function buildWhyReport(cid: number, deps: WhyReportDeps): WhyReport {
   const inspect = deps.inspectByCid(cid);
   const parts: WhyReportPart[] = [];
@@ -153,6 +187,12 @@ export function buildWhyReport(cid: number, deps: WhyReportDeps): WhyReport {
     parts.push(data);
     const epochMatch = data.verdict.match(/epoch (\d+)/);
     if (epochMatch) evidence.push({ type: 'epoch', target: epochMatch[1]!, label: '首写快照' });
+  }
+
+  const commit = collectCommitPart(deps);
+  if (commit) {
+    parts.push(commit);
+    evidence.push({ type: 'cid', target: String(cid), label: 'commit profile 对齐（diag:commit × kernel 时间线）' });
   }
 
   const verdict =

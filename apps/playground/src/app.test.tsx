@@ -143,6 +143,9 @@ vi.mock('@nop-chaos/nop-debugger', () => ({
     plugin: {},
     onActionError: () => undefined,
   }),
+  // FW-9 diag:commit channel (page-level DEV install forwards Profiler samples)
+  installCommitSampleBridge: () => () => undefined,
+  recordCommitSample: () => null,
 }));
 
 vi.mock('@nop-chaos/flow-designer-renderers', () => ({

@@ -40,6 +40,32 @@ export function isKernelFormulaEvalCountersEnabled(): boolean {
   return formulaEvalCountersEnabled;
 }
 
+/** FW-9: explicit per-write timeline ring capacity.
+ *
+ * Rationale: FW-7 profiling measured ~81 commits per keystroke burst on the
+ * performance-table page; 256 slots keep ~3 such bursts of interleaved
+ * cascade writes per kernel instance (~seconds of coverage at the observed
+ * ~30ms/commit) as a small fixed array. Overflow drops the OLDEST entry and
+ * reports the drop via `dropped` — honest degradation, never silent loss.
+ */
+export const KERNEL_WRITE_TIMELINE_CAPACITY = 256;
+
+/** FW-9: one per-flush write record (revision-ordered, instance-cohesive). */
+interface KernelWriteTimelineEntry {
+  revision: number;
+  paths: readonly string[];
+  notifiedCount: number;
+  timestamp: number;
+}
+
+interface KernelWriteTimelineSnapshot {
+  capacity: number;
+  /** Number of oldest entries overwritten after the ring filled (honest degradation marker). */
+  dropped: number;
+  degraded: boolean;
+  entries: readonly KernelWriteTimelineEntry[];
+}
+
 interface FanoutPathStat {
   path: string;
   flushes: number;
@@ -81,6 +107,11 @@ export function createKernelDiagnosticsFacility(context: KernelDiagnosticsContex
   // the gate is off. Counts are instance-cohesive; the gate is module-level
   // (one explicit test/diagnostic switch by design).
   const formulaEvalCounts = new Map<number, number>();
+  // FW-9 per-write timeline: pushed inside the SAME recordFlush bypass (no
+  // second instrumentation point). Pure bypass — never touches candidate
+  // collection or notification sets (red line 3).
+  const writeTimeline: KernelWriteTimelineEntry[] = [];
+  let writeTimelineDropped = 0;
 
   return {
     recordFormulaEval(nodeId: number): void {
@@ -101,6 +132,16 @@ export function createKernelDiagnosticsFacility(context: KernelDiagnosticsContex
         stat.candidates += candidateCount;
         stat.rechecks += rechecks;
         stat.hits += hits;
+      }
+      writeTimeline.push({
+        revision: change.revision ?? 0,
+        paths: [...change.paths],
+        notifiedCount: hits,
+        timestamp: Date.now(),
+      });
+      if (writeTimeline.length > KERNEL_WRITE_TIMELINE_CAPACITY) {
+        writeTimeline.shift();
+        writeTimelineDropped += 1;
       }
     },
     attach(kernel: object): void {
@@ -157,6 +198,16 @@ export function createKernelDiagnosticsFacility(context: KernelDiagnosticsContex
           }
           return { graphTrack, degraded: !graphTrack, edges };
         },
+        enumerable: false,
+      });
+
+      Object.defineProperty(kernel, '__kernelWriteTimeline__', {
+        value: (): KernelWriteTimelineSnapshot => ({
+          capacity: KERNEL_WRITE_TIMELINE_CAPACITY,
+          dropped: writeTimelineDropped,
+          degraded: writeTimelineDropped > 0,
+          entries: [...writeTimeline],
+        }),
         enumerable: false,
       });
 

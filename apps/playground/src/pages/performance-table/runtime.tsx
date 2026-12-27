@@ -228,7 +228,7 @@ export interface PerformanceSchemaStageProps {
   data: Record<string, unknown>;
   env: RendererEnv;
   actionScope?: Parameters<typeof SchemaRenderer>[0]['actionScope'];
-  onProfilerCommit: (actualDuration: number) => void;
+  onProfilerCommit: (actualDuration: number, phase: 'mount' | 'update' | 'nested-update') => void;
   debuggerController?: NopDebuggerController;
   diagnosticsEnabled: boolean;
 }
@@ -245,10 +245,10 @@ export const PerformanceSchemaStage = memo(function PerformanceSchemaStage({
 }: PerformanceSchemaStageProps) {
   const handleProfilerRender = (
     _id: string,
-    _phase: 'mount' | 'update' | 'nested-update',
+    phase: 'mount' | 'update' | 'nested-update',
     actualDuration: number,
   ) => {
-    onProfilerCommit(actualDuration);
+    onProfilerCommit(actualDuration, phase);
   };
 
   const decoratedEnv =

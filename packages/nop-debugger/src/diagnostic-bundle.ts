@@ -3,6 +3,8 @@ import type { DiagnosticBundle, NopDebugEvent } from './types.js';
 import type { NopDebuggerStore } from './store.js';
 import type { ForestSnapshotCollector } from './snapshot-repository.js';
 import { captureCdpKeyframeSupplements, type CdpChannelHook } from './capture/cdp-channel.js';
+import { buildCommitProfileSection } from './commit-profile.js';
+import type { CommitSample } from './capture/commit-sample-channel.js';
 
 
 /**
@@ -26,6 +28,13 @@ export interface KernelPerfDiagnosticsInput {
     __formulaEvalStats__?(): {
       enabled: boolean;
       counts: ReadonlyArray<{ nodeId: number; evals: number }>;
+    };
+    /** FW-9: per-write timeline ring snapshot. */
+    __kernelWriteTimeline__?(): {
+      capacity: number;
+      dropped: number;
+      degraded: boolean;
+      entries: ReadonlyArray<{ revision: number; paths: readonly string[]; notifiedCount: number; timestamp: number }>;
     };
   };
 }
@@ -84,6 +93,8 @@ export interface DiagnosticBundleDeps {
   cdpTimeoutMs?: number;
   /** FW-13: optional kernel diagnostic surfaces hook (real edges / fanout / formula-eval). */
   kernelPerf?: KernelPerfDiagnosticsInput;
+  /** FW-9: commit samples from the `diag:commit` channel; undefined = bridge never installed (gate off). */
+  commitSamples?: readonly CommitSample[];
 }
 
 export async function collectDiagnosticBundle(deps: DiagnosticBundleDeps): Promise<DiagnosticBundle> {
@@ -128,6 +139,20 @@ export async function collectDiagnosticBundle(deps: DiagnosticBundleDeps): Promi
     if (Object.keys(section).length > 0) {
       bundle.kernelPerf = section;
     }
+  }
+
+  // FW-9 commitProfile: kernel timeline × fanout × commit samples. Omitted
+  // entirely when neither a kernel surface nor the sample bridge exists
+  // (static session); gate off (bridge never installed) → explicit disabled
+  // marker; kernel surfaces missing → rows degrade to `unattributed`.
+  if (deps.commitSamples || deps.kernelPerf) {
+    const timeline = deps.kernelPerf?.kernel.__kernelWriteTimeline__?.();
+    const fanout = deps.kernelPerf?.kernel.__fanoutStats__?.();
+    bundle.commitProfile = buildCommitProfileSection({
+      samples: deps.commitSamples,
+      kernelTimeline: timeline,
+      kernelFanout: fanout,
+    });
   }
 
   if (deps.cdpCapture) {

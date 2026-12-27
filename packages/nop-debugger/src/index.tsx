@@ -24,3 +24,23 @@ export { ProtocolError, decodeMessage, detectEnvelopeKind, encodeEvent, encodeRe
 export { GatewayClient, WebSocketTransport, type GatewayClientOptions, type GatewayClientState, type GatewayEventHandler, type GatewayTransport } from './gateway-client.js';
 export { createCaptureUploader, type CaptureUploader, type CaptureUploaderOptions, type CaptureUploadStore } from './capture-uploader.js';
 export { createCdpChannelRegistry, captureCdpKeyframeSupplements, CDP_FRAME_TAG, type CdpChannelHook, type CdpChannelRegistry, type CdpScreenshot, type CdpFrameCapture } from './capture/cdp-channel.js';
+export {
+  installCommitSampleBridge,
+  recordCommitSample,
+  getCommitSamples,
+  collectCommitFrames,
+  isCommitSampleBridgeInstalled,
+  COMMIT_FRAME_TAG,
+  COMMIT_DURATION_CALIBER,
+  P8_DURATION_CALIBER_NOTE,
+  type CommitSample,
+  type CommitPhase,
+  type CommitFrameCapture,
+} from './capture/commit-sample-channel.js';
+export {
+  alignCommitSamples,
+  buildCommitProfileSection,
+  type CommitAlignmentRow,
+  type CommitAttribution,
+  type CommitProfileSection,
+} from './commit-profile.js';

@@ -47,3 +47,17 @@ export function resolveKernelPerfSource(deps: KernelPerfSourceDeps): KernelPerfD
   const kernel = kernelFromStore(deps.getActionRootScope()?.store);
   return kernel ? { kernel } : undefined;
 }
+
+/**
+ * FW-9 (scope addendum 2026-12-28): resolve the kernel diagnostic surfaces
+ * straight from a renderer runtime's action root scope — used by consumers
+ * (why-bridge commit category) that hold a runtime handle but not the
+ * controller's component-tree walk. Read-only; undefined when no kernel.
+ */
+export function resolveKernelProfileFromRuntime(runtime: unknown): KernelPerfDiagnosticsInput | undefined {
+  const rootScope = (
+    runtime as { getActionRootScope?: () => { store?: unknown } | undefined } | undefined
+  )?.getActionRootScope?.();
+  const kernel = kernelFromStore(rootScope?.store);
+  return kernel ? { kernel } : undefined;
+}

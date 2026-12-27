@@ -197,4 +197,11 @@ export interface DiagnosticBundle {
     fanoutRanking?: ReadonlyArray<{ path: string; flushes: number; candidates: number; rechecks: number; hits: number }>;
     formulaEval?: { enabled: boolean; status: 'ok' | 'disabled'; counts: ReadonlyArray<{ nodeId: number; evals: number }> };
   };
+  /**
+   * FW-9: commit-profile section — `diag:commit` samples aligned to the
+   * kernel per-write timeline. Gate off (sample bridge never installed) →
+   * explicit disabled marker; kernel surfaces missing → attribution degrades
+   * to `unattributed` (never fabricated).
+   */
+  commitProfile?: import('./commit-profile.js').CommitProfileSection;
 }
