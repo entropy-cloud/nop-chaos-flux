@@ -199,6 +199,12 @@ measurement modules and must not stack a second `<Profiler>` on the page.
   contract semantics, only replace the former `_tmp` drivers (overwrite
   protection, parameterized outputs, A/B interleave driver with guarded
   DEFAULT_BACKEND flip + git-clean restore).
+- Dated-note (2026-12-28, FW-12 plan): kernel-layer dual-backend dispatch
+  micro-benchmark face is rerunnable as `pnpm bench:kernel-dispatch`
+  (`packages/flux-runtime/src/state-kernel/__tests__/kernel-dispatch.bench.ts`;
+  output `_tmp/fw12-kernel-dispatch-bench.json`, load-window caliber same as
+  above) — the kernel-layer face complementary to the m5 page-level face
+  above; research caliber, numbers carry no compliance/threshold claims.
 
 ### M5 Closure Record (2026-11-29)
 

@@ -27,6 +27,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
+    "bench:kernel-dispatch": "vitest run --config vitest.bench.config.ts",
     "lint": "eslint src --ext .ts,.tsx --cache --cache-location node_modules/.cache/eslint"
   },
   "description": "Runtime engine: scope management, form lifecycle, page lifecycle, action dispatch, and async data management"
