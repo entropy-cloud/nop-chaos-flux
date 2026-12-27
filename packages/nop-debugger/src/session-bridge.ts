@@ -5,6 +5,7 @@ import { createSessionCache, type SessionCache } from './session-cache.js';
 import { createIsolatedReplayRegistry, readLocalDevSession, readLocalDiagnosticBundle } from './isolated-replay.js';
 import { createVideoRecorder } from './capture/video.js';
 import { collectDiagnosticBundle as collectBundleBase } from './diagnostic-bundle.js';
+import type { KernelPerfDiagnosticsInput } from './diagnostic-bundle.js';
 import type { DiagnosticBundle } from './types.js';
 import { buildAiRepairInput as buildAiRepairInputBase } from './ai-repair-input.js';
 import { CaptureError } from './capture/screenshot.js';
@@ -21,6 +22,14 @@ interface SessionBridgeDeps {
   diagnosticUpload?(): void;
   /** M7-WI2 channel A: current host CDP hook, or null when unregistered. */
   getCdpChannel?: () => CdpChannelHook | null;
+  /**
+   * FW-13 (scope addendum 2026-12-28): current kernel diagnostic surfaces
+   * provider, or undefined when there is no live kernel (gate off / static
+   * session) — the bundle then omits the kernelPerf section entirely; when
+   * a kernel exists but the formula-eval gate is off, the section reports
+   * the explicit "disabled" marker instead.
+   */
+  getKernelPerf?: () => KernelPerfDiagnosticsInput | undefined;
 }
 
 export function createSessionBridge(deps: SessionBridgeDeps) {
@@ -73,6 +82,7 @@ export function createSessionBridge(deps: SessionBridgeDeps) {
     },
     async collectDiagnosticBundle(session: DevSession): Promise<unknown> {
       const cdpHook = deps.getCdpChannel?.() ?? null;
+      const kernelPerf = deps.getKernelPerf?.();
       const bundle = await collectBundleBase({
         sessionId: deps.sessionId,
         store: deps.store,
@@ -81,6 +91,7 @@ export function createSessionBridge(deps: SessionBridgeDeps) {
         screenshotTagRefs: () => [],
         redact: (value) => redactData(value, deps.redaction),
         ...(cdpHook ? { cdpCapture: cdpHook } : {}),
+        ...(kernelPerf ? { kernelPerf } : {}),
       });
       deps.diagnosticUpload?.();
       return bundle;

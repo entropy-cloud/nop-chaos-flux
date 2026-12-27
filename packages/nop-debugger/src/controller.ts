@@ -58,6 +58,7 @@ import { buildShareProvenanceInput, createProvenanceIndex, queryProvenanceOrEmpt
 import { createAssertionBridge } from './assertion-bridge.js';
 import { createWhyBridge } from './why-bridge.js';
 import { createSessionBridge } from './session-bridge.js';
+import { resolveKernelPerfSource } from './kernel-perf-source.js';
 import { wireGatewayController } from './gateway-controller.js';
 import type { DevSession } from './protocol/types.js';
 import { projectShareEvidence } from './share-evidence.js';
@@ -191,6 +192,11 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
   const cdpChannel = createCdpChannelRegistry();
   let autoScreenshotMode: 'on-step' | 'on-change' | 'off' = 'off';
   const getRuntime = () => runtime;
+  const getKernelPerf = () => resolveKernelPerfSource({
+      getTree: () => currentGetComponentTree(),
+      getDebugData: (cid) => componentRegistry?.getHandleDebugData?.(cid) ?? undefined, getHandle: (cid) => componentRegistry?.getHandleByCid?.(cid) ?? undefined,
+      getActionRootScope: () => (typeof runtime?.getActionRootScope === 'function' ? runtime.getActionRootScope() : undefined) as { store?: unknown } | undefined,
+    });
   let currentInspectByCid = buildInspectByCid(componentRegistry, getRuntime);
 
   const dependencyGraph = createDependencyGraph();
@@ -205,6 +211,7 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
     store,
     getCollector: () => snapshotCollector ?? null,
     getRuntime: () => runtime,
+    getKernelPerf,
     getCdpChannel: () => cdpChannel.active(),
     ...(options.gateway?.diagnosticUpload
       ? { diagnosticUpload: () => gatewayApi?.shareDiagnostics() }

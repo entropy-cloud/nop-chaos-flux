@@ -182,4 +182,19 @@ export interface DiagnosticBundle {
   cdpFrames?: Array<{ tag: 'diag:cdp'; keyframe: string; base64: string; mime: string }>;
   /** M7-WI2 channel A: per-keyframe skip reasons (hook error/timeout); present only on degradation. */
   degraded?: string[];
+  /**
+   * FW-13: kernel perf diagnostics section — real read edges, per-path
+   * fanout ranking and per-node formula-eval counts, snapshotted from the
+   * flux-runtime kernel diagnostic surfaces. Present only when the host
+   * provides a kernel surface hook.
+   */
+  kernelPerf?: {
+    readEdges?: {
+      graphTrack: boolean;
+      degraded: boolean;
+      edges: ReadonlyArray<{ fromPath: string; entrySeq: number; roots: readonly string[]; armedGraphEdge: boolean }>;
+    };
+    fanoutRanking?: ReadonlyArray<{ path: string; flushes: number; candidates: number; rechecks: number; hits: number }>;
+    formulaEval?: { enabled: boolean; status: 'ok' | 'disabled'; counts: ReadonlyArray<{ nodeId: number; evals: number }> };
+  };
 }

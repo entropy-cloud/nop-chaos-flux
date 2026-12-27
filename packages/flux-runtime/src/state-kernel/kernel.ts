@@ -10,6 +10,14 @@ import { filterScopeChangeByIgnoredRoots, scopeChangeHitsDependencies } from '..
 import { createSignalRecordStorage } from './kernel-signal-backend.js';
 import type { KernelRecordStorage } from './kernel-signal-backend.js';
 import type { Computed, Equal, LocalCell, StateKernel } from './kernel-contract.js';
+import {
+  createKernelDiagnosticsFacility,
+  isKernelFormulaEvalCountersEnabled,
+  setKernelFormulaEvalCountersEnabled,
+} from './kernel-diagnostics.js';
+
+// FW-13 ③ explicit module-level gate (re-exported for test/diagnostic consumers).
+export { setKernelFormulaEvalCountersEnabled, isKernelFormulaEvalCountersEnabled };
 
 /**
  * WI11 backend seam (test-level only — NOT part of the frozen
@@ -133,6 +141,11 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
   let computedSeq = 0;
   let entrySeq = 0;
   let edgeFirings = 0;
+  // FW-13 diagnostics facility (see kernel-diagnostics.ts): read-only /
+  // pure-counting bypasses for ① real read edges, ② per-path fanout,
+  // ③ per-node formula-eval counts. Never changes candidate/notification
+  // sets (red line 3 self-check).
+  const diagnostics = createKernelDiagnosticsFacility({ subscribers, storage, edgeFirings: () => edgeFirings });
 
   function reportIssue(error: unknown): void {
     if (options?.env) {
@@ -278,6 +291,8 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
         kernelFlushStats.lastChangeRevision = change.revision ?? 0;
         // Z3: per-change candidate/recheck materialization; cascade writes re-materialize as new changes.
         const candidates = collectCandidates(change);
+        let changeRechecks = 0;
+        let changeHits = 0;
         for (const entry of candidates) {
           if (!entry.active) {
             continue;
@@ -294,6 +309,7 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
             entry.graph.dirty = false;
           }
           kernelFlushStats.recheckCalls += 1;
+          changeRechecks += 1;
           // D-5: per-entry pre-notify candidate filtering. Applied after
           // candidate collection, before the hit test; the shared change is
           // never mutated (the filter produces a local copy when it trims).
@@ -310,8 +326,10 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
             continue;
           }
           const notifiedChange = entryChange;
+          changeHits += 1;
           runGuarded(() => entry.onFlush(notifiedChange));
         }
+        diagnostics.recordFlush(change, candidates.length, changeRechecks, changeHits);
       }
     } finally {
       flushing = false;
@@ -379,6 +397,9 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
       );
     }
     state.evaluating = true;
+    // FW-13 ③ pure-counting bypass (gated inside the facility: production
+    // default cost is one boolean check, zero counters when off).
+    diagnostics.recordFormulaEval(state.id);
     const tracker = createTracker();
     trackers.push(tracker);
     let next: T;
@@ -671,20 +692,8 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
     enumerable: false,
   });
 
-  // WI6 internal graph-edge diagnostics (non-enumerable: never part of the
-  // public StateKernel surface). Consumed by the wi6 regression pins only.
-  Object.defineProperty(kernel, '__graphEdgeStats__', {
-    value: () => {
-      const armed: readonly (readonly string[])[] = [];
-      for (const entry of subscribers) {
-        if (entry.graph) {
-          (armed as string[][]).push([...entry.graph.roots]);
-        }
-      }
-      return { armedEdges: armed.length, edgeFirings, edgeRoots: armed };
-    },
-    enumerable: false,
-  });
+  // FW-13 ①②③ + WI6 non-enumerable diagnostic faces.
+  diagnostics.attach(kernel);
 
   return kernel;
 }
