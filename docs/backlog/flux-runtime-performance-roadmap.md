@@ -1,6 +1,6 @@
 # flux 运行时性能全面提升路线图（10x 分解 · FW 系列）
 
-> 最后更新：2026-12-09 · 来源：用户指令"实现 10 倍的性能改进，10 倍的优化设计，达到历史上最优的架构设计标准" → 2026-12-09 三路深度探索（性能治理文档 / 运行时热路径 / 构建包基线）+ 计划审批通过
+> 最后更新：2026-12-27 · 来源：用户指令"实现 10 倍的性能改进，10 倍的优化设计，达到历史上最优的架构设计标准" → 2026-12-09 三路深度探索（性能治理文档 / 运行时热路径 / 构建包基线）+ 计划审批通过；**2026-12-27 增量修订**——内核 signal 后端（SMK WI11/WI6/WI13）落地后的双后端微基准 + playground M5 同负载 A/B 实测（见下方基线增量节），据此新增 FW-7..FW-10、FW-1/FW-2 重定靶注记。
 > 性质：**Horizon-goal 路线图**（lesson 19 三硬规适用：目标词裁剪面需人工签核；逐轮 profile→热点→修→复测；放弃路径需人工签字）
 > 基准口径：**P8 红线**——禁止跨环境宣称；所有 10x 目标逐指标定义在固定基准页（`#/performance-table` `?diagnostics=1`）+ 程序化固定交互脚本 + min-of-3 / sub-40 load 口径上，对照 `performance-design-requirements.md` §M5-prereq Benchmark Contract。
 
@@ -22,6 +22,13 @@
 
 诚实性注记：FW-2 的 ≤9ms 目标依赖 FW-1 + FW-2 叠加后的重算消除实测；若 after 复测证明该 bracket 的 commit 时间瓶颈不在重算（例如在子树 React commit 本身），按 §递归循环规则如实修订目标并记录——不达标不虚报。
 
+## 2026-12-27 实测基线增量（signal 后端时代）
+
+- **kernel 订阅派发微基准**（双后端同序列，`docs/logs/2026/12-27.md`）：精确路径订阅 × 2000 写 stage-A 61–126ms vs signal ~2ms（**30–62×**）；wildcard 20–60×；node-runtime 文本管线 ~15%（噪声边缘），resolve 输出逐字节等价。结论：**订阅派发成本已由 signal 后端数量级压低**——FW-1 原始靶（订阅唤醒 O(1)）在 kernel 层已被 SMK WI13 索引 + WI6 graph-track 大幅兑现；FW-1 残余 = `state-kernel/scope-subscribe-deps.ts` 层**业务路径索引**（2026-12-26 审计重锚方向不变，但收益上限因 signal 派发加速而显著缩小，需 plan 复核后再投入）。
+- **FW-2 状态注记**：节点 props/meta 缓存 + equals 剪枝已由 SMK WI7 DerivedCell（computed `shallowEqual`）覆盖主半边；FW-2 残余（依赖粒度跳过）按 2026-12-26 审计归 followups-WI6（已落 graph-track）。FW-2 在下一轮 plan 复核时裁决「关闭」或「重定靶」，未裁决前保持 `planned` 不动。
+- **playground M5 同负载 A/B**（`docs/logs/2026-12-27.md`；同 HEAD 翻转 DEFAULT_BACKEND，3+3 probes，load 25–32 披露）：filter/scope-write/pagination p95 与 scroll fps 双后端全在噪声内——**页面级瓶颈是 React commit/渲染，不是存储后端**。分解数据（filter 20 步）：20 步 → **81 commits（~4/击键）**、React 渲染总耗时 ≈ bracket 全耗时、平均单 commit 30.3ms。三个未覆盖的杠杆进入本表：**commit 数削减（FW-7）/ 行级 memo + compiler bail 热路径（FW-8）/ 公式求值信号图轨（FW-10）**；配套诊断缺口 **debugger commit-profile 通道 + why-rendered verdict（FW-9）**。
+- **wake 口径变更**：WI5 fork `useSyncExternalStore` 退役后页级 wake 包装器计数面已变（本轮双后端 woken=0，registrations=196），与 WI11 时代 wakeMedian=99 不可跨代对照；FW-1 复测须以新口径重录 before。
+
 ## Phase Status
 
 > 唯一动态状态区。`todo → planned`（draft review 过）`→ done`（closure audit 过）。
@@ -34,6 +41,10 @@
 | FW-4      | bundle 主入口懒化：`flux-bundle` barrel 中 mobile/scheduling/3d 等 definition 层迁出主入口（createLazyRendererComponent 懒边界先例已在内）                                                                                                             | `todo`    |
 | FW-5      | 增量编译/结构 diff：schema 身份变化时按子树 diff 复用 TemplateNode（designer/editor 流主收益）                                                                                                                                                         | `todo`    |
 | FW-6      | store 写框架级合批：`createWriteDrain`（现仅 flux-renderers-ai 消费）推广到 action 驱动多写序列                                                                                                                                                        | `todo`    |
+| FW-7      | 输入路径 commit 数削减：filter 输入 transition/防抖 + 订阅级联合并审计（locality probes 定位「一写多 commit」链）；目标 commits/击键 4 → ≤2（目标值待人工签核，见下）                                                                                  | `todo`    |
+| FW-8      | 行级 memo 推广：PF-07 先例（React.memo + ref-stable handler）同构到 table/list 热路径行组件；`check:react-compiler-bail-ledger` 热路径 bail 削减（先红后绿）                                                                                           | `todo`    |
+| FW-9      | debugger commit-profile：`<Profiler onRender>` 样本经诊断通道入 session events（`tag:"diag:commit"`，registerCdpChannel 先例）+ 面板 commit 时间线 ↔ kernel 写入时序对齐视图 + `why` 第五类目 `commit`（lastChange.paths × 订阅索引命中数/级联根）     | `todo`    |
+| FW-10     | 公式求值信号图轨：`evaluateLeaf` → computed 图式传播（flux-slice 建模 200,970→4,030 重算的兑现复验；SMK WI11 Deferred 的另立计划项归并到本表）                                                                                                         | `todo`    |
 
 FW-1 + FW-2 由首个执行计划承载：`docs/plans/2026-12-09-fwp1-subscription-resolution-hotpath-plan.md`（status 见 plan frontmatter）。
 
@@ -56,6 +67,12 @@ FW-1 + FW-2 由首个执行计划承载：`docs/plans/2026-12-09-fwp1-subscripti
 ## 递归优化循环
 
 FW-1..FW-6 全部 done 后开 R 轮：profile（Chrome DevTools / m5-bench + convergence-profile 双通道）→ top 热点 → 修 → 复测，向本表追加 R.1…R.n 行。收敛判据：三指标全部进入 10x 目标带且连续两轮无新热点浮出；升级判据：需要动 dependency-tracking 规范语义（如 provenance-aware 匹配、T4-4 信号投影）时，另立后继 plan 并报人工。
+
+## Human Gates（horizon-goal lesson 19 硬规）
+
+1. **目标数值签核（draft-time）**：FW-7 的「commits/击键 ≤2」与 FW-10 的复验目标为 AI 拟制值，进入对应 plan 前需人工确认或修订；未签核前相应 WI 只能做测量类交付（profile/审计），不得绑定优化目标宣称达标。
+2. **裁剪签核**：任何「放弃某杠杆」的裁定（如认定行级 memo 在虚拟化场景无收益而砍 FW-8）需人工签字；AI 只能登记待裁剪项与证据。
+3. **早期人工验收**：FW-9 交付时以真实渲染会话（React DevTools Profiler + debugger 面板并读）做一次人工视角验收，作为后续优化轮的输入。
 
 ## 横切关注点
 
