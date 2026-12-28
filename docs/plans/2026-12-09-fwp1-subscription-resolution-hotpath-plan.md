@@ -1,11 +1,11 @@
 ---
-status: draft
+status: superseded
 mission: flux-runtime-performance
 work-item: FW-1
 verify: [typecheck, build, lint, test, check]
 ---
 
-# 2026-12-09-fwp1-subscription-resolution-hotpath-plan FW-1/FW-2：订阅唤醒 O(1) 化 + 快照检查免重算
+# 2026-12-09-fwp1（superseded 2026-12-28：双独立 agent 共识裁决——锚点全失效（2026-12-26 re-anchor note）、FW-2 covered-by SMK WI6/WI7（node-renderer-resolved.tsx:163-205 computed cell + equals 剪枝）、FW-1 机制换靶（store-channel KernelInternalChangeChannel deps 索引，非 ScopeStore subscribeToPaths）且 FW-1 去留待人工在 defer/rewrite 间裁决；FW-1 若 rewrite 将以全新 FW-1-only plan 承载，本 plan 不改写复用）-subscription-resolution-hotpath-plan FW-1/FW-2：订阅唤醒 O(1) 化 + 快照检查免重算
 
 > Source: 用户指令"实现 10 倍的性能改进"（2026-12-09）；roadmap `docs/backlog/flux-runtime-performance-roadmap.md` FW-1/FW-2
 > Related: docs/plans/2026-11-28-mmr-m5-static-analysis-perf-plan.md（基准合同与 T4 工艺先例，已收口）；docs/plans/2026-11-28-mmr-m4b-context-convergence-plan.md（不粗化判据网先例）；docs/architecture/performance-design-requirements.md §M5-prereq Benchmark Contract（基准口径权威）

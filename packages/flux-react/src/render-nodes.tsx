@@ -19,6 +19,7 @@ import type {
   RendererResolvedProps,
   RendererRuntime,
   ScopeRef,
+  SchemaInput,
   TemplateNode,
 } from '@nop-chaos/flux-core';
 import {
@@ -171,11 +172,40 @@ function getRuntimeCacheSlot(
   return slot;
 }
 
+// FW-14 subtree-supply (plan 2026-12-28-fw14): per-runtime raw-schema →
+// compiled-node index from the most recent normalizeNodeInput compile. Fed as
+// `subtreeSupply` into the next compile so unchanged immutable-edit subtrees
+// reuse their TemplateNodes instead of being re-walked.
+const runtimeSubtreeSupplyIndex = new WeakMap<RendererRuntime, WeakMap<object, TemplateNode>>();
+
 function normalizeInputCacheKey(
   runtime: RendererRuntime,
   compileOptions: CompileSchemaOptions | undefined,
 ): string {
-  return `${runtime.strictMode ? 'strict' : 'lenient'}:${JSON.stringify(compileOptions ?? null)}`;
+  // FW-14: normalizeNodeInput compiles always run in subtree-supply mode (the
+  // per-runtime supply index is maintained unconditionally), so the key marks
+  // that mode statically — no key transition between the first compile and
+  // later ones.
+  return `${runtime.strictMode ? 'strict' : 'lenient'}:${JSON.stringify(
+    compileOptions ?? null,
+  )}:fw14-supply`;
+}
+
+function compileWithSubtreeSupply(
+  runtime: RendererRuntime,
+  input: SchemaInput,
+  strictOptions: CompileSchemaOptions | undefined,
+  supplyIndex: WeakMap<object, TemplateNode> | undefined,
+): ReturnType<RendererRuntime['schemaCompiler']['compile']> {
+  const collect = new WeakMap<object, TemplateNode>();
+  const compiled = runtime.schemaCompiler.compile(
+    input,
+    supplyIndex
+      ? { ...strictOptions, subtreeSupply: supplyIndex, subtreeSupplyCollect: collect }
+      : { ...strictOptions, subtreeSupplyCollect: collect },
+  );
+  runtimeSubtreeSupplyIndex.set(runtime, collect);
+  return compiled;
 }
 
 const fallbackSchemaDiagnosticReporter = createDefaultSchemaDiagnosticReporter();
@@ -245,13 +275,14 @@ export function normalizeNodeInput(
     }
 
     if (isSchemaArray(input)) {
+      const supplyIndex = runtimeSubtreeSupplyIndex.get(runtime);
       const cacheKey = normalizeInputCacheKey(runtime, compileOptions);
       const slot = getRuntimeCacheSlot(input);
       const cached = slot.get(runtime);
       if (cached && cached.key === cacheKey) {
         return cached.result;
       }
-      const result = finishCompile(runtime.schemaCompiler.compile(input, strictOptions));
+      const result = finishCompile(compileWithSubtreeSupply(runtime, input, strictOptions, supplyIndex));
       slot.set(runtime, { key: cacheKey, result });
       return result;
     }
@@ -277,13 +308,14 @@ export function normalizeNodeInput(
   }
 
   if (isSchema(input)) {
+    const supplyIndex = runtimeSubtreeSupplyIndex.get(runtime);
     const cacheKey = normalizeInputCacheKey(runtime, compileOptions);
     const slot = getRuntimeCacheSlot(input);
     const cached = slot.get(runtime);
     if (cached && cached.key === cacheKey) {
       return cached.result;
     }
-    const result = finishCompile(runtime.schemaCompiler.compile(input, strictOptions));
+    const result = finishCompile(compileWithSubtreeSupply(runtime, input, strictOptions, supplyIndex));
     slot.set(runtime, { key: cacheKey, result });
     return result;
   }

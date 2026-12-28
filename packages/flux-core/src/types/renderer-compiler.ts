@@ -58,6 +58,31 @@ export interface CompileSchemaOptions {
    * target-enrichment walk. Callers should not set it; `compile()` owns it.
    */
   snapshotId?: import('./node-identity.js').SnapshotId;
+  /**
+   * FW-14 subtree-supply channel (plan 2026-12-28-fw14): raw schema object
+   * identity → TemplateNode subtree compiled from that exact schema object by
+   * a previous compile of the same compiler instance. When the walk meets a
+   * raw schema node present in the map at the same template path, the supplied
+   * compiled subtree is linked in instead of recompiled; the root enrichment
+   * pass re-stamps its snapshotId/templateNodeId/cidState onto the new
+   * compile (restamp-inherit, resolution-invariant because every compile()
+   * of one compiler records the same registry). Absent → default behavior,
+   * byte-identical.
+   */
+  subtreeSupply?: { get(key: object): import('./node-identity.js').TemplateNode | undefined; };
+  /**
+   * FW-14 counterpart of {@link subtreeSupply}: an empty WeakMap the caller
+   * passes in; the walk records raw-schema-object → compiled-node pairs so the
+   * caller can feed the next compile's `subtreeSupply`. Absent → no recording.
+   */
+  subtreeSupplyCollect?: WeakMap<object, import('./node-identity.js').TemplateNode>;
+  /**
+   * Compiler-internal thread (FW-14): canonical→raw schema origin map
+   * inherited from the parent compile so nested region compiles can keep
+   * pairing their re-canonicalized nodes back to the caller's raw schema
+   * objects. Callers should not set it; the compiler owns it.
+   */
+  originMap?: { get(key: object): object | undefined };
 }
 
 export interface PreparedSchemaCompileResult {
@@ -78,6 +103,12 @@ export interface CompileNodeOptions {
   renderer: RendererDefinition;
   fieldRules?: readonly SlotRule[];
   diagnostics?: { enabled?: boolean };
+  /** FW-14 subtree-supply threading (nested region compiles), see CompileSchemaOptions. */
+  subtreeSupply?: { get(key: object): import('./node-identity.js').TemplateNode | undefined; };
+  /** FW-14 subtree-supply recording threading (nested region compiles). */
+  subtreeSupplyCollect?: WeakMap<object, import('./node-identity.js').TemplateNode>;
+  /** FW-14 canonical→raw origin-map threading (nested region compiles). */
+  originMap?: { get(key: object): object | undefined };
 }
 
 export interface SchemaCompiler {

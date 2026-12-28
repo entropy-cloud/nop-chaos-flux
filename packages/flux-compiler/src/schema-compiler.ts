@@ -93,7 +93,7 @@ export function createSchemaCompiler(input: {
     const prepared = applyBeforeCompilePlugins(schema);
     const symbolTable =
       options.symbolTable ?? createFormulaAwareCompileSymbolTable(expressionCompiler);
-    const { diagnostics, cidState, canonicalPrepared } = prepareSchemaRoot({
+    const { diagnostics, cidState, canonicalPrepared, nodeOrigin } = prepareSchemaRoot({
       schema: prepared,
       options: {
         ...options,
@@ -141,6 +141,20 @@ export function createSchemaCompiler(input: {
       const compiled = canonicalPrepared
         .map((item, index) => {
           const path = options.basePath ? `${options.basePath}[${index}]` : `$[${index}]`;
+          // FW-14 subtree-supply: reuse the previously compiled node when the
+          // exact raw schema object re-appears at the same template path
+          // (immutable-edit unchanged subtree). Path mismatch (sibling
+          // insert/remove, move) falls back to full recompile.
+          const rawItem = nodeOrigin?.get(item);
+          const supplied = rawItem !== undefined ? options.subtreeSupply?.get(rawItem) : undefined;
+          if (
+            supplied &&
+            !Array.isArray(supplied) &&
+            supplied.templatePath === path
+          ) {
+            if (rawItem !== undefined) options.subtreeSupplyCollect?.set(rawItem, supplied);
+            return supplied;
+          }
           const renderer = input.registry.get(item.type);
 
           if (!renderer) {
@@ -161,7 +175,7 @@ export function createSchemaCompiler(input: {
 
           const wrappedRenderer = applyWrapComponentPlugins(renderer, input.plugins);
 
-          return compileSingleNode(
+          const compiledItem = compileSingleNode(
             item,
             {
               path,
@@ -173,11 +187,18 @@ export function createSchemaCompiler(input: {
               symbolTable,
               preparedImports: options.preparedImports,
               componentTargets,
+              subtreeSupply: options.subtreeSupply,
+              subtreeSupplyCollect: options.subtreeSupplyCollect,
+              originMap: nodeOrigin,
               renderer: wrappedRenderer,
             },
             diagnostics,
             depth,
           );
+          if (rawItem !== undefined && !Array.isArray(compiledItem)) {
+            options.subtreeSupplyCollect?.set(rawItem, compiledItem);
+          }
+          return compiledItem;
         })
         .filter((node): node is TemplateNode => node != null);
 
@@ -207,6 +228,14 @@ export function createSchemaCompiler(input: {
 
     const wrappedRenderer = applyWrapComponentPlugins(renderer, input.plugins);
 
+    const rawSchema = nodeOrigin?.get(canonicalPrepared);
+    const supplied = rawSchema !== undefined ? options.subtreeSupply?.get(rawSchema) : undefined;
+    if (supplied && !Array.isArray(supplied) && supplied.templatePath === path) {
+      if (rawSchema !== undefined) options.subtreeSupplyCollect?.set(rawSchema, supplied);
+      throwIfSchemaDiagnosticsFailed(options, diagnostics);
+      return supplied;
+    }
+
     const node = enrichTemplateNodeIds(
       compileSingleNode(
         canonicalPrepared,
@@ -220,6 +249,9 @@ export function createSchemaCompiler(input: {
           symbolTable,
           preparedImports: options.preparedImports,
           componentTargets,
+          subtreeSupply: options.subtreeSupply,
+          subtreeSupplyCollect: options.subtreeSupplyCollect,
+          originMap: nodeOrigin,
           renderer: wrappedRenderer,
         },
         diagnostics,

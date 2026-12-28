@@ -129,6 +129,145 @@ function compileRefs(runtime: ReturnType<typeof makeRuntime>, schema: unknown): 
   };
 }
 
+// ─── FW-14 differential equivalence matrix ───────────────────────────────────
+// Edit shapes (prop edit / sibling add / sibling remove / subtree move / root
+// replace) × identity fields (templateNodeId uniqueness, snapshotId
+// single-set, cidState byId consistency, subtree reference reuse). Path-stable
+// unchanged subtrees reuse their TemplateNodes; path-shifted reuse falls back
+// to full recompile (diff-uncertainty fallback contract).
+
+type EditShape = {
+  name: string;
+  edit: (schema: Record<string, unknown>) => Record<string, unknown>;
+  expectReusedIds: string[];
+  expectFreshIds: string[];
+};
+
+const makeGroupA = (schema: Record<string, unknown>) =>
+  (schema.body as Record<string, unknown>[])[0];
+const groupABody = (schema: Record<string, unknown>) =>
+  (makeGroupA(schema).body as Record<string, unknown>[]);
+
+function editSiblingAdd(schema: Record<string, unknown>): Record<string, unknown> {
+  return {
+    ...schema,
+    body: [
+      makeGroupA(schema),
+      (schema.body as Record<string, unknown>[])[1],
+      { type: 'fw5-leaf', id: 'leaf-4', text: 'added' },
+    ],
+  };
+}
+
+function editSiblingRemove(schema: Record<string, unknown>): Record<string, unknown> {
+  return { ...schema, body: [makeGroupA(schema)] };
+}
+
+function editSubtreeMove(schema: Record<string, unknown>): Record<string, unknown> {
+  return {
+    ...schema,
+    body: [(schema.body as Record<string, unknown>[])[1], makeGroupA(schema)],
+  };
+}
+
+function editRootReplace(schema: Record<string, unknown>): Record<string, unknown> {
+  return {
+    type: 'fw5-group',
+    body: [(schema.body as Record<string, unknown>[])[1]],
+  };
+}
+
+const matrixShapes: EditShape[] = [
+  {
+    name: 'prop edit',
+    edit: (schema) => {
+      const groupA = makeGroupA(schema);
+      const nextLeaf1 = { ...groupABody(schema)[0], text: 'after' };
+      return { ...schema, body: [{ ...groupA, body: [nextLeaf1, groupABody(schema)[1]] }, (schema.body as Record<string, unknown>[])[1]] };
+    },
+    expectReusedIds: ['leaf-2', 'leaf-3'],
+    expectFreshIds: ['leaf-1', 'group-a'],
+  },
+  {
+    name: 'sibling add',
+    edit: editSiblingAdd,
+    expectReusedIds: ['group-a', 'leaf-3'],
+    expectFreshIds: ['leaf-4'],
+  },
+  {
+    name: 'sibling remove',
+    edit: editSiblingRemove,
+    expectReusedIds: ['group-a'],
+    expectFreshIds: [],
+  },
+  {
+    name: 'subtree move (fallback-to-full)',
+    edit: editSubtreeMove,
+    expectReusedIds: [],
+    expectFreshIds: ['group-a', 'leaf-3'],
+  },
+  {
+    name: 'root replace (fallback-to-full)',
+    edit: editRootReplace,
+    expectReusedIds: [],
+    expectFreshIds: ['leaf-3'],
+  },
+];
+
+describe('FW-14 differential equivalence matrix (plan 2026-12-28-fw14)', () => {
+  for (const shape of matrixShapes) {
+    it(`${shape.name}: identity fields sound + differential equivalence vs full compile`, () => {
+      const runtime = makeRuntime();
+      const referenceRuntime = makeRuntime();
+      const schemaBefore = makeSchema();
+      const toRoot = (rt: ReturnType<typeof makeRuntime>, schema: unknown) => {
+        const nodes = toNodes(normalizeNodeInput(rt, schema as never));
+        return nodes[0];
+      };
+      const beforeRoot = toRoot(runtime, schemaBefore);
+      const schemaAfter = shape.edit(schemaBefore);
+      const afterRoot = toRoot(runtime, schemaAfter);
+      const referenceRoot = toRoot(referenceRuntime, schemaAfter);
+
+      const afterNodes = collectRegionNodes(afterRoot);
+      const refNodes = collectRegionNodes(referenceRoot);
+
+      // Differential equivalence vs an independent full compile: node-by-node
+      // type, templatePath, id set.
+      expect(afterNodes.map((n) => n.type)).toEqual(refNodes.map((n) => n.type));
+      expect(afterNodes.map((n) => n.templatePath)).toEqual(refNodes.map((n) => n.templatePath));
+      expect(afterNodes.map((n) => n.id).sort()).toEqual(refNodes.map((n) => n.id).sort());
+
+      // Identity fields: templateNodeId uniqueness.
+      const templateNodeIds = afterNodes.map((n) => n.templateNodeId);
+      expect(new Set(templateNodeIds).size).toBe(templateNodeIds.length);
+
+      // snapshotId single-set across the merged (reused + recompiled) tree.
+      const snapshotIds = new Set(afterNodes.map((n) => n.snapshotId));
+      expect(snapshotIds.size).toBe(1);
+
+      // cidState consistency: one per-tree state, every id-carrier registered.
+      const cidState = getCompiledCidState(afterNodes[0]);
+      expect(cidState).toBeTruthy();
+      for (const node of afterNodes) {
+        expect(getCompiledCidState(node)).toBe(cidState);
+        if (!node.id) continue;
+        expect(cidState?.byId.get(node.id)).toBeDefined();
+      }
+
+      // Shape-specific reuse contract: path-stable unchanged subtrees keep
+      // reference identity; the changed/path-shifted chain is fresh.
+      for (const id of shape.expectReusedIds) {
+        expect(findById(afterNodes, id)).toBe(findById(collectRegionNodes(beforeRoot), id));
+      }
+      for (const id of shape.expectFreshIds) {
+        const beforeHit = collectRegionNodes(beforeRoot).find((node) => node.id === id);
+        expect(findById(afterNodes, id)).not.toBe(beforeHit);
+      }
+    });
+  }
+});
+
 describe('FW-5 incremental compile criterion (plan 2026-12-28-fw5)', () => {
   it('documents the current limitation: identity change triggers a full re-walk with zero subtree reuse', () => {
     const runtime = makeRuntime();
@@ -159,12 +298,10 @@ describe('FW-5 incremental compile criterion (plan 2026-12-28-fw5)', () => {
     expect(getCompiledCidState(afterNodes[afterNodes.length - 1])).toBe(cidState);
   });
 
-  // FW-5 target behavior — currently NOT implemented (Deferred But
-  // Adjudicated, plan 2026-12-28-fw5-incremental-compile-diff-plan.md):
-  // partial recompile of the changed chain requires a flux-compiler surface
-  // extension (region/subtree supply), which is outside this slice's
-  // Non-Goals/Targets. Un-skipped by the slice that lands the mechanism.
-  it.skip('reuses unchanged subtrees and differentially equals the full compile (incl. identity fields)', () => {
+  // FW-5/FW-14 target behavior — landed by plan 2026-12-28-fw14 via the
+  // flux-compiler subtree-supply entry (CompileSchemaOptions.subtreeSupply /
+  // subtreeSupplyCollect), wired in normalizeNodeInput.
+  it('reuses unchanged subtrees and differentially equals the full compile (incl. identity fields)', () => {
     const runtime = makeRuntime();
     const schemaBefore = makeSchema();
     const before = compileRefs(runtime, schemaBefore);

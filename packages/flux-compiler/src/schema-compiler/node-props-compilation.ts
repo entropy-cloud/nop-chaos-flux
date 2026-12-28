@@ -218,6 +218,10 @@ export function compileNodePropEntries(input: {
               namedActionOrigins: regionOptions?.namedActionOrigins ?? namedActionOrigins,
               preparedImports: options.preparedImports,
               componentTargets: regionOptions?.componentTargets ?? options.componentTargets,
+              subtreeSupply: regionOptions?.subtreeSupply ?? options.subtreeSupply,
+              subtreeSupplyCollect:
+                regionOptions?.subtreeSupplyCollect ?? options.subtreeSupplyCollect,
+              originMap: regionOptions?.originMap ?? options.originMap,
               diagnostics: diagnostics.enabled
                 ? {
                     enabled: true,
@@ -368,6 +372,9 @@ export function compileNodePropEntries(input: {
                   namedActionOrigins: o?.namedActionOrigins ?? namedActionOrigins,
                   preparedImports: o?.preparedImports ?? options.preparedImports,
                   componentTargets: o?.componentTargets ?? options.componentTargets,
+                  subtreeSupply: o?.subtreeSupply ?? options.subtreeSupply,
+                  subtreeSupplyCollect: o?.subtreeSupplyCollect ?? options.subtreeSupplyCollect,
+                  originMap: o?.originMap ?? options.originMap,
                   diagnostics: diagnostics.enabled
                     ? {
                         enabled: true,

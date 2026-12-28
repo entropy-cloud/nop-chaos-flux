@@ -46,13 +46,14 @@ export function canonicalizeSchemaInput(
   },
   diagnostics: SchemaCompilerDiagnosticsContext,
   depth = 0,
+  nodeOrigin?: Map<object, object>,
 ): SchemaInput {
   if (depth > options.maxDepth) {
     return schema;
   }
 
   if (Array.isArray(schema)) {
-    return schema.map(
+    const canonicalArray = schema.map(
       (item, index) =>
         canonicalizeSchemaInput(
           item,
@@ -62,8 +63,11 @@ export function canonicalizeSchemaInput(
           },
           diagnostics,
           depth + 1,
+          nodeOrigin,
         ) as BaseSchema,
     );
+    nodeOrigin?.set(canonicalArray, schema);
+    return canonicalArray;
   }
 
   const renderer = options.registry.get(schema.type);
@@ -98,10 +102,11 @@ export function canonicalizeSchemaInput(
         },
         diagnostics,
         depth + 1,
+        nodeOrigin,
       );
     }
   }
 
+  nodeOrigin?.set(nextNode, schema);
   return nextNode as BaseSchema;
 }
-

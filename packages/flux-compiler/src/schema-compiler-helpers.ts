@@ -75,6 +75,9 @@ export function prepareSchemaRoot(args: {
     ]);
   }
 
+  const wantsSubtreeSupply =
+    args.options.subtreeSupply !== undefined || args.options.subtreeSupplyCollect !== undefined;
+  const nodeOrigin = wantsSubtreeSupply ? new Map<object, object>() : undefined;
   const canonicalPrepared = canonicalizeSchemaInput(
     prepared,
     {
@@ -85,12 +88,27 @@ export function prepareSchemaRoot(args: {
       maxDepth: MAX_COMPILE_DEPTH,
     },
     diagnostics,
+    0,
+    nodeOrigin,
   );
+
+  // FW-14: nested region compiles re-canonicalize already-canonical region
+  // values; compose the local pairing through the inherited origin map so
+  // lookups land on the caller's raw schema objects.
+  let effectiveOrigin = nodeOrigin;
+  if (nodeOrigin && args.options.originMap) {
+    const inherited = args.options.originMap;
+    effectiveOrigin = new Map<object, object>();
+    for (const [canonical, parent] of nodeOrigin) {
+      effectiveOrigin.set(canonical, inherited.get(parent) ?? parent);
+    }
+  }
 
   return {
     diagnostics,
     cidState,
     canonicalPrepared,
+    nodeOrigin: effectiveOrigin,
   };
 }
 

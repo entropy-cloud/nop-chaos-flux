@@ -72,6 +72,7 @@ Normative compile model:
 - `cid` is the live inspectable bridge token written to `data-cid` when a mounted node needs DOM/debugger/registry bridging
 - `NodeLocator` is a retired transitional wrapper and must not remain in runtime-facing contracts
 - repeated structure remains available through `instancePath`, but mounted lookup/debugger/registry entry is `cid`
+- FW-14 subtree supply (plan 2026-12-28-fw14): `CompileSchemaOptions.subtreeSupply` / `subtreeSupplyCollect` add an opt-in incremental-compile channel — raw schema object identity maps to previously compiled `TemplateNode` subtrees; when the walk meets the exact same raw schema object at the same template path it links the supplied subtree in instead of recompiling, and the root enrichment pass re-stamps `snapshotId` / `templateNodeId` / `cidState` over the merged tree (restamp-inherit, resolution-invariant because every `compile()` of one compiler instance records the same registry). Path-shifted reuse (sibling insert/remove, subtree move) falls back to full recompile. Absent options keep the default path byte-identical. `normalizeNodeInput` maintains the per-runtime supply index unconditionally, so designer-style immutable edits reuse unchanged subtrees automatically
 
 `cid` belongs on the mounted inspectable node root, not mechanically on the innermost interactive element.
 
