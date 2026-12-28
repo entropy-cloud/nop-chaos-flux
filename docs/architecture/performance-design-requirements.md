@@ -205,6 +205,25 @@ measurement modules and must not stack a second `<Profiler>` on the page.
    verdict in `m5-bench-batch.mjs`). Dated-note: added by plan
    `docs/plans/2026-12-28-fw7-input-commit-reduction-plan.md` (red line 1:
    contract lands before any input-path optimization code).
+5. **Formula-leaf eval count (FW-10, 2026-12-28)** — `formula-leaf-eval-count`:
+   the number of flux-formula leaf-level `evaluateLeaf`/`exec` executions
+   (expression-node / template-node leaves) under a fixed discriminating
+   workload, same write sequence before/after. Counting surface: in-process
+   vitest counter face behind an explicit module-level gate (FW-13③ form,
+   NOT `import.meta.env`) + flux-slice modeling rerun ×3 as the modeling
+   comparison face (independent caliber, disclosed separately). The
+   min-of-3 / load<40 contract window applies to the optional page-level
+   corroboration face only. P8 caliber note: this metric counts evaluation
+   occurrences and is deliberately independent of the P8 commit-time caliber
+   (ms) and of metric 3's wake-ups caliber — the three are never merged.
+   before/after caliber binds the user-signed comparison anchor
+   「flux-slice modeling 200,970 → 4,030 (~50x)」 as the _modeling-form_
+   reference; real-workload results are reported as measured and honestly
+   revised when the modeling magnitude is not reachable (no page-level
+   claims). Dated-note: added by plan
+   `docs/plans/2026-12-28-fw10-formula-signal-graph-plan.md` (red line 1:
+   this contract entry landed before any leaf-gating optimization code —
+   provable via git/diff time order).
 
 ### Gate Role
 

@@ -152,6 +152,12 @@ export function createCompositeScopeStore(
     getLastChange() {
       return lastChange;
     },
+    // FW-10: composite stores interleave independent child/parent revision
+    // counters — getLastChange() observes only the LAST of possibly several
+    // changes (and descendant adapter channels can commit changes without a
+    // revision bump), so the leaf gate is fully disabled here (pre-gate
+    // behavior).
+    lastChangeTracksWrites: false,
     setSnapshot(next: Record<string, any>, change?: ScopeChange) {
       ownStore.setSnapshot(next, change);
     },
