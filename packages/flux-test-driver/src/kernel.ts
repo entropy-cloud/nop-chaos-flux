@@ -102,8 +102,25 @@ export function collectLogBatch(
 function startLogEmit(api: () => DebuggerApiView | undefined): void {
   if (logTimer) return;
   let lastSeq = 0;
+  // Login-gated pages mount the kernel after the installFt snapshot, so the
+  // one-shot attach frame reports attached:false. Re-emit the live state once
+  // the API appears; the runner merges attach frames last-wins (spec-context).
+  let lateAttachReported = false;
   logTimer = nativeSetInterval(() => {
     if (!gatewaySocket || gatewaySocket.readyState !== WebSocket.OPEN) return;
+    if (!lateAttachReported && api()) {
+      lateAttachReported = true;
+      try {
+        gatewaySocket.send(
+          JSON.stringify({
+            event: 'test.result',
+            payload: { phase: 'attach', attached: true, gatewayConnected: true },
+          }),
+        );
+      } catch {
+        // reporting is best-effort; never fail the spec over it
+      }
+    }
     try {
       const raw = api()?.queryEvents?.() as
         | Array<{
