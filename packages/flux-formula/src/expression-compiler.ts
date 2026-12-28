@@ -17,7 +17,10 @@ import { createEvalContext, createStateFromNode, evaluateNode } from './evaluate
 
 export function createExpressionCompiler(
   formulaCompiler: FormulaCompiler = createFormulaCompiler(),
+  options?: { contextFactory?: (scope: ScopeRef) => EvalContext },
 ): ExpressionCompiler {
+  const makeContext = (scope: ScopeRef): EvalContext =>
+    options?.contextFactory ? options.contextFactory(scope) : createEvalContext(scope);
   return {
     formulaCompiler,
     compileNode<T = unknown>(input: T, options?: ExpressionCompileOptions): CompiledValueNode<T> {
@@ -65,7 +68,7 @@ export function createExpressionCompiler(
         return input.value;
       }
 
-      return input.exec(createEvalContext(scope), env, state).value;
+      return input.exec(makeContext(scope), env, state).value;
     },
     evaluateWithState<T = unknown>(
       input: DynamicRuntimeValue<T>,
@@ -73,7 +76,7 @@ export function createExpressionCompiler(
       env: RendererEnv,
       state: RuntimeValueState<T>,
     ): ValueEvaluationResult<T> {
-      return input.exec(createEvalContext(scope), env, state);
+      return input.exec(makeContext(scope), env, state);
     },
   };
 }

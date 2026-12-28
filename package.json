@@ -9,6 +9,7 @@
     "bench:flux-cli": "node scripts/bench/flux-cli-perf-harness.mjs",
     "bench:m5": "node scripts/bench/m5-bench-batch.mjs",
     "bench:kernel-dispatch": "pnpm --filter @nop-chaos/flux-runtime bench:kernel-dispatch",
+    "bench:fw3-eval-allocations": "pnpm --filter @nop-chaos/flux-runtime bench:fw3-eval-allocations",
     "audit:knip": "knip --config knip.json",
     "audit:knip:packages": "knip --config knip.json --workspace \"./packages/*\"",
     "audit:knip:playground": "knip --config knip.json --workspace ./apps/playground",

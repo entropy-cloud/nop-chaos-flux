@@ -318,6 +318,8 @@ Rules:
 - `materialize()` exists for the minority case that needs a complete object view
 - when dynamic values are evaluated on the tracked path, runtime may attach a dependency collector so each successful run refreshes the actual path set it read
 
+EvalContext lifecycle (FW-3, 2026-12-28): `createEvalContext(scope)` allocates one closure per call; the closure's `materialized` cache is valid only within one kernel revision. The default runtime-owned expression compiler (`flux-runtime/src/runtime-factory.ts`) wires a revision-scoped context factory (`flux-runtime/src/eval-context-cache.ts`): contexts are cached per `(scope instance, kernel revision)` in a `WeakMap`, so repeated evaluations within one revision share one context and its materialized snapshot, and any store write (revision bump in `kernel-scope-store.ts`) swaps the entry and forces re-materialization. `resolve()`/`has()` always read the scope live, so reuse safety hinges only on the revision-scoped snapshot. Leak prevention is structural: one entry per scope keyed weakly; revision churn replaces the entry, disposed scopes release it with the key. Hosts that supply their own `ExpressionCompiler` opt in via `createExpressionCompiler(formulaCompiler, { contextFactory })`.
+
 ### `ScopeRef`
 
 Current exported contract:

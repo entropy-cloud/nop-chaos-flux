@@ -18,7 +18,7 @@ import type {
 } from '@nop-chaos/flux-core';
 import { createSchemaCompiler } from '@nop-chaos/flux-compiler';
 import { createCompiledCidState } from '@nop-chaos/flux-core';
-import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
+import { createFormulaCompiler, createRevisionScopedExpressionCompiler } from './eval-context-cache.js';
 import { createActionDispatcher } from '@nop-chaos/flux-action-core';
 import { compileActions } from '@nop-chaos/flux-compiler';
 import { createActionRuntimeAdapter } from './action-adapter.js';
@@ -74,7 +74,7 @@ export function createRendererRuntime(input: CreateRendererRuntimeInput): Render
   );
   const plugins = sortRendererPlugins(input.plugins);
   const expressionCompiler =
-    input.expressionCompiler ?? createExpressionCompiler(createFormulaCompiler(input.formulaRegistry));
+    input.expressionCompiler ?? createRevisionScopedExpressionCompiler(createFormulaCompiler(input.formulaRegistry));
   const defaultCidState = createCompiledCidState();
   const schemaCompiler =
     input.schemaCompiler ??

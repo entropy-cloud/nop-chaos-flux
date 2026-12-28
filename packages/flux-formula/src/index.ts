@@ -1,5 +1,6 @@
 export { createFormulaCompiler } from './compile.js';
 export { createExpressionCompiler } from './expression-compiler.js';
+export { createEvalContext } from './evaluate.js';
 export { parseFormula } from './parser.js';
 export { evaluateAst, UnpopulatedScopeAccessError } from './evaluator.js';
 export type { UndefinedVariableInfo } from '@nop-chaos/flux-core';
