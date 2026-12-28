@@ -24,10 +24,13 @@ pnpm build                  # all packages
 pnpm test                   # all packages
 pnpm lint                   # all packages
 pnpm check                  # repo-wide static checks (see note below)
+pnpm verify                 # full gate: typecheck → build → lint → test → check
 pnpm --filter @nop-chaos/flux-runtime typecheck   # per package
 ```
 
 `pnpm check` runs the repository's static-check chain (workspace-manifest-deps, oversized-code-files, i18n keys, etc.). Treat it as part of the verification checklist: **zero new hits beyond the registered pre-existing red list** (the registered list lives in `docs/logs/` — e.g. `check:oversized-code-files` pre-existing over-limit files that are registered governance debt). If your change adds a new hit, split/register it before finishing; do not claim "full-green" while `pnpm check` reports unregistered red.
+
+`pnpm verify` runs all five gates in order and stops at the first failure. In plan frontmatter use the single aggregate key `verify: [verify]` and record one `pass verify <runId> exit=0 payload=<hash>` line; do not split the five commands into five verify keys. The individual commands above remain available for focused iteration.
 
 Always run `typecheck`, `build`, and `lint` after making **CODE** changes. Run tests when relevant.
 
@@ -295,6 +298,7 @@ Changing external API, routing, or auth logic **must not** use "Not applicable".
 
 Before finishing any task:
 
+- [ ] `pnpm verify` passes (typecheck → build → lint → test → check; stops at first failure)
 - [ ] `pnpm typecheck` passes
 - [ ] `pnpm build` passes
 - [ ] `pnpm lint` passes (if applicable)

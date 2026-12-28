@@ -32,17 +32,20 @@ This file intentionally does **not** track "what is being worked on right now". 
 
 ## Verification Commands
 
-| Purpose                  | Command                                    |
-| ------------------------ | ------------------------------------------ |
-| Install dependencies     | `pnpm install`                             |
-| Run playground           | `pnpm dev`                                 |
-| Typecheck (all packages) | `pnpm typecheck`                           |
-| Typecheck (one package)  | `pnpm --filter @nop-chaos/<pkg> typecheck` |
-| Build (all)              | `pnpm build`                               |
-| Unit tests (all)         | `pnpm test`                                |
-| E2E tests                | `pnpm test:e2e`                            |
-| Lint (all)               | `pnpm lint`                                |
-| Repo-wide static checks  | `pnpm check`                               |
+| Purpose                  | Command                                                 |
+| ------------------------ | ------------------------------------------------------- |
+| Install dependencies     | `pnpm install`                                          |
+| Run playground           | `pnpm dev`                                              |
+| Typecheck (all packages) | `pnpm typecheck`                                        |
+| Typecheck (one package)  | `pnpm --filter @nop-chaos/<pkg> typecheck`              |
+| Full verification gate   | `pnpm verify` (typecheck → build → lint → test → check) |
+| Build (all)              | `pnpm build`                                            |
+| Unit tests (all)         | `pnpm test`                                             |
+| E2E tests                | `pnpm test:e2e`                                         |
+| Lint (all)               | `pnpm lint`                                             |
+| Repo-wide static checks  | `pnpm check`                                            |
+
+Plans use `verify: [verify]` as the single verification key for the full gate, recording one `pass verify` receipt per snapshot; the individual commands remain available for focused iteration.
 
 ## Optional Layers Currently In Use
 
