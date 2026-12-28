@@ -10,6 +10,10 @@ import type { FlattenedGroupRow } from './table-flattened-items.js';
  * branches must stay in lockstep — the virtual side previously carried an
  * "exactly like the non-virtual branch" comment instead of sharing. */
 
+// Ref-stable fallback so the memoized TableGroupHeaderRow comparator (FW-8)
+// never sees a fresh `() => undefined` identity per render.
+const noopToggle = () => undefined;
+
 export function renderGroupHeaderRow(
   item: FlattenedGroupRow,
   key: React.Key,
@@ -26,7 +30,7 @@ export function renderGroupHeaderRow(
       aggregateText={formatGroupAggregateText(group.aggregates)}
       collapsed={collapsed}
       columnCount={columnCount}
-      onToggle={onToggleGroupCollapse ?? (() => undefined)}
+      onToggle={onToggleGroupCollapse ?? noopToggle}
     />
   );
 }

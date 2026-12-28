@@ -1,3 +1,4 @@
+import React from 'react';
 import { Button, TableCell, TableRow } from '@nop-chaos/ui';
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import { t } from '@nop-chaos/flux-i18n';
@@ -12,7 +13,12 @@ export interface TableGroupHeaderRowProps {
   onToggle: (groupKey: string) => void;
 }
 
-export function TableGroupHeaderRow(props: TableGroupHeaderRowProps) {
+// H10 dual-regime note (FW-8): the React Compiler preset is only active in the
+// playground vite host — test environments have no compiler — so the row-level
+// bailout is an explicit React.memo (table-data-row-render.tsx precedent).
+// Comparator is field-wise (non-coarsening): every prop compared, onToggle by
+// identity — the skipped re-render set stays a subset of the true re-render set.
+export function TableGroupHeaderRowView(props: TableGroupHeaderRowProps) {
   const { groupKey, label, count, aggregateText, collapsed, columnCount, onToggle } = props;
 
   return (
@@ -46,3 +52,23 @@ export function TableGroupHeaderRow(props: TableGroupHeaderRowProps) {
     </TableRow>
   );
 }
+
+export function areGroupHeaderRowPropsEqual(
+  prev: TableGroupHeaderRowProps,
+  next: TableGroupHeaderRowProps,
+): boolean {
+  return (
+    prev.groupKey === next.groupKey &&
+    prev.label === next.label &&
+    prev.count === next.count &&
+    prev.aggregateText === next.aggregateText &&
+    prev.collapsed === next.collapsed &&
+    prev.columnCount === next.columnCount &&
+    prev.onToggle === next.onToggle
+  );
+}
+
+export const TableGroupHeaderRow = React.memo(
+  TableGroupHeaderRowView,
+  areGroupHeaderRowPropsEqual,
+);

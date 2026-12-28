@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { TableSchema } from '../schemas.js';
 import type { TableRowEntry } from './types.js';
 import {
@@ -31,7 +31,9 @@ export function useTableGrouping(input: UseTableGroupingInput) {
     [tableSchemaProps.group, treeMode],
   );
   const [collapsedGroupKeys, setCollapsedGroupKeys] = useState<Set<string>>(() => new Set());
-  const handleToggleGroupCollapse = (groupKey: string) => {
+  // Ref-stable handler (FW-8): identity feeds the memoized TableGroupHeaderRow
+  // comparator via onToggle; a fresh closure per render would defeat the memo.
+  const handleToggleGroupCollapse = useCallback((groupKey: string) => {
     setCollapsedGroupKeys((current) => {
       const next = new Set(current);
       if (next.has(groupKey)) {
@@ -41,7 +43,7 @@ export function useTableGrouping(input: UseTableGroupingInput) {
       }
       return next;
     });
-  };
+  }, []);
   const groupModel = useMemo(
     () => (groupConfig ? buildTableGroups(treeFlattenedData, groupConfig) : null),
     [groupConfig, treeFlattenedData],
