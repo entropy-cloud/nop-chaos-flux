@@ -22,6 +22,7 @@ import { PasswordStrengthMeter } from './input-password-strength.js';
 import type { InputSchema } from '../schemas.js';
 import { useInputSuggest } from './input-suggest.js';
 import { resolveInputMode, scrollRefIntoViewOnMobile } from './mobile-touch-utils.js';
+import { useDebouncedFieldCommit } from './input-commit-debounce.js';
 import { SelectRenderer } from './input-choice-renderers.js';
 import { TextareaRenderer } from './textarea-renderer.js';
 import {
@@ -148,6 +149,11 @@ export const inputEnhancementFieldRules: Record<string, Slot> = {
     kind: 'prop',
     shape: { kind: 'unknown' },
   },
+  commitDebounceMs: {
+    key: 'commitDebounceMs',
+    kind: 'prop',
+    shape: { kind: 'unknown' },
+  },
 };
 
 export const textareaEnhancementFieldRules: Record<string, Slot> = {
@@ -233,6 +239,17 @@ export function createInputRenderer(inputType: string) {
     const inputRef = useRef<HTMLInputElement | null>(null);
     const initialValueRef = useRef(inputValue);
 
+    // FW-7: opt-in trailing commit debounce (undefined → inert, bound value
+    // flows through unchanged; default path is byte-for-byte identical).
+    const commitDebounceMs =
+      typeof props.props.commitDebounceMs === 'number' && props.props.commitDebounceMs > 0
+        ? props.props.commitDebounceMs
+        : undefined;
+    const debouncedCommit = useDebouncedFieldCommit(inputValue, commitDebounceMs, (next) =>
+      handlers.onChange(next),
+    );
+    const displayValue = debouncedCommit.draftValue ?? inputValue;
+
     useStandardFieldHandle({
       id: props.id,
       name,
@@ -242,9 +259,13 @@ export function createInputRenderer(inputType: string) {
       getFocusTarget: () => inputRef.current,
       interactive: presentation.interactive,
       visible: props.meta.visible !== false,
-      clearValue: () => handlers.onChange(''),
+      clearValue: () => {
+        debouncedCommit.cancelPending();
+        handlers.onChange('');
+      },
       resetValue: () => {
         const initial = initialValueRef.current;
+        debouncedCommit.cancelPending();
         handlers.onChange(initial);
         return { fellBackToDefault: false };
       },
@@ -256,8 +277,8 @@ export function createInputRenderer(inputType: string) {
 
     const strengthEnabled = inputType === 'password' && props.props.showStrength === true;
     const strengthSlot =
-      strengthEnabled && inputValue.length > 0 ? (
-        <PasswordStrengthMeter value={inputValue} />
+      strengthEnabled && displayValue.length > 0 ? (
+        <PasswordStrengthMeter value={displayValue} />
       ) : null;
 
     const suggest = useInputSuggest({
@@ -277,7 +298,7 @@ export function createInputRenderer(inputType: string) {
       regions: props.regions,
       helpers: props.helpers,
       interactive: presentation.interactive,
-      inputValue,
+      inputValue: displayValue,
       onChange: handlers.onChange,
     });
 
@@ -308,13 +329,13 @@ export function createInputRenderer(inputType: string) {
     const showClearButton =
       clearable &&
       presentation.interactive &&
-      typeof inputValue === 'string' &&
-      inputValue.length > 0;
+      displayValue.length > 0;
 
     function handleBlur() {
-      if (trimContents && typeof inputValue === 'string' && inputValue.length > 0) {
-        const trimmed = inputValue.trim();
-        if (trimmed !== inputValue) {
+      debouncedCommit.flushPending();
+      if (trimContents && displayValue.length > 0) {
+        const trimmed = displayValue.trim();
+        if (trimmed !== displayValue) {
           handlers.onChange(trimmed);
         }
       }
@@ -322,6 +343,7 @@ export function createInputRenderer(inputType: string) {
     }
 
     function handleClear() {
+      debouncedCommit.cancelPending();
       handlers.onChange('');
     }
 
@@ -330,10 +352,10 @@ export function createInputRenderer(inputType: string) {
     }
 
     const counterText =
-      showCounter && typeof inputValue === 'string'
+      showCounter
         ? maxLength !== undefined
-          ? `${inputValue.length} / ${maxLength}`
-          : `${inputValue.length}`
+          ? `${displayValue.length} / ${maxLength}`
+          : `${displayValue.length}`
         : undefined;
 
     const revealSlot = revealEnabled ? (
@@ -364,7 +386,7 @@ export function createInputRenderer(inputType: string) {
       type: actualInputType,
       id: name ? `${name}-control` : undefined,
       name: name || undefined,
-      value: inputValue,
+      value: displayValue,
       inputMode,
       disabled: presentation.effectiveDisabled,
       readOnly: presentation.readOnly,
@@ -380,7 +402,13 @@ export function createInputRenderer(inputType: string) {
         suggest.handleFocus();
         scrollRefIntoViewOnMobile(isMobile, inputRef);
       },
-      onChange: (event: ChangeEvent<HTMLInputElement>) => handlers.onChange(event.target.value),
+      onChange: (event: ChangeEvent<HTMLInputElement>) => {
+        if (commitDebounceMs === undefined) {
+          handlers.onChange(event.target.value);
+          return;
+        }
+        debouncedCommit.handleChange(event.target.value, inputValue);
+      },
       onBlur: () => {
         handleBlur();
         suggest.handleBlur();

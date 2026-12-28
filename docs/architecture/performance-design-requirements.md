@@ -190,6 +190,22 @@ measurement modules and must not stack a second `<Profiler>` on the page.
    Threshold: no hard pass/fail bound; the measured count is the P7 fan-out
    baseline consumed by the T4-4 signal-projection gate decision.
 
+4. **Filter-input commits-per-keystroke (FW-7, 2026-12-28)** — on the fixed
+   filter-input bracket (20 scripted keystrokes over
+   `perfState.filterText`), `commitsDelta / steps` — a **commit-count
+   caliber**, deliberately independent of the P8 commit-time caliber above
+   (`actualDuration` ms stays metric 1's concern and is never folded into
+   this number). Contract caliber: fixed benchmark page
+   `#/performance-table` with `?diagnostics=1`, fixed interaction script,
+   min-of-3 runs, contract window load <40. Threshold (user-signed value,
+   2026-12-28): **≤ 2 commits per keystroke (min-of-3)**. Derived on the
+   bench output face as `bracket.commitsPerKeystroke`
+   (`apps/playground/src/pages/performance-table/m5-bench.ts`) and batched by
+   `scripts/bench/lib/m5-bench-commits-per-keystroke.mjs` (min-of-N driver
+   verdict in `m5-bench-batch.mjs`). Dated-note: added by plan
+   `docs/plans/2026-12-28-fw7-input-commit-reduction-plan.md` (red line 1:
+   contract lands before any input-path optimization code).
+
 ### Gate Role
 
 - Metrics 1–3 constitute the M5-prereq baseline; after-numbers must satisfy

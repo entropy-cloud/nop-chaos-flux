@@ -43,6 +43,12 @@ export interface M5BracketResult {
   label: string;
   steps: number;
   commitsDelta: number;
+  /**
+   * FW-7 contract metric (plan 2026-12-28-fw7-input-commit-reduction-plan):
+   * commitsDelta / steps on the filter-input bracket — commit-count caliber,
+   * independent of the P8 actualDuration ms caliber. Threshold ≤2.
+   */
+  commitsPerKeystroke: number;
   totalCommitMs: number;
   avgCommitMs: number;
   p95CommitMs: number;
@@ -358,6 +364,7 @@ async function runBracket(input: {
     label: input.label,
     steps: input.steps,
     commitsDelta,
+    commitsPerKeystroke: input.steps > 0 ? Math.round((commitsDelta / input.steps) * 100) / 100 : 0,
     totalCommitMs,
     avgCommitMs: commitsDelta > 0 ? totalCommitMs / commitsDelta : 0,
     p95CommitMs: percentile95(samples),

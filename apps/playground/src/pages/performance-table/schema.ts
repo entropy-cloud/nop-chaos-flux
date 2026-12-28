@@ -189,6 +189,14 @@ const FILTER_INPUT_SCHEMA: SchemaInput = {
       testid: 'perf-filter-input',
       placeholder: 'username contains ...',
       clearable: true,
+      // FW-7 (plan 2026-12-28-fw7-input-commit-reduction-plan): opt-in
+      // trailing commit debounce on the input-text commit channel — coalesces
+      // the per-keystroke store writes so downstream consumers commit on the
+      // trailing edge. The knob is configurable on input-text; unset keeps
+      // the default per-keystroke commit behavior (zero change). The 120ms
+      // value here is a benchmark-page parameter, not a UX ruling (plan
+      // Non-Goals: UX 参数裁决留需求方).
+      commitDebounceMs: 120,
     },
     {
       type: 'text',
