@@ -225,6 +225,28 @@ measurement modules and must not stack a second `<Profiler>` on the page.
    this contract entry landed before any leaf-gating optimization code —
    provable via git/diff time order).
 
+6. **Pagination-next commits-per-click (R.2, 2026-12-29)** — on the fixed
+   pagination-next bracket (5 scripted pagination-next clicks),
+   `commitsDelta / clicks` — a **commit-count caliber**, deliberately
+   independent of the P8 commit-time ms caliber above and of metric 3's
+   wake-ups caliber (the three are never merged). Contract caliber: fixed
+   benchmark page `#/performance-table` with `?diagnostics=1`, fixed
+   interaction script, min-of-3 runs, contract window load <40. Threshold
+   ≤ **2 commits per click (min-of-3)**. Derived on the bench output face as
+   `bracket.commitsPerClick` (`apps/playground/src/pages/performance-table/m5-bench.ts`)
+   and batched by `scripts/bench/lib/m5-bench-commits-per-click.mjs`
+   (min-of-N driver verdict in `m5-bench-batch.mjs`). Dated-note: added by
+   plan `docs/plans/2026-12-29-r2-pagination-commit-reduction-plan.md`
+   (red line 1: this contract entry lands before any pagination-path
+   optimization code — provable via git/diff time order). Registration
+   rationale: same-family generalization of the user-signed FW-7 metric 4
+   「commits/击键 ≤2」(signed 2026-12-28) — the isomorphic mechanism
+   (write→cascade commit product reduction) applied to the pagination click
+   channel; the ≤2 threshold inherits the same-family signed value
+   (registration-only generalization, no separate sign-off awaited). The
+   main pagination target p95 per-node commit ≤9ms is already signed in the
+   roadmap 10x table (FW-2 carrier row) and binds directly.
+
 ### Gate Role
 
 - Metrics 1–3 constitute the M5-prereq baseline; after-numbers must satisfy
@@ -240,6 +262,20 @@ measurement modules and must not stack a second `<Profiler>` on the page.
   contract semantics, only replace the former `_tmp` drivers (overwrite
   protection, parameterized outputs, A/B interleave driver with guarded
   DEFAULT_BACKEND flip + git-clean restore).
+- Dated-note (2026-12-29, R.2 plan
+  `docs/plans/2026-12-29-r2-pagination-commit-reduction-plan.md`): the
+  m5-bench-ab dual-backend A/B interleave mode is **retired as unusable on
+  current HEAD** — the kernel `DEFAULT_BACKEND` module constant was removed
+  with the stage-A src implementation (`kernel.ts` hardcodes
+  `resolveKernelRecordStorage(options?.backend ?? 'signal')`; the
+  `kernel-backends.ts` factory table registers only `signal`), so the
+  guarded DEFAULT_BACKEND flip in `scripts/bench/lib/m5-bench-ab-core.mjs`
+  can no longer match its target line and refuses to run (R.1 evidenced).
+  Do not attempt m5-bench-ab in R rounds until a successor slice rebuilds
+  the second arm as a kernel-backends factory seam injecting the stage-A
+  replica (registered in that plan's Deferred But Adjudicated). All R.2
+  contract numbers remain signal single-backend caliber (the only
+  production backend).
 - Dated-note (2026-12-28, FW-12 plan): kernel-layer dual-backend dispatch
   micro-benchmark face is rerunnable as `pnpm bench:kernel-dispatch`
   (`packages/flux-runtime/src/state-kernel/__tests__/kernel-dispatch.bench.ts`;

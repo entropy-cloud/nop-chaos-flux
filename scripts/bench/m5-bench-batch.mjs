@@ -11,6 +11,7 @@ import { parseBatchArgs, checkOverwriteProtection } from './lib/m5-bench-args.mj
 import { readLoadAverage, isContractWindow } from './lib/load-window.mjs';
 import { runProbe, resolveProbeRun, PREREQ_HINT } from './m5-bench-probe.mjs';
 import { deriveCommitsPerKeystroke, minCommitsPerKeystrokeAcrossRuns, COMMIT_PER_KEYSTROKE_THRESHOLD } from './lib/m5-bench-commits-per-keystroke.mjs';
+import { deriveCommitsPerClick, minCommitsPerClickAcrossRuns, COMMIT_PER_CLICK_THRESHOLD } from './lib/m5-bench-commits-per-click.mjs';
 
 function fail(message) {
   console.error(`[batch] ${message}`);
@@ -139,7 +140,11 @@ export async function main(argv = process.argv) {
         brackets: file.script.brackets.map((b) => ({
           label: b.label,
           commits: b.commitsDelta,
+          // verdict derivation reads commitsDelta — carry it (FW-7/R.2 verdict
+          // lines used to derive from `commits` only and silently produced 0).
+          commitsDelta: b.commitsDelta,
           commitsPerKeystroke: b.label === 'filter-input' ? deriveCommitsPerKeystroke(b) : undefined,
+          commitsPerClick: b.label === 'pagination-next' ? deriveCommitsPerClick(b) : undefined,
           totalCommitMs: b.totalCommitMs,
           p95CommitMs: b.p95CommitMs,
           wakeMedian: b.wakeMedian,
@@ -186,6 +191,13 @@ export async function main(argv = process.argv) {
     const verdict = filterMin <= COMMIT_PER_KEYSTROKE_THRESHOLD ? 'PASS' : 'FAIL';
     console.log(
       `[batch] FW-7 filter-input commits/keystroke: min-of-${summaries.length} = ${filterMin} (threshold <=${COMMIT_PER_KEYSTROKE_THRESHOLD}: ${verdict})`,
+    );
+  }
+  const pagerMin = minCommitsPerClickAcrossRuns(summaries);
+  if (pagerMin != null) {
+    const verdict = pagerMin <= COMMIT_PER_CLICK_THRESHOLD ? 'PASS' : 'FAIL';
+    console.log(
+      `[batch] R.2 pagination-next commits/click: min-of-${summaries.length} = ${pagerMin} (threshold <=${COMMIT_PER_CLICK_THRESHOLD}: ${verdict})`,
     );
   }
   for (const entry of summaries) {

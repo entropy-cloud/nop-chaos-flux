@@ -49,6 +49,13 @@ export interface M5BracketResult {
    * independent of the P8 actualDuration ms caliber. Threshold ≤2.
    */
   commitsPerKeystroke: number;
+  /**
+   * R.2 contract metric (plan
+   * 2026-12-29-r2-pagination-commit-reduction-plan): commitsDelta / clicks
+   * on the pagination-next bracket — commit-count caliber, independent of
+   * the P8 actualDuration ms caliber. Threshold ≤2.
+   */
+  commitsPerClick: number;
   totalCommitMs: number;
   avgCommitMs: number;
   p95CommitMs: number;
@@ -365,6 +372,7 @@ async function runBracket(input: {
     steps: input.steps,
     commitsDelta,
     commitsPerKeystroke: input.steps > 0 ? Math.round((commitsDelta / input.steps) * 100) / 100 : 0,
+    commitsPerClick: input.steps > 0 ? Math.round((commitsDelta / input.steps) * 100) / 100 : 0,
     totalCommitMs,
     avgCommitMs: commitsDelta > 0 ? totalCommitMs / commitsDelta : 0,
     p95CommitMs: percentile95(samples),

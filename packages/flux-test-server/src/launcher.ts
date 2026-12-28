@@ -301,6 +301,11 @@ function buildHandle(
         return (result.result as { value?: T } | undefined)?.value as T;
       };
 
+      // Page.enable must precede every addScriptToEvaluateOnNewDocument
+      // registration (R.2 finding, 2026-12-29): init scripts registered
+      // before the enable call silently never run on the first navigation.
+      await sessionSend('Page.enable');
+
       // Isolated incognito BrowserContexts start with clean storage/cookies/IDB
       // natively, and receive a page-local virtualized clipboard shim to prevent
       // OS clipboard races across concurrent tabs (§5.2 ⑦). Only the shared
@@ -339,7 +344,6 @@ function buildHandle(
             resolve();
           });
         });
-        await sessionSend('Page.enable');
         await sessionSend('Page.navigate', { url: target });
         await loaded;
       };

@@ -16,6 +16,7 @@ import { dirname, resolve } from 'node:path';
 import { parseProbeArgs, checkOverwriteProtection } from './lib/m5-bench-args.mjs';
 import { readLoadAverage, isContractWindow } from './lib/load-window.mjs';
 import { deriveCommitsPerKeystroke } from './lib/m5-bench-commits-per-keystroke.mjs';
+import { deriveCommitsPerClick } from './lib/m5-bench-commits-per-click.mjs';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const LAUNCHER_PATH = resolve(SCRIPT_DIR, '../../packages/flux-test-server/dist/launcher.js');
@@ -164,8 +165,9 @@ export async function runProbe(values, log = (m) => console.log(m)) {
     const parsed = JSON.parse(scriptRaw);
     for (const bracket of parsed.brackets) {
       const cpk = bracket.label === 'filter-input' ? ` commitsPerKeystroke=${deriveCommitsPerKeystroke(bracket)}` : '';
+      const cpc = bracket.label === 'pagination-next' ? ` commitsPerClick=${deriveCommitsPerClick(bracket)}` : '';
       log(
-        `[probe] ${bracket.label}: steps=${bracket.steps} commits=${bracket.commitsDelta}${cpk} totalCommitMs=${bracket.totalCommitMs.toFixed(1)} p95CommitMs=${bracket.p95CommitMs.toFixed(1)} wakeMedian=${bracket.wakeMedian} wakeMax=${bracket.wakeMax}`,
+        `[probe] ${bracket.label}: steps=${bracket.steps} commits=${bracket.commitsDelta}${cpk}${cpc} totalCommitMs=${bracket.totalCommitMs.toFixed(1)} p95CommitMs=${bracket.p95CommitMs.toFixed(1)} wakeMedian=${bracket.wakeMedian} wakeMax=${bracket.wakeMax}`,
       );
     }
     if (parsed.scroll) {
