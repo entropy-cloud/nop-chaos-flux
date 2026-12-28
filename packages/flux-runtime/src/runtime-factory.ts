@@ -47,6 +47,10 @@ import { sortRendererPlugins } from './runtime-plugins.js';
 import { createModuleCache } from './module-cache.js';
 import { createScopeRef, createScopeStore, toRecord } from './scope.js';
 import { __registerSurfaceChildScopeFactory } from './state-kernel/surface.js';
+import {
+  beginKernelActionWriteWindow,
+  endKernelActionWriteWindow,
+} from './state-kernel/kernel.js';
 import { createRuntimeDebugInstrumentation } from './debug-instrumentation.js';
 import type { CreateRendererRuntimeInput } from './runtime-factory-input.js';
 import type { ActionDispatcherRef, ExecuteSourceRef } from './runtime-owned-factories-wiring.js';
@@ -333,7 +337,10 @@ export function createRendererRuntime(input: CreateRendererRuntimeInput): Render
     },
     createChildScope(parent, patch, options) {
       const data = toRecord(patch);
-      const store = createScopeStore(data, { runtimeId });
+      const store = createScopeStore(data, {
+        runtimeId,
+        deferInActionWriteWindow: !options?.syncWritesInActionWindow,
+      });
       const scopeBaseId = options?.scopeKey ?? `${parent.id}:${options?.pathSuffix ?? 'child'}`;
             // Deliberately not flux-core genId: `${baseId}:${rand}` scope shape.
       const scopeId = `${scopeBaseId}:${Math.random().toString(36).slice(2, 10)}`;
@@ -633,6 +640,12 @@ export function createRendererRuntime(input: CreateRendererRuntimeInput): Render
     evaluator: { evaluate, compileValue, evaluateCompiled },
     adapter,
     expressionCompiler,
+    // FW-6: framework-level action write-batching window backed by the state
+    // kernel module (kernel.ts) — multi-write action sequences notify once.
+    writeBatch: {
+      begin: beginKernelActionWriteWindow,
+      end: endKernelActionWriteWindow,
+    },
     actionProgramCompiler: {
       compile: (action: ActionSchema | ActionSchema[], compiler: ExpressionCompiler) =>
         compileActions(action, compiler),

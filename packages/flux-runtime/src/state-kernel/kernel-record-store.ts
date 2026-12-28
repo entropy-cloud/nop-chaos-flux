@@ -24,7 +24,10 @@ export function createKernelRecordStore<T extends object>(
   initial: T,
 ): KernelRecordStore<T> {
   const keys = Object.keys(initial) as (keyof T)[];
-  const kernel = createStateKernel();
+  // FW-6: record-store commits stay per-commit synchronous — their subscribers
+  // include edge-triggered runtime machinery (submitting transitions, revision
+  // identity) that must observe every commit.
+  const kernel = createStateKernel({ deferInActionWriteWindow: false });
   let revision = 0;
   let cached: T | undefined;
 

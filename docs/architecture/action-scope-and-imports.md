@@ -1220,6 +1220,45 @@ Do not try to model imported library capabilities by pretending they are compone
 
 ## Runtime Integration
 
+### FW-6 Action Write-Batching Window
+
+The dispatcher opens a framework-level write-batching window around every
+dispatch loop (`ActionDispatcherConfig.writeBatch`, optional hook — dispatcher
+stays kernel-decoupled; the implementation lives in flux-runtime's state-kernel
+module, `beginKernelActionWriteWindow` / `endKernelActionWriteWindow` in
+`packages/flux-runtime/src/state-kernel/kernel.ts`, wired at
+`runtime-factory.ts`).
+
+Semantics (FW-6, 2026-12-28):
+
+- Store writes executed by action handlers inside one dispatch — including
+  writes across `await` segments (async handler shapes) — collapse into a
+  single kernel flush notification; the deferred flush carries the union of
+  pending paths (kernel-scope-store merges per-write `ScopeChange.paths` during
+  the window), so subscriber wake sets equal the union of the per-write wake
+  sets (roadmap red line 3) — no more, no less.
+- Delivery timing: pending writes drain at the earlier of the current
+  macrotask boundary or window end. A write followed by a slow async step is
+  therefore notified promptly (next macrotask), not held until dispatch end;
+  by the time `dispatch()` resolves, every executed write has been flushed.
+- Error paths: the window closes in the dispatch `finally`; writes executed
+  before a failing step are flushed exactly once (kernel batch finally
+  semantics preserved).
+- Writes outside action dispatch (direct handler `scope.update` calls outside
+  any dispatch, form/page/surface record-store commits, host-projection
+  scope writes) are unaffected: the window defers only kernel-scope-store
+  business writes; kernel-record stores and host-projection scopes opt out
+  (`deferInActionWriteWindow: false` / `syncWritesInActionWindow`) because
+  their subscribers attach/detach per commit and must observe every write —
+  a deferred notification can arrive after the subscriber detached and
+  dead-lock the render cascade.
+- There is no per-action opt-out whitelist: no inventoried action shape
+  requires per-write notification semantics (FW-6 Phase 1 inventory).
+- Consumer contract change: code that assumed a scope write is visible to
+  scope subscribers synchronously within the click/dispatch tick must now
+  await the settle (`await dispatch(...)` resolves only after the drain;
+  UI assertions use `findByText`/`waitFor`).
+
 ### Renderer Runtime Surface
 
 The runtime already needs an action-scope-aware dispatch path, and the contract should remain consistent with the current `RendererRuntime.dispatch()` shape in `packages/flux-core/src/types/renderer-core.ts` (the root `packages/flux-core/src/index.ts` entry only re-exports that type surface).

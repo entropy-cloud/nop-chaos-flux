@@ -1,6 +1,10 @@
 import type { ScopeChange, ScopeStore } from '@nop-chaos/flux-core';
 import { sanitizeSnapshot } from '../scope-sanitize.js';
 import { createDefaultChange, normalizeScopeChange, notifyStoreWriteObservers } from '../scope-store-shared.js';
+import {
+  isKernelActionWriteWindowArmed,
+  kernelActionWriteWindowGeneration,
+} from './kernel.js';
 import { createStateKernel } from './kernel.js';
 import type { StateKernel } from './kernel-contract.js';
 
@@ -9,12 +13,24 @@ const LAST_CHANGE_KEY = 'lastChange';
 
 export function createKernelScopeStore(
   initialData: Record<string, any>,
-  options?: { runtimeId?: string; kernel?: StateKernel },
+  options?: {
+    runtimeId?: string;
+    kernel?: StateKernel;
+    deferInActionWriteWindow?: boolean;
+  },
 ): ScopeStore<Record<string, any>> & { __scopeId__?: string; __runtimeId__?: string } {
   let scopeId: string | undefined;
   let runtimeId: string | undefined = options?.runtimeId;
   let revision = 0;
-  const kernel = options?.kernel ?? createStateKernel();
+  // FW-6: inside an armed action-write window, per-write changes merge into
+  // one accumulated change (paths union + attribution union) so the single
+  // deferred flush carries the full write set, not just the last write.
+  let windowAccumGeneration = -1;
+  let windowAccumPaths: string[] | undefined;
+  let windowAccumAttributions: Record<string, import('@nop-chaos/flux-core').PathAttributionEntry> | undefined;
+  const kernel =
+    options?.kernel ??
+    createStateKernel({ deferInActionWriteWindow: options?.deferInActionWriteWindow ?? true });
 
   kernel.batch(() => {
     kernel.set(SNAPSHOT_KEY, sanitizeSnapshot(initialData));
@@ -33,11 +49,33 @@ export function createKernelScopeStore(
     },
     setSnapshot(next, change) {
       revision += 1;
-      const normalizedChange: ScopeChange = {
+      let normalizedChange: ScopeChange = {
         ...normalizeScopeChange(change, scopeId),
         revision,
         ...(runtimeId !== undefined ? { runtimeId } : {}),
       };
+      if (isKernelActionWriteWindowArmed()) {
+        const generation = kernelActionWriteWindowGeneration();
+        if (windowAccumGeneration !== generation) {
+          windowAccumGeneration = generation;
+          windowAccumPaths = undefined;
+          windowAccumAttributions = undefined;
+        }
+        windowAccumPaths = windowAccumPaths
+          ? [...new Set([...windowAccumPaths, ...normalizedChange.paths])]
+          : [...normalizedChange.paths];
+        if (normalizedChange.pathAttributions) {
+          windowAccumAttributions = {
+            ...windowAccumAttributions,
+            ...normalizedChange.pathAttributions,
+          };
+        }
+        normalizedChange = {
+          ...normalizedChange,
+          paths: windowAccumPaths,
+          ...(windowAccumAttributions ? { pathAttributions: windowAccumAttributions } : {}),
+        };
+      }
       kernel.batch(() => {
         kernel.set(SNAPSHOT_KEY, next);
         kernel.set(LAST_CHANGE_KEY, normalizedChange);

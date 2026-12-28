@@ -13,7 +13,7 @@ export {
 // moved to scope-store-shared.ts (deps cycle resolved).
 export function createScopeStore(
   initialData: Record<string, any>,
-  options?: { runtimeId?: string },
+  options?: { runtimeId?: string; deferInActionWriteWindow?: boolean },
 ): ScopeStore<Record<string, any>> {
   return createKernelScopeStore(initialData, options);
 }

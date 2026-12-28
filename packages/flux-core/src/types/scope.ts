@@ -66,4 +66,12 @@ export interface CreateScopeOptions {
   source?: 'root' | 'row' | 'dialog' | 'drawer' | 'form' | 'fragment' | 'custom';
   /** bug 163 (P1-MA4.1-007): child scope delegates update() to parent — transparent overlay writes. */
   delegateWrites?: boolean;
+  /**
+   * FW-6: scope writes stay synchronous even inside an armed action-write
+   * window. INTERNAL runtime field for render-cascade machinery (host
+   * projection scopes) whose subscribers attach/detach per commit and must
+   * observe every write — action-driven business scopes keep the default
+   * (deferred) batching.
+   */
+  syncWritesInActionWindow?: boolean;
 }

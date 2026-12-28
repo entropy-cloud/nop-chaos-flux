@@ -5,7 +5,7 @@ import { createBasicSchemaRenderer, env, formulaCompiler } from '../test-support
 describe('event handler contracts', () => {
   afterEach(() => cleanup());
 
-  it('button renderer dispatches action on click', () => {
+  it('button renderer dispatches action on click', async () => {
     const SchemaRenderer = createBasicSchemaRenderer();
     render(
       <SchemaRenderer
@@ -24,7 +24,9 @@ describe('event handler contracts', () => {
     const button = screen.getByRole('button', { name: 'Submit' });
     expect(button).toBeTruthy();
     fireEvent.click(button);
-    expect(screen.getByText('Result: clicked')).toBeTruthy();
+    // FW-6: action-driven writes notify per batch window (macrotask drain),
+    // not synchronously at write time — await the settle.
+    expect(await screen.findByText('Result: clicked')).toBeTruthy();
   });
 
   it('container renders body region correctly', () => {

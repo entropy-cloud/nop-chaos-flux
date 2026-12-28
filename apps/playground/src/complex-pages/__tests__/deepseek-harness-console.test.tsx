@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, fireEvent } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { createShowcaseEnv } from '../shared/showcase-env';
 import { SchemaPage } from '../schema-page';
 
@@ -143,7 +143,9 @@ describe('deepseek-harness-console replica', () => {
     expect(screen.queryByTestId('dsh-traj-view')).toBeNull();
   });
 
-  it('M2-WI1: trajectory search filters rows via CONTAINS and collapse buttons hide groups', () => {
+  // FW-6: action-driven scope writes notify per batch window (macrotask
+  // drain), so interactions await the settle instead of asserting synchronously.
+  it('M2-WI1: trajectory search filters rows via CONTAINS and collapse buttons hide groups', async () => {
     render(<SchemaPage pageId="deepseek-harness-console" env={env} />);
 
     fireEvent.click(
@@ -153,27 +155,36 @@ describe('deepseek-harness-console replica', () => {
 
     // 轮次 collapse hides every record row (headers stay)
     fireEvent.click(screen.getByTestId('dsh-traj-collapse-turns'));
-    expect(screen.queryAllByTestId('dsh-traj-record').length).toBe(0);
+    await waitFor(() => expect(screen.queryAllByTestId('dsh-traj-record')).toHaveLength(0));
     fireEvent.click(screen.getByTestId('dsh-traj-collapse-turns'));
-    expect(screen.getAllByTestId('dsh-traj-record').length).toBe(recordCount);
+    await waitFor(() =>
+      expect(screen.getAllByTestId('dsh-traj-record')).toHaveLength(recordCount),
+    );
 
     // 调用 collapse hides tool + subtool rows only
     fireEvent.click(screen.getByTestId('dsh-traj-collapse-calls'));
-    const remaining = screen.getAllByTestId('dsh-traj-record');
-    expect(remaining.length).toBeLessThan(recordCount);
-    expect(
-      remaining.some((n) => n.querySelector('.dsh-traj-chip-tool')),
-    ).toBe(false);
+    await waitFor(() => {
+      const remaining = screen.getAllByTestId('dsh-traj-record');
+      expect(remaining.length).toBeLessThan(recordCount);
+      expect(
+        remaining.some((n) => n.querySelector('.dsh-traj-chip-tool')),
+      ).toBe(false);
+    });
     fireEvent.click(screen.getByTestId('dsh-traj-collapse-calls'));
+    await waitFor(() =>
+      expect(screen.getAllByTestId('dsh-traj-record')).toHaveLength(recordCount),
+    );
 
     // search filters via CONTAINS on text/label
     const search = screen
       .getByTestId('dsh-traj-search')
       .querySelector('input') as HTMLInputElement;
     fireEvent.change(search, { target: { value: 'grep' } });
-    const filtered = screen.getAllByTestId('dsh-traj-record');
-    expect(filtered.length).toBeLessThan(recordCount);
-    expect(screen.queryByText(/帮我梳理三栏 harness 骨架/)).toBeNull();
-    expect(screen.queryByText(/--dsh-repl-brand-blue/)).toBeTruthy();
+    await waitFor(() => {
+      const filtered = screen.getAllByTestId('dsh-traj-record');
+      expect(filtered.length).toBeLessThan(recordCount);
+      expect(screen.queryByText(/帮我梳理三栏 harness 骨架/)).toBeNull();
+      expect(screen.queryByText(/--dsh-repl-brand-blue/)).toBeTruthy();
+    });
   });
 });

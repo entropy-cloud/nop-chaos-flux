@@ -187,7 +187,7 @@ describe('button enhancements (E2e)', () => {
       expect(button.className).toContain('nop-button-variant-outline');
     });
 
-    it('fires onClick when not disabled and not loading', () => {
+    it('fires onClick when not disabled and not loading', async () => {
       const SchemaRenderer = createBasicSchemaRenderer();
       render(
         <SchemaRenderer
@@ -205,7 +205,9 @@ describe('button enhancements (E2e)', () => {
       );
       const button = screen.getByRole('button', { name: 'Click' });
       fireEvent.click(button);
-      expect(screen.getByText('Result: true')).toBeTruthy();
+      // FW-6: action-driven writes notify per batch window (macrotask drain),
+      // not synchronously at write time — await the settle.
+      expect(await screen.findByText('Result: true')).toBeTruthy();
     });
 
     it('respects explicit disabled', () => {

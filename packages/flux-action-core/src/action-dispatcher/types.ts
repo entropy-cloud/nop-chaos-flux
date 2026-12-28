@@ -27,6 +27,14 @@ export interface ActionDispatcherConfig {
   adapter: ActionRuntimeAdapter;
   expressionCompiler?: ExpressionCompiler;
   actionProgramCompiler?: ActionProgramCompiler;
+  /**
+   * FW-6: optional framework-level write-batching window. When present, the
+   * dispatcher opens the window at dispatch start and closes it in the
+   * dispatch `finally`, so store writes executed by action handlers (across
+   * await segments of one dispatch) batch into a single state-notification
+   * flush. Kernel-decoupled: the implementation lives in the runtime layer.
+   */
+  writeBatch?: { begin(): void; end(): void };
 }
 
 export interface PendingDebounceEntry {
@@ -55,6 +63,7 @@ export interface ActionDispatcherContext {
   adapter: ActionRuntimeAdapter;
   expressionCompiler?: ExpressionCompiler;
   actionProgramCompiler?: ActionProgramCompiler;
+  writeBatch?: { begin(): void; end(): void };
   compiledProgramCache: WeakMap<object, CompiledActionProgram>;
   pendingDebounces: Map<string, PendingDebounceEntry>;
   pendingDebounceMeta: Map<string, PendingDebounceMeta>;

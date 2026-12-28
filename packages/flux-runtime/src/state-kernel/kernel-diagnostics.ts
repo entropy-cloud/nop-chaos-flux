@@ -236,3 +236,7 @@ export function createKernelDiagnosticsFacility(context: KernelDiagnosticsContex
     },
   };
 }
+
+// WI13 (Z1/Z3) flush diagnostics for equivalence tests and micro-benchmarks.
+// (moved out of kernel.ts for the file-size gate; kernel.ts re-exports it)
+export const kernelFlushStats = { recheckCalls: 0, lastChangeRevision: 0 };

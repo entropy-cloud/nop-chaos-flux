@@ -71,6 +71,10 @@ async function dispatch(
   let previous: ActionResult = { ok: true };
 
   try {
+    // FW-6: open the framework write-batching window for the whole dispatch
+    // loop (survives await segments); writes flush per macrotask drain or at
+    // window end in `finally` — executed writes are never lost on error paths.
+    ctx.writeBatch?.begin();
     for (const current of actions) {
       const stepExecutionId = allocateExecutionId(ctx);
       if (baseActionCtx.signal?.aborted) {
@@ -248,6 +252,7 @@ async function dispatch(
 
     return previous;
   } finally {
+    ctx.writeBatch?.end();
     mergedSignalCleanup();
   }
 }
@@ -262,6 +267,7 @@ export function createActionDispatcher(config: ActionDispatcherConfig) {
     adapter: config.adapter,
     expressionCompiler: config.expressionCompiler,
     actionProgramCompiler: config.actionProgramCompiler,
+    writeBatch: config.writeBatch,
     compiledProgramCache: new WeakMap(),
     pendingDebounces: new Map(),
     pendingDebounceMeta: new Map(),

@@ -7,134 +7,61 @@ import {
 } from '@nop-chaos/flux-core';
 import { createScopeDependencyCollector } from '@nop-chaos/flux-formula';
 import { filterScopeChangeByIgnoredRoots, scopeChangeHitsDependencies } from '../scope-change.js';
-import { createSignalRecordStorage } from './kernel-signal-backend.js';
-import type { KernelRecordStorage } from './kernel-signal-backend.js';
+import type { ComputedState, SubscriberEntry, Tracker } from './kernel-entry-internals.js';
+import { depsContentKey } from './kernel-entry-internals.js';
+import {
+  registerKernelRecordBackendForTests,
+  resolveKernelRecordStorage,
+} from './kernel-backends.js';
+import type { KernelBackendId } from './kernel-backends.js';
+import {
+  beginKernelActionWriteWindow,
+  endKernelActionWriteWindow,
+  isKernelActionWriteWindowArmed,
+  joinKernelInActionWriteWindow,
+  kernelActionWriteWindowGeneration,
+} from './action-write-window.js';
 import type { Computed, Equal, LocalCell, StateKernel } from './kernel-contract.js';
 import {
   createKernelDiagnosticsFacility,
   isKernelFormulaEvalCountersEnabled,
+  kernelFlushStats,
   setKernelFormulaEvalCountersEnabled,
 } from './kernel-diagnostics.js';
 
 // FW-13 ③ explicit module-level gate (re-exported for test/diagnostic consumers).
-export { setKernelFormulaEvalCountersEnabled, isKernelFormulaEvalCountersEnabled };
+export {
+  kernelFlushStats,
+  setKernelFormulaEvalCountersEnabled,
+  isKernelFormulaEvalCountersEnabled,
+};
+export {
+  beginKernelActionWriteWindow,
+  endKernelActionWriteWindow,
+  isKernelActionWriteWindowArmed,
+  kernelActionWriteWindowGeneration,
+  registerKernelRecordBackendForTests,
+};
 
-/**
- * WI11 backend seam (test-level only — NOT part of the frozen
- * `kernel-contract.ts` surface, never exported from a barrel). `'stage-a'`
- * is the Phase-A record storage, registered ONLY by the test-local replica
- * (`__tests__/stage-a-kernel-replica.ts`, Decision D1) — production `src/`
- * carries zero stage-A implementation; `'signal'` is the Phase-B
- * alien-signals `ScopeSignalRegistry` storage. Production default is
- * governed by `DEFAULT_BACKEND`.
- */
-type KernelBackendId = 'signal' | 'stage-a';
 
-type RecordStorageFactory = () => KernelRecordStorage;
-
-const backendFactories = new Map<KernelBackendId, RecordStorageFactory>([
-  ['signal', createSignalRecordStorage],
-]);
-
-/**
- * INTERNAL test-local backend registration (WI11 D1 differential carrier).
- * Not exported from any barrel; consumed only by
- * `__tests__/stage-a-kernel-replica.ts` once the stage-A storage leaves
- * `src/` (Phase 5 zustand removal). Production code never calls this.
- */
-export function registerKernelRecordBackendForTests(
-  id: Exclude<KernelBackendId, 'signal'>,
-  factory: () => KernelRecordStorage,
-): void {
-  backendFactories.set(id, factory);
-}
-
-// WI11 Phase 3: production default is the signal backend (alien-signals
-// ScopeSignalRegistry storage); 'stage-a' remains a test-level option.
-const DEFAULT_BACKEND: KernelBackendId = 'signal';
-
-interface SubscriberEntry {
-  deps: ScopeDependencySet | undefined;
+export function createStateKernel(options?: {
+  env?: RendererEnv;
+  backend?: KernelBackendId;
   /**
-   * PF-03 (plan 2026-12-26-code-health-wave-2): normalized content key of
-   * `deps`. `watch`/`computed` reruns finalize a fresh deps object every run,
-   * so the `entry.deps === deps` identity fast path never fires; content-equal
-   * reruns update `entry.deps` but skip the unindex/reindex roundtrip (the
-   * index output is a pure function of this key).
+   * FW-6: whether writes into this kernel defer their flush inside an armed
+   * action-write window (scope business writes: yes). Kernel-record stores
+   * (form/page/surface machinery) opt out — their edge-triggered consumers
+   * (e.g. submitting-transition watchers) require per-commit notifications.
    */
-  depsKey?: string;
-  /**
-   * WI12 internal channel (D-5): per-entry ignore-roots, applied inside the
-   * flush loop AFTER candidate collection and BEFORE the entry hit test.
-   * PF-02: the Set holds registration-normalized root segments, so the flush
-   * filter consumes it directly (no per-call array/Set roundtrip). Filtering
-   * never mutates the shared change and never participates in the Z1/Z3
-   * bucket indexing.
-   */
-  ignoreRoots?: Set<string>;
-  active: boolean;
-  onFlush: (change: ScopeChange) => void;
-  seq: number;
-  indexMode: 'none' | 'always' | 'roots';
-  roots: readonly string[];
-  /**
-   * WI6 signal-graph track: when the backend provides `subscribeRoots`,
-   * kernel-managed `watch`/`computed` entries carry an armed alien-signals
-   * dependency edge. The edge only DECIDES invalidation (dirty flag);
-   * notification order, cascade BFS and equals pruning stay on the kernel's
-   * ordered subscription table (§2.1 semantics 6). Entries without an edge
-   * (stage-A backend, wildcard/empty deps, `subscribeDeps` entries) keep the
-   * pure collector-track behavior.
-   */
-  graph?: { dirty: boolean; roots: readonly string[]; dispose: () => void };
-}
-
-// WI13 (Z1/Z3) flush diagnostics for equivalence tests and micro-benchmarks.
-export const kernelFlushStats = { recheckCalls: 0, lastChangeRevision: 0 };
-
-/**
- * PF-03: content identity for dependency sets. Flags go first at a fixed
- * position so the encoding is unambiguous; `\u0000` never appears in real
- * scope paths. `undefined` deps get a dedicated key (wildcard-conservative
- * entries are indexed as 'always', distinct from any defined set).
- */
-function depsContentKey(deps: ScopeDependencySet | undefined): string {
-  if (!deps) {
-    return 'u';
-  }
-  return `${deps.wildcard ? 1 : 0}\u0000${deps.broadAccess ? 1 : 0}\u0000${deps.paths.join('\u0000')}`;
-}
-interface Tracker {
-  collector: ReturnType<typeof createScopeDependencyCollector>;
-  computedDeps: Set<ComputedState<unknown>>;
-}
-
-interface ComputedState<T> {
-  id: number;
-  fn: () => T;
-  equals: Equal<T>;
-  hasValue: boolean;
-  value: T;
-  dirty: boolean;
-  deps: ScopeDependencySet | undefined;
-  entry: SubscriberEntry | undefined;
-  evaluating: boolean;
-  subscribers: Set<() => void>;
-  dependents: Set<() => void>;
-  ownedComputeds: Set<ComputedState<unknown>>;
-}
-
-export function createStateKernel(options?: { env?: RendererEnv; backend?: KernelBackendId }): StateKernel {
-  const storage = (backendFactories.get(options?.backend ?? DEFAULT_BACKEND) ?? (() => {
-    throw new Error(
-      `[state-kernel] unknown backend "${String(options?.backend)}"; test-local backends must be registered via registerKernelRecordBackendForTests (see __tests__/stage-a-kernel-replica.ts)`,
-    );
-  }))();
+  deferInActionWriteWindow?: boolean;
+ }): StateKernel {
+  const storage = resolveKernelRecordStorage(options?.backend ?? 'signal');
   const subscribers: SubscriberEntry[] = [];
   const rootBuckets = new Map<string, Set<SubscriberEntry>>();
   const alwaysBucket = new Set<SubscriberEntry>();
   const pendingKeys = new Set<string>();
   const trackers: Tracker[] = [];
+  const deferInActionWindow = options?.deferInActionWriteWindow ?? true;
   let batchDepth = 0;
   let flushing = false;
   let changeSeq = 0;
@@ -275,6 +202,10 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
     }
     if (storage.write(key, value)) {
       pendingKeys.add(key);
+    }
+    if (deferInActionWindow && isKernelActionWriteWindowArmed()) {
+      joinKernelInActionWriteWindow(flush);
+      return;
     }
     if (batchDepth === 0 && !flushing) {
       flush();
@@ -574,7 +505,13 @@ export function createStateKernel(options?: { env?: RendererEnv; backend?: Kerne
       } finally {
         batchDepth -= 1;
         if (batchDepth === 0 && !flushing) {
-          flush();
+          // FW-6: inside an armed action-write window the batch exit joins the
+          // window drain instead of flushing immediately.
+          if (deferInActionWindow && isKernelActionWriteWindowArmed()) {
+            joinKernelInActionWriteWindow(flush);
+          } else {
+            flush();
+          }
         }
       }
     },

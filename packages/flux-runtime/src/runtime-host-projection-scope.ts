@@ -87,7 +87,7 @@ export function createHostProjectionScope(input: {
   createChildScope: (
     parent: ScopeRef,
     patch: Record<string, unknown>,
-    options?: { scopeKey?: string; pathSuffix?: string; isolate?: boolean; delegateWrites?: boolean },
+    options?: import('@nop-chaos/flux-core').CreateScopeOptions,
   ) => ScopeRef;
 }): HostProjectionScopeRef {
   let disposed = false;
@@ -96,6 +96,12 @@ export function createHostProjectionScope(input: {
   const hostScope = input.createChildScope(input.parentScope, input.projection, {
     scopeKey: `${input.path}:${input.scopeLabel}-host`,
     pathSuffix: input.scopeLabel,
+    // FW-6: projection writes are render-cascade machinery — their reactive
+    // subscribers attach/detach per commit, so a deferred (batched) write
+    // notification can arrive after the subscriber detached and dead-lock the
+    // region re-render. Writes here stay synchronous (opted out of the
+    // action-write window).
+    syncWritesInActionWindow: true,
   });
 
   return {
