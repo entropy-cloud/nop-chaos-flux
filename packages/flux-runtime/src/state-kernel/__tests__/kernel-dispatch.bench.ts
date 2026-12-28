@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { NodeRuntimeState, RuntimeValueState, ScopeRef, TemplateNode } from '@nop-chaos/flux-core';
+import type { NodeRuntimeState, RuntimeValueState, ScopeChange, ScopeRef, TemplateNode } from '@nop-chaos/flux-core';
 import { createRendererRegistry } from '@nop-chaos/flux-core';
 import { createExpressionCompiler, createFormulaCompiler } from '@nop-chaos/flux-formula';
 import { createNodeRuntime } from '../../node-runtime.js';
@@ -15,6 +15,7 @@ import { bindComponent, installBindings, toRendererBindings } from '@nop-chaos/f
 import { env, textRenderer } from '../../__tests__/test-fixtures.js';
 import {
   buildWorkloads,
+  buildStoreChannelWorkload,
   isContractWindow,
   parseLoadAverage,
   summarizeRuns,
@@ -98,6 +99,19 @@ interface BackendResult {
 }
 
 const results: Record<string, { signal: BackendResult; stageA: BackendResult }> = {};
+
+interface StoreChannelArmResult {
+  samples: number[];
+  min: number;
+  median: number;
+  notificationCounts: number[];
+  fanout: { candidates: number; rechecks: number; hits: number };
+}
+
+const storeChannelResults: Record<
+  string,
+  { indexed: StoreChannelArmResult; wildcard: StoreChannelArmResult }
+> = {};
 
 const expressionCompiler = createExpressionCompiler(createFormulaCompiler());
 const nodeRuntime = createNodeRuntime({ expressionCompiler, getEnv: () => env });
@@ -234,6 +248,116 @@ function runPipelineWorkload(kernel: StateKernel): BackendResult {
 }
 
 const workloads = buildWorkloads();
+const storeChannelWorkload = buildStoreChannelWorkload();
+
+/**
+ * FW-1 W4 store-channel workload runner (dual channel). Subscribers register
+ * through the kernel internal change channel: the `indexed` arm carries
+ * static deps (root-bucket indexed after the FW-1 unification), the
+ * `wildcard` arm registers deps-less (legacy alwaysBucket proxy). Both arms
+ * run the identical write sequence through a kernel scope store; the
+ * per-write notification counts of the two arms must be identical (wake-set
+ * preservation guard — the bench fails without emitting numbers on
+ * divergence). Fanout counters come from the FW-13② `__fanoutStats__` face.
+ */
+function runStoreChannelWorkload(kernel: StateKernel): { indexed: StoreChannelArmResult; wildcard: StoreChannelArmResult } {
+  const initial: Record<string, number> = {};
+  for (let i = 0; i < storeChannelWorkload.keyCount; i += 1) {
+    initial[`record-${i}`] = 0;
+  }
+  const store = createKernelScopeStore(initial, { kernel });
+  const changeOf = (write: { key: string; value: number }): ScopeChange => ({
+    paths: [write.key],
+    kind: 'update',
+    revision: 0,
+  });
+
+  const runArm = (mode: 'indexed' | 'wildcard'): StoreChannelArmResult => {
+    const counts: number[] = [];
+    let notifications = 0;
+    const channel = (kernel as unknown as {
+      __subscribeChange__: (spec: {
+        deps?: { paths: string[]; wildcard: boolean; broadAccess: boolean };
+        onFlush: (change: ScopeChange) => void;
+      }) => () => void;
+    }).__subscribeChange__;
+    const unsubs = storeChannelWorkload.subscribers.map((path) =>
+      channel({
+        ...(mode === 'indexed'
+          ? { deps: { paths: [path], wildcard: false, broadAccess: false } }
+          : {}),
+        onFlush: () => {
+          notifications += 1;
+        },
+      }),
+    );
+
+    const writeAll = (): void => {
+      const snapshot = store.getSnapshot() as Record<string, number>;
+      for (const write of storeChannelWorkload.writes) {
+        notifications = 0;
+        store.setSnapshot({ ...snapshot, [write.key]: write.value }, changeOf(write));
+        counts.push(notifications);
+      }
+    };
+
+    const sample = (): number => {
+      const start = performance.now();
+      writeAll();
+      return performance.now() - start;
+    };
+
+    sample(); // warmup (not recorded)
+    counts.length = 0;
+    const samples: number[] = [];
+    for (let i = 0; i < SAMPLES_PER_RUN; i += 1) {
+      counts.length = 0;
+      samples.push(sample());
+    }
+    for (const unsub of unsubs) unsub();
+
+    const fanoutPaths = (kernel as unknown as {
+      __fanoutStats__?: () => { paths: readonly { candidates: number; rechecks: number; hits: number }[] };
+    }).__fanoutStats__?.().paths ?? [];
+    const fanout = fanoutPaths.reduce(
+      (acc, p) => ({
+        candidates: acc.candidates + p.candidates,
+        rechecks: acc.rechecks + p.rechecks,
+        hits: acc.hits + p.hits,
+      }),
+      { candidates: 0, rechecks: 0, hits: 0 },
+    );
+    const summary = summarizeRuns(samples);
+    return { samples, min: summary.min, median: summary.median, notificationCounts: [...counts], fanout };
+  };
+
+  return { indexed: runArm('indexed'), wildcard: runArm('wildcard') };
+}
+
+function assertStoreChannelEquivalence(
+  label: string,
+  arms: { indexed: StoreChannelArmResult; wildcard?: StoreChannelArmResult },
+): void {
+  const indexed = arms.indexed;
+  // Semantics lock (FW-1): subscribers are distinct static paths, so the
+  // indexed arm must wake exactly the subscribers whose root equals the
+  // written key (0 or 1 per write here); the wildcard arm must wake all
+  // subscribers on every write (legacy alwaysBucket semantics, unchanged).
+  const subscriberSet = new Set(storeChannelWorkload.subscribers);
+  if (indexed.notificationCounts.length !== storeChannelWorkload.writes.length) {
+    throw new Error(`${label}: W4 write-count divergence indexed=${indexed.notificationCounts.length}`);
+  }
+  for (let i = 0; i < indexed.notificationCounts.length; i += 1) {
+    const write = storeChannelWorkload.writes[i]!;
+    const expectedIndexed = subscriberSet.has(write.key) ? 1 : 0;
+    if (indexed.notificationCounts[i] !== expectedIndexed) {
+      throw new Error(`${label}: W4 indexed-arm wake divergence at write ${i} (${write.key}) got=${indexed.notificationCounts[i]} expected=${expectedIndexed}`);
+    }
+    if (arms.wildcard && arms.wildcard.notificationCounts[i] !== storeChannelWorkload.subscribers.length) {
+      throw new Error(`${label}: W4 wildcard-arm wake divergence at write ${i} got=${arms.wildcard.notificationCounts[i]} expected=${storeChannelWorkload.subscribers.length}`);
+    }
+  }
+}
 
 // Deterministic title/count/locked patch series for the W3 interpolation
 // pipeline (same fixed-seed LCG family; resolve outputs must be identical on
@@ -276,6 +400,22 @@ describe('kernel-dispatch bench: dual-backend equivalence + timing', () => {
     expect(signal.notificationCounts).toEqual(stageA.notificationCounts);
     results.W3 = { signal, stageA };
   });
+
+  it('W4 (FW-1 store-channel): indexed vs wildcard arms — per-write wake-count equivalence', () => {
+    const run = (backend: 'signal' | 'stage-a'): { indexed: StoreChannelArmResult; wildcard: StoreChannelArmResult } => {
+      const kernel = backendFactory(backend)();
+      return runStoreChannelWorkload(kernel);
+    };
+    const signal = run('signal');
+    const stageA = run('stage-a');
+    assertStoreChannelEquivalence('signal', signal);
+    assertStoreChannelEquivalence('stage-a', stageA);
+    assertStoreChannelEquivalence('cross-backend-indexed', {
+      indexed: signal.indexed,
+    });
+    storeChannelResults.signal = signal;
+    storeChannelResults['stage-a'] = stageA;
+  });
 });
 
 describe('kernel-dispatch bench: report', () => {
@@ -297,6 +437,23 @@ describe('kernel-dispatch bench: report', () => {
           },
         ]),
       ),
+      storeChannel: Object.fromEntries(
+        Object.entries(storeChannelResults).map(([backend, arms]) => [
+          backend,
+          {
+            indexed: {
+              samples: arms.indexed.samples,
+              median: arms.indexed.median,
+              fanout: arms.indexed.fanout,
+            },
+            wildcard: {
+              samples: arms.wildcard.samples,
+              median: arms.wildcard.median,
+              fanout: arms.wildcard.fanout,
+            },
+          },
+        ]),
+      ),
     };
 
     const outPath = await resolveReportPath(process.env.KERNEL_DISPATCH_BENCH_OUT ?? DEFAULT_OUT);
@@ -315,8 +472,14 @@ describe('kernel-dispatch bench: report', () => {
       );
     }
     lines.push(`report: ${outPath}`);
+    for (const [backend, arms] of Object.entries(storeChannelResults)) {
+      lines.push(
+        `W4[${backend}] indexed median=${arms.indexed.median.toFixed(2)}ms fanout(c/r/h)=${arms.indexed.fanout.candidates}/${arms.indexed.fanout.rechecks}/${arms.indexed.fanout.hits} | wildcard median=${arms.wildcard.median.toFixed(2)}ms fanout(c/r/h)=${arms.wildcard.fanout.candidates}/${arms.wildcard.fanout.rechecks}/${arms.wildcard.fanout.hits}`,
+      );
+    }
     lines.push('P8 discipline: per-workload ratios only — no "overall Nx faster" claim.');
     console.log(lines.join('\n'));
     expect(Object.keys(results).sort()).toEqual(['W1', 'W2', 'W3']);
+    expect(Object.keys(storeChannelResults).sort()).toEqual(['signal', 'stage-a']);
   });
 });

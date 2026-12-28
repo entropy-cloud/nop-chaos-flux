@@ -51,6 +51,45 @@ const PIPELINE_WRITE_COUNT = 500;
 const PIPELINE_FIELDS = ['title', 'count', 'locked'];
 const FIXED_SEED = 0x9e3779b9;
 
+interface StoreChannelWorkload {
+  id: 'W4';
+  label: string;
+  keyCount: number;
+  subscribers: string[];
+  writes: DispatchWrite[];
+}
+
+const STORE_CHANNEL_KEY_COUNT = 400;
+const STORE_CHANNEL_SUBSCRIBER_COUNT = 200;
+const STORE_CHANNEL_WRITE_COUNT = 500;
+
+/**
+ * FW-1 store-channel workload (plan
+ * docs/plans/2026-12-28-fw1-store-channel-deps-index-plan.md): static deps ×
+ * N subscribers × M business writes through a kernel scope store, dual
+ * channel (deps-indexed vs wildcard alwaysBucket) comparison. Same fixed-seed
+ * LCG family as W1–W3 so the numbers stay reproducible.
+ */
+export function buildStoreChannelWorkload(): StoreChannelWorkload {
+  const keys = Array.from({ length: STORE_CHANNEL_KEY_COUNT }, (_, i) => `record-${i}`);
+  const subscribers = Array.from(
+    { length: STORE_CHANNEL_SUBSCRIBER_COUNT },
+    (_, i) => keys[(i * 2) % STORE_CHANNEL_KEY_COUNT]!,
+  );
+  const rand = lcgSequence(FIXED_SEED + 1, STORE_CHANNEL_WRITE_COUNT);
+  const writes: DispatchWrite[] = rand.map((n) => ({
+    key: keys[n % STORE_CHANNEL_KEY_COUNT]!,
+    value: n % 1000,
+  }));
+  return {
+    id: 'W4',
+    label: 'store-channel-static-deps',
+    keyCount: STORE_CHANNEL_KEY_COUNT,
+    subscribers,
+    writes,
+  };
+}
+
 export function buildWorkloads(): { W1: KernelDispatchWorkload; W2: KernelDispatchWorkload; W3: KernelDispatchWorkload } {
   const keys = Array.from({ length: RECORD_KEY_COUNT }, (_, i) => `record-${i}`);
   const exactSubscribers = keys.slice(0, EXACT_SUBSCRIBER_COUNT);

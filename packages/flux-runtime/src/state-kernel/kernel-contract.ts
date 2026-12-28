@@ -9,7 +9,7 @@
  * exported from the package barrel and must not be promoted into
  * `flux-core` public exports without an explicit ask-first decision.
  */
-import type { ScopeChange } from '@nop-chaos/flux-core';
+import type { ScopeChange, ScopeDependencySet } from '@nop-chaos/flux-core';
 import type { ScopeRef } from '@nop-chaos/flux-core';
 
 /**
@@ -47,11 +47,26 @@ export type KernelKey<K extends string = string> = K;
  * `StateKernel.subscribeDeps(deps, listener)` signature is untouched — it is a
  * thin wrapper over the same internal entry factory.
  *
- * Entry semantics (D-5):
- * - entries register as wildcard candidates (deps `undefined`): the channel is
- *   consumed by scope-store-backed subscriptions whose kernel-level changes
- *   are snapshot/lastChange-keyed, so business-path hit testing stays in the
- *   state-kernel-internal subscriber module (`scope-subscribe-deps.ts`);
+ * Entry semantics (D-5 as superseded by FW-1, plan
+ * docs/plans/2026-12-28-fw1-store-channel-deps-index-plan.md — explicit
+ * supersession of the WI12 clause "entries register as wildcard candidates;
+ * business-path hit testing stays in the subscriber module"):
+ * - `deps: undefined` entries (wildcard by design: source-registry
+ *   diagnostics-before-hit ordering, node-resolution fallback OR gate,
+ *   dynamic-deps consumers) still register as wildcard candidates in the
+ *   conservative alwaysBucket — red line 4 (fallback not weakened) is
+ *   unchanged;
+ * - entries carrying a static, non-wildcard `deps` set are root-bucket
+ *   indexed and the dependency hit test runs inside the kernel flush loop
+ *   against the flush change. Per-store-class hit-test change ruling (FW-1
+ *   Phase 2): for the kernel scope store class the business change paths are
+ *   registered into the flush change (`__writeRecord__` annotated write in
+ *   kernel-scope-store.ts), so the flush change and `getLastChange()`
+ *   predicates coincide and the flush-change predicate is the entry
+ *   predicate. The kernel-internal subscriber module (`scope-subscribe-deps.ts`)
+ *   keeps delivery-only duties (business-change object + ignoreRoots-filtered
+ *   copy) for indexed entries and the full filter/hit-test path for wildcard
+ *   entries;
  * - per-entry `ignoreRoots` is applied inside the flush loop AFTER candidate
  *   collection and BEFORE the entry hit test (pre-notify candidate filtering);
  *   it does not participate in bucket indexing and never mutates the shared
@@ -65,6 +80,11 @@ export interface KernelInternalChangeChannel {
    * function that cuts only this entry.
    */
   (spec: {
+    /**
+     * FW-1: static dependency set for the entry. `undefined` (or a
+     * wildcard/empty set) keeps the conservative alwaysBucket registration.
+     */
+    deps?: ScopeDependencySet;
     /** Roots filtered out of the change for this entry before notification. */
     ignoreRoots?: readonly string[] | Set<string>;
     /** Called synchronously inside the flush loop with the (filtered) change. */

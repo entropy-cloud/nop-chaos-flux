@@ -149,6 +149,8 @@ Scope state is carried by the state kernel (WI2 kernel adapter; the legacy zusta
 
 Subscriptions do not attach to the store directly: the kernel internal subscription entry `subscribeScopeDeps(scope, { deps, ignoreRoots? }, listener)` (`packages/flux-runtime/src/state-kernel/scope-subscribe-deps.ts`) is the single change channel. Kernel-backed stores register through the kernel's `__subscribeChange__` channel; store-backed scope adapters, composite scopes, and local-store projections — which carry no native kernel — present their existing gated `subscribe` backplane as the store-level change channel (WI9 D-3 single-form convergence; the attach is the store presenting its notification surface, not a second subscription form). The effective change delivered to the hit test is the store-level business change, identical to what a raw `store.subscribe` delivered before the migration.
 
+**FW-1 deps-aware indexing (2026-12-28, plan `docs/plans/2026-12-28-fw1-store-channel-deps-index-plan.md`; explicit supersession of the WI12 D-5 wildcard-only entry clause):** the kernel `__subscribeChange__` channel now carries an optional static `deps` set. Kernel-scope-store registers its business change paths into the kernel flush change (annotated `__writeRecord__` write: the LAST_CHANGE_KEY record is stored under its own key but the flush change carries the business paths), so for this store class the flush change and `getLastChange()` predicates coincide. Entries with static, non-wildcard deps are root-bucket indexed: unrelated writes never materialize them as flush candidates (kernel-side hit test against the flush change in the flush loop). Entries with `deps: undefined` — wildcard-by-design consumers (source-registry diagnostics-before-hit ordering, node-resolution fallback OR gate) and dynamic-deps consumers — keep the conservative alwaysBucket registration and the subscriber-module hit test (red line 4 unchanged). Backplane-channel subscriptions (no kernel) keep the full filter/hit-test path in `scope-subscribe-deps.ts` unchanged. FW-12 W4 store-channel counters (same write pattern, 200 static-deps subscribers × 400 keys × 500 writes): per-write kernel candidates/rechecks 400 (deps dropped, alwaysBucket) → 1 (index-direct), hit sets identical.
+
 Child scopes via `createCompositeScopeStore` subscribe to both their own store and the parent store, so parent scope writes propagate to all child scope subscribers.
 
 Write operations produce change paths:
@@ -165,6 +167,8 @@ Source: `packages/flux-runtime/src/scope-change.ts`
 1. If either is missing -> `true` (conservative: invalidate on everything)
 2. If `dependencies.wildcard` or `change.paths.includes('*')` -> `true`
 3. Otherwise, normalize both sides to lexical roots and check root equality
+
+FW-1: the predicate now runs at two sites by channel kind — inside the kernel flush loop for root-bucket-indexed `__subscribeChange__` entries (static deps; flush change carries the business paths), and inside `scope-subscribe-deps.ts` for wildcard alwaysBucket entries and backplane-channel subscriptions. Both sites share the same predicate function; the wake set is byte-identical to the pre-FW-1 subscriber-module-only form.
 
 Examples:
 
@@ -198,7 +202,7 @@ For action-backed remote sources, each request re-evaluates the ajax request con
 
 Source: `packages/flux-runtime/src/async-data/reaction-runtime.ts` (subscription entry: `packages/flux-runtime/src/state-kernel/scope-subscribe-deps.ts`)
 
-On registration, each reaction evaluates `watch` once, stores the resulting dependency set, and opens its subscription through `subscribeScopeDeps` (WI12: the handwritten hit gate moved into the state-kernel subscription entry; the dependency set is re-collected per evaluation and the entry re-registers on identity change — D-4). Explicit `dependsOn` roots override runtime fallback collection when present.
+On registration, each reaction evaluates `watch` once, stores the resulting dependency set, and opens its subscription through `subscribeScopeDeps` (WI12: the handwritten hit gate moved into the state-kernel subscription entry; the dependency set is re-collected per evaluation and the entry re-registers on identity change — D-4). Explicit `dependsOn` roots override runtime fallback collection when present. FW-1: when the dependency set is defined, the entry rides the root-bucket index (kernel-side hit test); `undefined`-deps windows keep the conservative wildcard alwaysBucket.
 
 ```typescript
 const unsubscribe = subscribeScopeDeps(scope, { deps: dependencies }, (change) => {

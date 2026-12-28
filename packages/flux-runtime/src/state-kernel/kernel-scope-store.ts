@@ -78,7 +78,16 @@ export function createKernelScopeStore(
       }
       kernel.batch(() => {
         kernel.set(SNAPSHOT_KEY, next);
-        kernel.set(LAST_CHANGE_KEY, normalizedChange);
+        // FW-1 (plan docs/plans/2026-12-28-fw1-store-channel-deps-index-plan.md,
+        // D-5 supersession): the business change is stored under the
+        // LAST_CHANGE_KEY record but the kernel flush change registers the
+        // business paths, so deps-aware store-channel subscriptions are
+        // root-bucket indexed by business roots (the flush-change and
+        // getLastChange predicates coincide for this store class). The
+        // snapshot record keeps its own key in the change paths.
+        (kernel as StateKernel & {
+          __writeRecord__?: (key: string, value: unknown, changePaths: readonly string[]) => void;
+        }).__writeRecord__!(LAST_CHANGE_KEY, normalizedChange, normalizedChange.paths);
       });
       notifyStoreWriteObservers(scopeId, revision, next, normalizedChange, runtimeId);
     },

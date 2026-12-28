@@ -84,12 +84,18 @@ type StoreChangeChannelHost = {
  */
 function resolveChangeChannel(
   store: StoreChangeChannelHost | undefined,
-): { channel: KernelInternalChangeChannel; getLastChange: () => ScopeChange | undefined } | undefined {
+): {
+  channel: KernelInternalChangeChannel;
+  getLastChange: () => ScopeChange | undefined;
+  /** FW-1: kernel channels carry the deps into the kernel flush hit test; backplane channels do not. */
+  kind: 'kernel' | 'backplane';
+} | undefined {
   const kernel = store?.__kernel__;
   if (kernel && typeof kernel.__subscribeChange__ === 'function') {
     return {
       channel: kernel.__subscribeChange__,
       getLastChange: () => store?.getLastChange?.(),
+      kind: 'kernel',
     };
   }
 
@@ -114,6 +120,7 @@ function resolveChangeChannel(
   return {
     channel,
     getLastChange: () => store?.getLastChange?.(),
+    kind: 'backplane',
   };
 }
 
@@ -129,9 +136,29 @@ export function subscribeScopeDeps(
     return () => undefined;
   }
 
+  const kernelIndexed = resolved.kind === 'kernel' && options.deps !== undefined;
   return resolved.channel({
+    ...(kernelIndexed ? { deps: options.deps } : {}),
     ...(options.ignoreRoots ? { ignoreRoots: options.ignoreRoots } : {}),
     onFlush: (flushChange: ScopeChange) => {
+      // FW-1 (plan docs/plans/2026-12-28-fw1-store-channel-deps-index-plan.md,
+      // D-5 supersession): when static deps were forwarded to the kernel
+      // channel, the kernel flush loop already applied the ignore-roots
+      // filter and performed the dependency hit test against the business
+      // change (kernel-scope-store registers business paths in the flush
+      // change) — the entry is root-bucket indexed, so reaching this callback
+      // means the hit test passed and only delivery remains.
+      if (kernelIndexed) {
+        const delivered = resolved.getLastChange() ?? flushChange;
+        const filtered = options.ignoreRoots
+          ? filterScopeChangeByIgnoredRoots(delivered, options.ignoreRoots)
+          : delivered;
+        if (!filtered) {
+          return;
+        }
+        listener(filtered);
+        return;
+      }
       // The flush change is snapshot/lastChange-keyed (or the store's own
       // delivered change); consumers subscribed to business-path changes, so
       // apply the filter and hit test against the business change the store

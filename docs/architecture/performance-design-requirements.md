@@ -113,6 +113,12 @@ This is a normative design requirements document.
 - See `docs/archive/plans/90-form-store-per-path-subscription-plan.md` for the per-path subscription
   implementation history and `docs/archive/plans/91-form-field-state-normalization-refactor-plan.md`
   for the unified `fieldStates` map refactor.
+- FW-1 (2026-12-28, plan `docs/plans/2026-12-28-fw1-store-channel-deps-index-plan.md`) generalizes the
+  same O(1) wake principle beyond FormStore: the kernel `__subscribeChange__` store channel now carries
+  an optional static `deps` set and root-bucket-indexes entries with known deps (kernel-side hit test in
+  the flush loop); wildcard/dynamic-deps entries keep the conservative alwaysBucket fallback (red line 4).
+  Scope-level subscribers ride the same index through `subscribeScopeDeps`; channel semantics live in
+  `docs/architecture/dependency-tracking.md` §1.5/§1.6.
 
 ## Recommended Patterns
 

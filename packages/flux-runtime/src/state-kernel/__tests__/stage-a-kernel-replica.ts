@@ -233,7 +233,7 @@ export function createStageAStateKernel(options?: { env?: RendererEnv }): StateK
     }
   }
 
-  function writeRecord(key: string, value: unknown): void {
+  function writeRecord(key: string, value: unknown, changePaths?: readonly string[]): void {
     if (trackers.length > 0) {
       reportIssue(
         new Error('state write inside a watch/computed evaluation was ignored (design §2.1 semantics 5)'),
@@ -245,7 +245,13 @@ export function createStageAStateKernel(options?: { env?: RendererEnv }): StateK
       return;
     }
     store.setState({ records: { ...records, [key]: value } });
-    pendingKeys.add(key);
+    if (changePaths && changePaths.length > 0) {
+      for (const path of changePaths) {
+        pendingKeys.add(path);
+      }
+    } else {
+      pendingKeys.add(key);
+    }
     if (batchDepth === 0 && !flushing) {
       flush();
     }
@@ -617,11 +623,14 @@ export function createStageAStateKernel(options?: { env?: RendererEnv }): StateK
   // module via `store.__kernel__`.
   Object.defineProperty(kernel, '__subscribeChange__', {
     value: (spec: {
+      // FW-1: static deps → root-bucket indexed (same semantics as the signal
+      // kernel; the differential test locks equivalence).
+      deps?: ScopeDependencySet;
       ignoreRoots?: readonly string[] | Set<string>;
       onFlush: (change: ScopeChange) => void;
     }): (() => void) =>
       registerEntry({
-        deps: undefined,
+        deps: spec.deps,
         ignoreRoots:
           spec.ignoreRoots instanceof Set
             ? spec.ignoreRoots
@@ -630,6 +639,15 @@ export function createStageAStateKernel(options?: { env?: RendererEnv }): StateK
               : undefined,
         onFlush: (change) => spec.onFlush(change),
       }),
+    enumerable: false,
+  });
+
+  // FW-1 annotated-record write face — mirrors the signal kernel so the
+  // differential test keeps both backends behaviorally identical.
+  Object.defineProperty(kernel, '__writeRecord__', {
+    value: (key: string, value: unknown, changePaths: readonly string[]): void => {
+      writeRecord(key, value, changePaths);
+    },
     enumerable: false,
   });
 

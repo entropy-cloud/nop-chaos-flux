@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildStoreChannelWorkload,
   buildWorkloads,
   isContractWindow,
   lcgSequence,
@@ -60,8 +61,19 @@ describe('kernel-dispatch bench core: workload contracts', () => {
     expect(W3.pipelineFields?.slice().sort()).toEqual(['count', 'locked', 'title']);
   });
 
+  it('W4 = FW-1 store-channel workload: 400 keys + 200 static-deps subscribers × 500 writes', () => {
+    const W4 = buildStoreChannelWorkload();
+    expect(W4.keyCount).toBe(400);
+    expect(W4.subscribers).toHaveLength(200);
+    expect(W4.writes).toHaveLength(500);
+    for (const path of W4.subscribers) {
+      expect(path).toMatch(/^record-\d+$/);
+    }
+  });
+
   it('all workloads share the same fixed LCG seed → rebuild is byte-identical', () => {
     expect(buildWorkloads()).toEqual(buildWorkloads());
+    expect(buildStoreChannelWorkload()).toEqual(buildStoreChannelWorkload());
   });
 });
 

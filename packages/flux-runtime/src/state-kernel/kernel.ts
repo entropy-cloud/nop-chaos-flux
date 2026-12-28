@@ -193,7 +193,7 @@ export function createStateKernel(options?: {
     }
   }
 
-  function writeRecord(key: string, value: unknown): void {
+  function writeRecord(key: string, value: unknown, changePaths?: readonly string[]): void {
     if (trackers.length > 0) {
       reportIssue(
         new Error('state write inside a watch/computed evaluation was ignored (design §2.1 semantics 5)'),
@@ -201,7 +201,13 @@ export function createStateKernel(options?: {
       return;
     }
     if (storage.write(key, value)) {
-      pendingKeys.add(key);
+      if (changePaths && changePaths.length > 0) {
+        for (const path of changePaths) {
+          pendingKeys.add(path);
+        }
+      } else {
+        pendingKeys.add(key);
+      }
     }
     if (deferInActionWindow && isKernelActionWriteWindowArmed()) {
       joinKernelInActionWriteWindow(flush);
@@ -607,11 +613,23 @@ export function createStateKernel(options?: {
   // module via `store.__kernel__`.
   Object.defineProperty(kernel, '__subscribeChange__', {
     value: (spec: {
+      /**
+       * FW-1 (plan docs/plans/2026-12-28-fw1-store-channel-deps-index-plan.md):
+       * static dependency set for the entry. When provided (non-wildcard,
+       * non-empty), the entry is root-bucket indexed and the kernel flush
+       * loop performs the dependency hit test against the flush change —
+       * the store channel's business change (FW-1 D-5 supersession:
+       * kernel-scope-store now writes its business change paths into the
+       * flush change, so flush-change and getLastChange predicates coincide
+       * for that store class). `undefined` stays the conservative wildcard
+       * alwaysBucket registration (red line 4).
+       */
+      deps?: ScopeDependencySet;
       ignoreRoots?: readonly string[] | Set<string>;
       onFlush: (change: ScopeChange) => void;
     }): (() => void) =>
       registerEntry({
-        deps: undefined,
+        deps: spec.deps,
         // PF-02: normalize + Set-ize once here (both array and Set inputs) so
         // the flush-level filter receives a root-segment Set directly — the
         // per entry × change `[...set]` → `new Set(normalizeRootPaths(...))`
@@ -626,6 +644,18 @@ export function createStateKernel(options?: {
               : undefined,
         onFlush: (change) => spec.onFlush(change),
       }),
+    enumerable: false,
+  });
+
+  // FW-1 internal annotated-record write face (non-enumerable, same-module
+  // consumers only: kernel-scope-store). Writes the record at `key` but
+  // registers the flush change under `changePaths` (the store's business
+  // change paths) so the deps-aware root buckets index store-channel
+  // subscriptions by business roots instead of the storage record keys.
+  Object.defineProperty(kernel, '__writeRecord__', {
+    value: (key: string, value: unknown, changePaths: readonly string[]): void => {
+      writeRecord(key, value, changePaths);
+    },
     enumerable: false,
   });
 
