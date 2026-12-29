@@ -111,6 +111,15 @@
             "type": "string"
           }
         },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "token": {
+          "type": "string"
+        },
         "userAgent": {
           "type": "string"
         },

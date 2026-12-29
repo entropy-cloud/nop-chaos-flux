@@ -108,7 +108,7 @@ describe('panel tab extension seam (AI-agnostic)', () => {
     controller.registerPanelTab(makeDescriptor('x-ext', 'Assistant'));
     render(<NopDebuggerPanel controller={controller} />);
     // 4 built-in triggers + 1 extension trigger.
-    expect(screen.getAllByRole('tab')).toHaveLength(5);
+    expect(screen.getAllByRole('tab')).toHaveLength(6); // R2.1: built-in 'recording' tab joins the four originals + overview count
     await act(async () => {
       controller.setActiveTab('timeline');
     });

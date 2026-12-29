@@ -821,6 +821,13 @@ export const enUS: Resource = {
       tabTimeline: 'timeline',
       tabNetwork: 'network',
       tabNode: 'node',
+      tabRecording: 'recording',
+      recordingGateway: 'gateway',
+      recordingAvailable: 'available',
+      recordingUnavailable: 'unavailable',
+      recordingNotConfigured: 'gateway not configured',
+      recordingSessionLabel: 'session',
+      recordingSessionNone: '—',
       ai: {
         tabLabel: 'AI',
         emptyHint: 'Ask about failures, events, or node behavior. The copilot reads diagnostics read-only and cannot change the page.',

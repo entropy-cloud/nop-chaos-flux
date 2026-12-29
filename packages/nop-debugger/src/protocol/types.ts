@@ -68,6 +68,9 @@ export interface FetcherMatcher {
 
 export interface SessionAttachParams {
   sessionId?: string;
+  permissions?: string[];
+  /** ERP bearer token — mapped to Authorization header server-side (attach is fail-closed). */
+  token?: string;
   appVersion?: string;
   schemaFingerprint?: string;
   capabilities?: string[];

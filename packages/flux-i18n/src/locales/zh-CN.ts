@@ -816,6 +816,13 @@ export const zhCN: Resource = {
       tabTimeline: '时间线',
       tabNetwork: '网络',
       tabNode: '节点',
+      tabRecording: '录制',
+      recordingGateway: '网关',
+      recordingAvailable: '可用',
+      recordingUnavailable: '不可用',
+      recordingNotConfigured: '网关未配置',
+      recordingSessionLabel: '会话',
+      recordingSessionNone: '—',
       ai: {
         tabLabel: 'AI',
         emptyHint: '可以询问失败原因、事件或节点行为。AI 助手只读诊断数据，不能改动页面。',

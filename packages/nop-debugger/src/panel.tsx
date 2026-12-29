@@ -4,6 +4,7 @@ import { Pause, Play, Trash2, Crosshair, Minimize2, Bug } from 'lucide-react';
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { DebuggerWindowDock, NopDebuggerAnyTab, NopDebuggerController, NopDebuggerFilterKind, NopDebuggerTab } from './types.js';
+import { RecordingTab } from './panel/recording-tab.js';
 import { buildOverview } from './diagnostics.js';
 import { loadPersistedSearchHistory, persistSearchHistory } from './controller-helpers.js';
 import { formatTraceSummary, groupErrors, mergeNetworkRequests } from './panel/event-groups.js';
@@ -102,6 +103,7 @@ function getTabLabels(): Record<NopDebuggerTab, string> {
     timeline: t('flux.debugger.tabTimeline'),
     network: t('flux.debugger.tabNetwork'),
     node: t('flux.debugger.tabNode'),
+    recording: t('flux.debugger.tabRecording'),
   };
 }
 
@@ -405,7 +407,7 @@ export function NopDebuggerPanel(props: { controller: NopDebuggerController }) {
         className="gap-0"
       >
         <TabsList className="ndbg-tabs h-auto w-full justify-start rounded-none bg-transparent p-0" aria-label={t('flux.debugger.tabsLabel')}>
-          {(['overview', 'timeline', 'network', 'node'] as NopDebuggerTab[]).map((tab) => (
+          {(['overview', 'timeline', 'network', 'node', 'recording'] as NopDebuggerTab[]).map((tab) => (
             <TabsTrigger key={tab} value={tab} className="ndbg-tab rounded-none px-3 py-2 data-[active]:bg-transparent">
               {tabLabels[tab]}
             </TabsTrigger>
@@ -457,6 +459,10 @@ export function NopDebuggerPanel(props: { controller: NopDebuggerController }) {
             networkExpandedKey={networkExpandedKey}
             setNetworkExpandedKey={setNetworkExpandedKey}
           />
+        </TabsContent>
+
+        <TabsContent value="recording">
+          <RecordingTab gateway={props.controller.gateway} />
         </TabsContent>
 
         {extensionTabs.map((tab) => (

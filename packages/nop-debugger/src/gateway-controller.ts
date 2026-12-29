@@ -5,6 +5,13 @@ import type {
   FetcherMatcher,
   InterceptAuditQueryResult,
   InterceptFramePayload,
+  RecordAbortParams,
+  RecordExportParams,
+  RecordExportResult,
+  RecordMarkParams,
+  RecordStartParams,
+  RecordStatusResult,
+  SessionAttachResult,
   VisualBaseline,
 } from './protocol/types.js';
 import { GatewayClient, WebSocketTransport, type GatewayTransport } from './gateway-client.js';
@@ -27,6 +34,10 @@ export interface NopDebuggerGatewayDegradedEntry {
 
 export type NopDebuggerGatewayDiagUploadStatus = 'pending' | 'uploaded' | 'failed-local';
 
+export type RecordingActionResult<T> =
+  | { available: true; result: T }
+  | { available: false; reason: RecordingUnavailableReason; detail?: string };
+
 export interface NopDebuggerGatewayDiagUpload {
   status: NopDebuggerGatewayDiagUploadStatus;
   mediaId?: string;
@@ -34,9 +45,24 @@ export interface NopDebuggerGatewayDiagUpload {
   attempts?: number;
 }
 
+/** R2.1 (plan 2715): explicit unavailability for the recording control plane. */
+export type RecordingUnavailableReason = 'not-connected' | 'capability-missing' | 'spi-missing' | 'attach-unavailable';
+
+export interface RecordingAvailability {
+  available: boolean;
+  reason?: RecordingUnavailableReason;
+  detail?: string;
+}
+
+export interface NopDebuggerRecordingState {
+  availability: RecordingAvailability;
+  recordingSessionId: string | null;
+}
+
 export interface NopDebuggerGatewaySnapshot {
   state: NopDebuggerGatewayState;
   sessionId: string | null;
+  recording: NopDebuggerRecordingState;
   frames: InterceptFramePayload[];
   degraded: NopDebuggerGatewayDegradedEntry[];
   diagUpload: NopDebuggerGatewayDiagUpload | null;
@@ -67,6 +93,16 @@ export interface NopDebuggerGatewayApi {
   };
   auditQuery(): Promise<InterceptAuditQueryResult>;
   spansQuery(interactionId: string): Promise<CorrelateSpansQueryResult>;
+  recording: {
+    /** Current explicit availability — false means "do not pretend to record". */
+    availability(): RecordingAvailability;
+    start(params?: RecordStartParams): Promise<RecordingActionResult<{ recordingSessionId: string }>>;
+    status(recordingSessionId: string): Promise<RecordingActionResult<RecordStatusResult>>;
+    mark(params: RecordMarkParams): Promise<RecordingActionResult<{ marked: true }>>;
+    stop(recordingSessionId: string): Promise<RecordingActionResult<{ recordingSessionId: string }>>;
+    abort(params: RecordAbortParams): Promise<RecordingActionResult<{ aborted: true }>>;
+    export(params: RecordExportParams): Promise<RecordingActionResult<RecordExportResult>>;
+  };
   upload(capture: CaptureUploadParams): void;
   /** M7-WI2 diagnostic-bundle channel: tracks pending/uploaded/failed-local status for the panel. */
   uploadDiagnosticBundle(capture: CaptureUploadParams): void;
@@ -94,7 +130,15 @@ interface GatewayStoreLike {
 
 interface WireGatewayArgs {
   store: GatewayStoreLike;
-  gateway: { url: string; rpcTimeoutMs?: number; diagnosticUpload?: boolean };
+  gateway: {
+    url: string;
+    rpcTimeoutMs?: number;
+    diagnosticUpload?: boolean;
+    /** R2.1: opt-in recording control plane; adds the 'recording' attach capability. */
+    recording?: boolean;
+    /** ERP bearer token for fail-closed attach (Authorization mapping server-side). */
+    token?: string;
+  };
   createTransport?: () => GatewayTransport;
   uploadStore?: CaptureUploadStore;
 }
@@ -123,10 +167,18 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
     publish();
   };
 
+  let attachResult: SessionAttachResult | null = null;
+  const capabilities = args.gateway.diagnosticUpload
+    ? ['capture', 'intercept', 'baseline']
+    : ['intercept', 'baseline'];
+  if (args.gateway.recording) capabilities.push('recording');
   const client = new GatewayClient(
     args.createTransport ?? (() => new WebSocketTransport(args.gateway.url)),
     {
-      attachParams: { capabilities: args.gateway.diagnosticUpload ? ['capture', 'intercept', 'baseline'] : ['intercept', 'baseline'] },
+      attachParams: {
+        capabilities: [...capabilities],
+        ...(args.gateway.token ? { token: args.gateway.token } : {}),
+      },
       onError,
       ...(args.gateway.rpcTimeoutMs !== undefined ? { rpcTimeoutMs: args.gateway.rpcTimeoutMs } : {}),
     },
@@ -227,13 +279,65 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
 
   async function connect(): Promise<void> {
     try {
-      await client.connect();
+      const result = await client.connect();
+      attachResult = result ?? null;
       lastError = null;
     } catch (error) {
       connectFailures += 1;
+      attachResult = null;
       onError('connect', error);
     }
     publish();
+  }
+
+  function recordingAvailability(): RecordingAvailability {
+    if (client.getState() !== 'connected' || !attachResult) {
+      return { available: false, reason: 'not-connected' };
+    }
+    const caps = attachResult.capabilities ?? [];
+    if (!caps.includes('recording.v1')) {
+      return {
+        available: false,
+        reason: 'capability-missing',
+        detail: 'gateway did not echo recording.v1 (disabled, no permission, or recorder SPI missing)',
+      };
+    }
+    return { available: true };
+  }
+
+  let recordingSessionIdRef: string | null = null;
+
+  /**
+   * Runs one record.* rpc with explicit unavailability semantics: never fakes a
+   * recording session. Server-side SPI-missing (`nop.err.devtools.method-not-implemented`
+   * on record.*) maps to reason 'spi-missing'; other rpc errors propagate as thrown
+   * ProtocolError-style failures routed through onError by the caller-facing wrapper.
+   */
+  async function recordRpc<T>(method: string, params?: unknown, opts?: {
+    onStartSessionId?: (result: T) => string | null;
+  }): Promise<RecordingActionResult<T>> {
+    const availability = recordingAvailability();
+    if (!availability.available) {
+      return { available: false, reason: availability.reason ?? 'not-connected', detail: availability.detail };
+    }
+    try {
+      const result = (await client.rpc(method as Parameters<typeof client.rpc>[0], params as Record<string, unknown>)) as T;
+      const sessionId = opts?.onStartSessionId?.(result) ?? null;
+      if (sessionId) recordingSessionIdRef = sessionId;
+      if (method === 'record.stop' || method === 'record.abort') recordingSessionIdRef = null;
+      publish();
+      return { available: true, result };
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      const message = error instanceof Error ? error.message : String(error);
+      if (code === 'nop.err.devtools.method-not-implemented' || message.includes('nop.err.devtools.method-not-implemented')) {
+        publish();
+        return { available: false, reason: 'spi-missing', detail: message };
+      }
+      onError(`recording.${method}`, error);
+      publish();
+      throw error;
+    }
   }
 
   void connect();
@@ -243,6 +347,10 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
       return {
         state: client.getState(),
         sessionId: client.getSessionId(),
+        recording: {
+          availability: recordingAvailability(),
+          recordingSessionId: recordingSessionIdRef,
+        },
         frames: [...frames],
         degraded: [...degraded],
         diagUpload,
@@ -265,6 +373,29 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
     },
     async detach(reason) {
       await client.detach(reason);
+    },
+    recording: {
+      availability: recordingAvailability,
+      async start(params?: RecordStartParams) {
+        return recordRpc<{ recordingSessionId: string }>('record.start', params, {
+          onStartSessionId: (result) => result?.recordingSessionId ?? null,
+        });
+      },
+      async status(recordingSessionId: string) {
+        return recordRpc<RecordStatusResult>('record.status', { recordingSessionId });
+      },
+      async mark(params: RecordMarkParams) {
+        return recordRpc<{ marked: true }>('record.mark', params);
+      },
+      async stop(recordingSessionId: string) {
+        return recordRpc<{ recordingSessionId: string }>('record.stop', { recordingSessionId });
+      },
+      async abort(params: RecordAbortParams) {
+        return recordRpc<{ aborted: true }>('record.abort', params);
+      },
+      async export(params: RecordExportParams) {
+        return recordRpc<RecordExportResult>('record.export', params);
+      },
     },
     intercept: {
       async register(matcher) {

@@ -384,6 +384,23 @@ and host integrations. Real-Chrome coverage: `tests/e2e/flux/request-error-corre
 Sourcemap note: error records keep the raw stack; symbolization depends on the deploy
 artifact shipping source maps (deployment concern, not this module).
 
+## Recording Control Plane (R2.1, plan 2715)
+
+`gateway.recording` on `wireGatewayController` opts a page into the recording control
+plane: attach carries the `recording` capability and the ERP bearer `token` (attach is
+fail-closed server-side). The gateway echo of `recording.v1` decides
+`recording.availability` — absent echo (feature off, no `devtools:record` permission, or
+recorder SPI missing) means every action returns `{available:false, reason}` and the
+Recording tab disables its buttons with the reason shown. A server-side
+`nop.err.devtools.method-not-implemented` on `record.*` maps to `reason:'spi-missing'`.
+
+Actions (`start/status/mark/stop/abort/export`) go through GatewayClient rpc to the Java
+`DevToolsGatewayHandler`; a successful start tracks the `recordingSessionId` in the
+gateway snapshot until stop/abort. Action failures never break the page — non-availability
+returns are values, unexpected rpc errors surface via the diagnostic `onError` stream.
+UI: the panel `recording` tab (`panel/recording-tab.tsx`) shows gateway state,
+availability with reason, live session id and the action buttons.
+
 ## Related Documents
 
 - `docs/architecture/template-instantiation-and-node-identity.md`
