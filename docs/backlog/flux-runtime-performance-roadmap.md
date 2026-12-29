@@ -1,6 +1,6 @@
 # flux 运行时性能全面提升路线图（10x 分解 · FW 系列）
 
-> 最后更新：2026-12-27 · 来源：用户指令"实现 10 倍的性能改进，10 倍的优化设计，达到历史上最优的架构设计标准" → 2026-12-09 三路深度探索（性能治理文档 / 运行时热路径 / 构建包基线）+ 计划审批通过；**2026-12-27 增量修订**——内核 signal 后端（SMK WI11/WI6/WI13）落地后的双后端微基准 + playground M5 同负载 A/B 实测（见下方基线增量节），据此新增 FW-7..FW-13（含基准工具链产品化 FW-11/FW-12、debugger 性能诊断增强包 FW-13）、FW-1/FW-2 重定靶注记。
+> 最后更新：2026-12-29 · 来源：用户指令"实现 10 倍的性能改进，10 倍的优化设计，达到历史上最优的架构设计标准" → 2026-12-09 三路深度探索（性能治理文档 / 运行时热路径 / 构建包基线）+ 计划审批通过；**2026-12-27 增量修订**——内核 signal 后端（SMK WI11/WI6/WI13）落地后的双后端微基准 + playground M5 同负载 A/B 实测（见下方基线增量节），据此新增 FW-7..FW-13（含基准工具链产品化 FW-11/FW-12、debugger 性能诊断增强包 FW-13）、FW-1/FW-2 重定靶注记。
 > 性质：**Horizon-goal 路线图**（lesson 19 三硬规适用：目标词裁剪面需人工签核；逐轮 profile→热点→修→复测；放弃路径需人工签字）
 > 基准口径：**P8 红线**——禁止跨环境宣称；所有 10x 目标逐指标定义在固定基准页（`#/performance-table` `?diagnostics=1`）+ 程序化固定交互脚本 + min-of-3 / sub-40 load 口径上，对照 `performance-design-requirements.md` §M5-prereq Benchmark Contract。
 
@@ -20,7 +20,7 @@
 | designer 流重编译                   | 全量 re-walk                          | 增量/结构 diff 分摊 | FW-5   |
 | 多写序列通知次数                    | 每写一次通知                          | 合批单通知          | FW-6   |
 
-诚实性注记：FW-2 的 ≤9ms 目标依赖 FW-1 + FW-2 叠加后的重算消除实测；若 after 复测证明该 bracket 的 commit 时间瓶颈不在重算（例如在子树 React commit 本身），按 §递归循环规则如实修订目标并记录——不达标不虚报。 → **已修订（2026-12-29，R.2 实测）**：pagination-next p95 ≤9ms 本页不可达——瓶颈为翻页数据替换后 50 行整页必要 React 渲染（~150ms）+ row-scope 双遍冗余（归 R.3），非重算；FW-2 已 covered-by 关闭；≤9ms 的最终达成路径 = R.3 冗余消除 + Human Gate 2 行虚拟化裁决，维持目标不放弃、不虚报中间达标。 **Gate 2 已裁决（2026-12-29 用户）**：批准行虚拟化立项（R.4，独立 plan 环+风险评审）；R.3（行 scope 采集时序单遍化）并行推进。
+诚实性注记：FW-2 的 ≤9ms 目标依赖 FW-1 + FW-2 叠加后的重算消除实测；若 after 复测证明该 bracket 的 commit 时间瓶颈不在重算（例如在子树 React commit 本身），按 §递归循环规则如实修订目标并记录——不达标不虚报。 → **已修订（2026-12-29，R.2 实测）**：pagination-next p95 ≤9ms 本页不可达——瓶颈为翻页数据替换后 50 行整页必要 React 渲染（~150ms）+ row-scope 双遍冗余（归 R.3），非重算；FW-2 已 covered-by 关闭；≤9ms 的最终达成路径 = R.3 冗余消除 + Human Gate 2 行虚拟化裁决，维持目标不放弃、不虚报中间达标。 **Gate 2 已裁决（2026-12-29 用户）**：批准行虚拟化立项（R.4，独立 plan 环+风险评审）；R.3（行 scope 采集时序单遍化）并行推进。 **R 轮收敛裁决（2026-12-29 用户）**：R.4 虚拟化落地后 p95 23.2ms 仍 >9ms（残余=视口+overscan 行必要渲染），批准按递归循环规则修订目标诚实收口——pagination ≤9ms 登记为后继条件（窗口压缩 overscan 分级/lane 化或行提交成本削减，后继 slice 候选），终态如实宣称 = 靶面 144→23.2ms（≈6.2x）+ commits/点击 1.4；不虚报达标。
 
 ## 2026-12-27 实测基线增量（signal 后端时代）
 
@@ -62,6 +62,13 @@ FW-1 + FW-2 原承载计划 `docs/plans/2026-12-09-fwp1-subscription-resolution-
 - 机制先例：FormStore `subscribeToPath`/`subscribeToPaths`（P7 per-path 契约，`docs/architecture/performance-design-requirements.md`）；`scope-change.ts` 依赖产物 WeakMap 缓存（P14）；`flux-core/src/utils/lifecycle/createWriteDrain`
 - ratchet 门禁先例：`check:bundle-size`（FW-4 达标后收紧基线）；`check:flux-cli-perf-baseline`（离线校验 + 实测命令双件套模式）
 - Protected Area 纪律：FW-1/FW-3 触及 `packages/flux-runtime`、`packages/flux-formula`、`packages/flux-core`——每项须 plan-first（owner doc + plan 证据链）
+
+## R 轮收敛终态（2026-12-29 收口）
+
+- **三指标终态**：① filter-input p95 0.5ms（≤9ms，~180x，IN-BAND；commits/击键 1.05）；② scope 变更唤醒 woken=0（≤6，IN-BAND）；③ pagination-next p95 靶面 23.2ms（经 R.3 冗余消除 + R.4 虚拟化，144→23.2 ≈6.2x；≤9ms 未达，经用户裁决修订为后继条件——残余为视口行必要渲染，非订阅/非冗余）。commits/点击 1.4（≤2 达标）。
+- **交付全景**：FW-1..FW-14 全部收口（FW-5 deferred 由 FW-14 替代承载）；R.1 测量、R.2 诚实不达标裁决轮、R.3 单遍化 4→3、R.4 虚拟化 6.2x。全部经独立评审/执行/审计三权分立环 + commit-plan 交付。
+- **未竟登记（后继 slice 候选，均已 Deferred 落指针）**：pagination 窗口压缩/行提交成本（≤9ms 后继条件）；root broadcast 订阅粒度改造（commits 3→2，红线4 Protected Area）；R.4.1 虚拟化泛化（默认开启/affix/summary/a11y 增强）；m5-bench-ab 双后端 A/B 改造（kernel-backends 工厂 seam）。
+- **性质声明**：本路线图以「逐指标诚实终态 + 未竟后继登记」收口（P8 纪律），不宣称整体 10x 达成。
 
 ## 硬红线（沿 performance-design-requirements.md）
 
