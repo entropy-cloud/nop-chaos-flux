@@ -143,6 +143,10 @@ export async function main(argv = process.argv) {
           // verdict derivation reads commitsDelta — carry it (FW-7/R.2 verdict
           // lines used to derive from `commits` only and silently produced 0).
           commitsDelta: b.commitsDelta,
+          // R.3: the per-click/keystroke derivations also read `steps`; the
+          // mapped copy used to drop it, so the min-of-3 verdict lines always
+          // printed min=0/PASS regardless of the real numbers.
+          steps: b.steps,
           commitsPerKeystroke: b.label === 'filter-input' ? deriveCommitsPerKeystroke(b) : undefined,
           commitsPerClick: b.label === 'pagination-next' ? deriveCommitsPerClick(b) : undefined,
           totalCommitMs: b.totalCommitMs,
