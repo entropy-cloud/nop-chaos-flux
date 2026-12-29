@@ -202,6 +202,8 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
 
   uploader.onUploaded((result, params) => {
     if (!isDiagUpload(params)) return;
+    // diag 上行恒为媒体 kind——kind=session 结果（{acceptedCount,lastServerSeq}）在此不出现
+    if (!('mediaId' in result) || !('url' in result)) return;
     diagUpload = { status: 'uploaded', mediaId: result.mediaId, url: result.url };
     if (diagUploadStoreEventId !== undefined) {
       args.store.updateEvent(diagUploadStoreEventId, {

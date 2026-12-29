@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Ajv from 'ajv';
 import { createNopDebugger } from './controller.js';
 import type { NopDebuggerController } from './types.js';
-import type { InterceptFramePayload } from './protocol/types.js';
+import type { CaptureUploadResult, InterceptFramePayload } from './protocol/types.js';
 import methodsSchema from '../protocol/methods.schema.json';
 import { readShareEvidence } from './share-evidence.js';
 
@@ -176,7 +176,7 @@ describe('gateway integration (mock gateway full chain)', () => {
     const spans = await gateway.spansQuery('it-1');
     expect(spans.spans[0]).toMatchObject({ spanId: 'sp-1', durationMs: 42 });
 
-    let uploadedResult: { mediaId: string; url: string } | null = null;
+    let uploadedResult: CaptureUploadResult | null = null;
     gateway.onUploaded((result) => {
       uploadedResult = result;
     });

@@ -139,9 +139,18 @@ export interface CaptureUploadParams {
   redactionProof?: { maskApplied: boolean; ruleSetVersion?: string };
 }
 
-export interface CaptureUploadResult {
-  mediaId: string;
-  url: string;
+/**
+ * R2.2（plan 2716 契约缺口 Fix）：kind=media → {mediaId,url}；kind=session →
+ * {acceptedCount,lastServerSeq}（服务端 RecordingGatewaySpi.appendClientEntries）。
+ */
+export type CaptureUploadResult =
+  | { mediaId: string; url: string }
+  | { acceptedCount: number; lastServerSeq: number };
+
+export function isSessionUploadResult(
+  result: CaptureUploadResult,
+): result is { acceptedCount: number; lastServerSeq: number } {
+  return 'acceptedCount' in result;
 }
 
 export type InterceptAuditQueryParams = Record<never, never>;

@@ -42,10 +42,10 @@ describe('capture-uploader', () => {
   });
 
   it('uploads immediately on success and delivers CaptureUploadResult via callback', async () => {
-    upload.mockResolvedValue({ mediaId: 'm-1', url: 'oss://m/1' });
+    upload.mockResolvedValue({ mediaId: 'm-1', url: 'oss://m/1' } as never);
     const uploader = createCaptureUploader({
       upload: upload as never,
-      onUploaded: (result) => uploaded.push(result),
+      onUploaded: (result) => uploaded.push(result as { mediaId: string; url: string }),
     });
     uploader.enqueue(capture('c-1'));
     await queueMicroFlush();
