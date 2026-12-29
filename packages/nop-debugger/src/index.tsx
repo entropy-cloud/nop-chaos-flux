@@ -17,6 +17,15 @@ export {
   installNopDebuggerWindowFlag,
 } from './controller.js';
 export { normalizeRedactionOptions, redactData } from './redaction.js';
+export {
+  installRequestCorrelation,
+  type RequestCorrelationOptions,
+  type RequestCorrelationHandle,
+  type CorrelationErrorRecord,
+  type CorrelationErrorType,
+  type CorrelationRequestRecord,
+} from './request-correlation.js';
+
 export type * from './protocol/types.js';
 export { PROTOCOL_METHODS } from './protocol/methods.js';
 export type { ProtocolMethod, ProtocolMethodMap } from './protocol/methods.js';

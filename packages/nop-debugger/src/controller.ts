@@ -7,6 +7,7 @@ import type {
   RendererRuntime,
 } from '@nop-chaos/flux-core';
 import { setStrictValidationGlobal } from '@nop-chaos/flux-core';
+import { exposeRequestCorrelationWindowApi } from './request-correlation.js';
 import { appendActionErrorEvent, createDebuggerPlugin, decorateDebuggerEnv } from './adapters.js';
 import { appendActionScopeSnapshotEvent } from './action-scope-snapshot-event.js';
 import {
@@ -88,6 +89,9 @@ import type {
 } from './types.js';
 
 export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebuggerController {
+  // R1.2 (plan 2713): expose the default-off request/error correlation window API
+  // so e2e specs and host integrations can opt in per page. No behavior change here.
+  exposeRequestCorrelationWindowApi();
   const windowConfig = readWindowConfig();
   const enabled = options.enabled ?? windowConfig.enabled;
   const capturePerformance = options.capturePerformance ?? enabled;
