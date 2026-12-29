@@ -355,6 +355,35 @@ Performance-sensitive debugger behavior should also be protected by focused regr
 
 The main remaining quality issue in the documentation area is not architecture direction but document quality: earlier versions of this file suffered heavy encoding corruption. This file should now act as the clean baseline and must not drift back into mixed current/target wording.
 
+## Request / Error Correlation (R1.2, plan 2713)
+
+`installRequestCorrelation(options)` (package-root export, default off) installs a
+browser-level correlation layer:
+
+- wraps `window.fetch` and `XMLHttpRequest` so every outgoing request carries a
+  browser-generated `nop-id` (uuid v4) and a W3C `traceparent`
+  (`00-<32hex>-<16hex>-01`); existing headers are never overwritten. `nop-id` is
+  never read back from a response (R0.3 contract: browser-generated value is authoritative).
+- records response `traceparent` / `nop-server-seq` only when present — same-origin
+  responses are directly readable; cross-origin requires the devtools CORS expose-list
+  (`DevToolsCorsFilter` exposes both when enabled for a whitelisted origin).
+- emits structured error records for `js-exception` (window `error`), `unhandled-rejection`,
+  `api-failure` (HTTP >= 400) and `network-failure` (fetch reject / XHR status 0), each
+  `{errorType, message, route, componentOrAction?, traceId?, requestId?, buildVersion?,
+timestamp, stack?}`. Network-failure records keep the request's own generated
+  `requestId`/`traceId` — a consistent shape even when no backend trace exists.
+- `handle.getRecords()` returns a bounded (200) snapshot; `onRecord` subscribes to the
+  live stream (DevSession/capture.upload wiring is P2 scope).
+- idempotent install, full `uninstall()` restore; subscriber exceptions are reported via
+  `options.onError` and never break the page.
+
+`createNopDebugger()` exposes a default-off window seam
+`window.__NOP_REQUEST_CORRELATION__` (`install/getRecords/isInstalled`) for e2e specs
+and host integrations. Real-Chrome coverage: `tests/e2e/flux/request-error-correlation.flux-spec.ts`.
+
+Sourcemap note: error records keep the raw stack; symbolization depends on the deploy
+artifact shipping source maps (deployment concern, not this module).
+
 ## Related Documents
 
 - `docs/architecture/template-instantiation-and-node-identity.md`
