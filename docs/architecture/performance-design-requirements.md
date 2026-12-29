@@ -247,6 +247,27 @@ measurement modules and must not stack a second `<Profiler>` on the page.
    main pagination target p95 per-node commit ≤9ms is already signed in the
    roadmap 10x table (FW-2 carrier row) and binds directly.
 
+7. **Virtualized-paginated target configuration (R.4, 2026-12-29)** —
+   dated-note (red line 1: this contract amendment lands before any
+   virtualization-gate code — provable via git/diff time order; plan
+   `docs/plans/2026-12-29-r4-table-row-virtualization-plan.md`). The official
+   pagination target configuration is amended to: the fixed paginated
+   benchmark table additionally carries schema opt-in
+   `virtualThreshold: 50` + `scrollHeight: 640` (the opt-in combination; no
+   default-behavior change — without an explicit `virtualThreshold` the
+   pagination path is byte-identical). The main pagination target p95
+   per-node commit ≤9ms (min-of-3, load<40, P8 commit-time label) binds to
+   this virtualized-paginated target surface, authorized by Human Gate 2
+   (2026-12-29, user). The non-virtual pagination bracket is retained as the
+   conservative comparison surface with the metric 1 noise-band commitment
+   only (no regression ×1.10). Metric calibers 1/6 (min-of-3, load<40, P8)
+   are unchanged; p95 ms and commits/click are reported as separate columns
+   and never merged (P8). Residual honesty rule: if the extrapolated
+   viewport-row necessary-render remainder keeps p95 > 9ms, the three-state
+   verdict is recorded as measured (residual B-segment = viewport+overscan
+   row necessary render; C/D faces belong to R.3 and are never folded into
+   R.4 claims).
+
 ### Gate Role
 
 - Metrics 1–3 constitute the M5-prereq baseline; after-numbers must satisfy
@@ -360,12 +381,27 @@ When this document changes or related constraints change, review:
 
 ## Table Virtualization Contract (plan 2026-09-28-7)
 
-1. `virtualThreshold` only activates the VirtualBody path when pagination is
-   explicitly disabled (`pagination: { enabled: false }`) and the source exceeds
-   the threshold. This combination was historically never exercised end-to-end;
-   the performance-table harness `virtualized` mode (1000 rows, scrollHeight 640) is its regression surface — `tests/e2e/flux/table-virtual-body.flux-spec.ts` is
+1. **(Amended 2026-12-29, R.4, plan
+   `docs/plans/2026-12-29-r4-table-row-virtualization-plan.md`; Gate 2
+   authorized)** `virtualThreshold` activates the VirtualBody path when the
+   source exceeds the threshold. Original contract (2026-09-28-7): only when
+   pagination is explicitly disabled. Amendment: the `virtualThreshold ×
+pagination` combination now composes — with pagination enabled the
+   virtualizer windows the current page slice (previously `virtualThreshold`
+   was silently ignored under pagination). Schema opt-in only: the default
+   (no `virtualThreshold`) path is byte-identical; repo-compat evidence
+   shows no existing schema combined both fields. Known untested combinations
+   registered below stay as-is. The performance-table harness
+   `virtualized` mode (1000 rows, scrollHeight 640, unpaginated) remains its
+   regression surface — `tests/e2e/flux/table-virtual-body.flux-spec.ts` is
    the binding compiled-build guard (happy-dom cannot reproduce
-   compiler-interaction defects).
+   compiler-interaction defects); the virtualized-paginated combination is
+   guarded by `packages/flux-renderers-data/src/__tests__/table-virtual-pagination.test.tsx`
+   plus the R.4 bench target surface. a11y disclosure: rows outside the
+   rendered window are not in the DOM (screen-reader/Tab unreachable) — an
+   accepted, industry-standard cost of row windowing, disclosed here;
+   `aria-rowcount` / focus-outside-window enhancement is deferred to the
+   generalization successor (R.4.1 candidate).
 
 2. Compiler exemption registry: `use-table-row-scope-cache.ts` carries a
    file-level `'use no memo'` directive (must be the first statement, before

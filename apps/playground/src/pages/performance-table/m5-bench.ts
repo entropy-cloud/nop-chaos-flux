@@ -89,7 +89,9 @@ export interface M5ScriptResult {
 
 export interface M5BenchHost {
   getMetrics(): RenderMetrics;
-  getPageRuntime(): { scope: { id?: string; store?: unknown; update(path: string, value: unknown): void } } | null;
+  getPageRuntime(): {
+    scope: { id?: string; store?: unknown; update(path: string, value: unknown): void };
+  } | null;
 }
 
 export interface M5BenchApi {
@@ -281,7 +283,10 @@ function findVirtualScrollContainer(): HTMLElement | null {
   while (el && el !== document.body) {
     const style = window.getComputedStyle(el);
     const overflowY = style.overflowY;
-    if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 10) {
+    if (
+      (overflowY === 'auto' || overflowY === 'scroll') &&
+      el.scrollHeight > el.clientHeight + 10
+    ) {
       return el;
     }
     el = el.parentElement;
@@ -445,6 +450,33 @@ async function runInteractionScript(host: M5BenchHost): Promise<M5ScriptResult> 
     await runBracket({
       host,
       label: 'pagination-next',
+      steps: PAGINATION_STEP_CLICKS,
+      collectPerStepWake: true,
+      runStep: () => {
+        clickPaginationNext();
+      },
+    }),
+  );
+
+  // R.4 target bracket: the same pagination-next script over the
+  // virtualized-paginated mode (opt-in virtualThreshold × pagination) —
+  // registered as its own bracket label so p95 (P8 commit-time caliber) and
+  // commits/click (count caliber) are reported separately, never merged with
+  // the non-virtual pager bracket.
+  await rafFrame(() => {
+    clickButtonByLabel('Virtualized Paginated');
+  });
+  const virtualizedPaginatedReady = await waitForVirtualizedReady(host);
+  if (!virtualizedPaginatedReady) {
+    throw new Error(
+      'm5-bench: virtualized-paginated mode did not become ready (probe not re-armed)',
+    );
+  }
+
+  brackets.push(
+    await runBracket({
+      host,
+      label: 'pagination-next-virtualized',
       steps: PAGINATION_STEP_CLICKS,
       collectPerStepWake: true,
       runStep: () => {

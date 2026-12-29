@@ -29,7 +29,10 @@ import { createPerformanceSchema } from './performance-table/schema.js';
 import { useConvergenceProfiler } from './performance-table/convergence-profile-install.js';
 import { recordM5CommitSample } from './performance-table/m5-bench.js';
 import { useM5BenchProfiler } from './performance-table/m5-bench-install.js';
-import { recordFw9CommitSample, useFw9CommitSampleBridge } from './performance-table/fw9-commit-profile-install.js';
+import {
+  recordFw9CommitSample,
+  useFw9CommitSampleBridge,
+} from './performance-table/fw9-commit-profile-install.js';
 
 const TABLE_TARGET_ROW_INDEX = 24;
 const TABLE_PREV_SIBLING_ROW_INDEX = 23;
@@ -142,7 +145,11 @@ export function PerformanceTablePage({
               return {
                 ...row,
                 score,
-                scoreBand: (score < 60 ? 'low' : score < 85 ? 'mid' : 'high') as PerfRow['scoreBand'],
+                scoreBand: (score < 60
+                  ? 'low'
+                  : score < 85
+                    ? 'mid'
+                    : 'high') as PerfRow['scoreBand'],
                 progress: (row.progress + idx + 17) % 100,
               };
             }),
@@ -151,7 +158,9 @@ export function PerformanceTablePage({
         }
         if (method === 'toggleActiveFlags') {
           setPerfRows((rows) =>
-            rows.map((row, idx) => (idx % 3 === 0 ? { ...row, active: !row.active, verified: !row.verified } : row)),
+            rows.map((row, idx) =>
+              idx % 3 === 0 ? { ...row, active: !row.active, verified: !row.verified } : row,
+            ),
           );
           return { ok: true };
         }
@@ -182,19 +191,22 @@ export function PerformanceTablePage({
     [diagnosticsEnabled, initialLineItems, initialRows, lineItems, perfRows],
   );
 
-  const handleProfilerCommit = useCallback((actualDuration: number, phase: 'mount' | 'update' | 'nested-update') => {
-    if (import.meta.env.DEV) {
-      recordM5CommitSample(actualDuration);
-      // FW-9: forward the Profiler sample into the diag:commit channel (P8 caliber stamped by the channel)
-      recordFw9CommitSample(actualDuration, phase);
-    }
-    setMetrics((current) => {
-      const next = recordProfilerCommit(current, actualDuration, Date.now());
-      metricsRef.current = next;
-      diagnosticsStoreRef.current.recordProfilerSnapshot(snapshotProfiler(next));
-      return next;
-    });
-  }, []);
+  const handleProfilerCommit = useCallback(
+    (actualDuration: number, phase: 'mount' | 'update' | 'nested-update') => {
+      if (import.meta.env.DEV) {
+        recordM5CommitSample(actualDuration);
+        // FW-9: forward the Profiler sample into the diag:commit channel (P8 caliber stamped by the channel)
+        recordFw9CommitSample(actualDuration, phase);
+      }
+      setMetrics((current) => {
+        const next = recordProfilerCommit(current, actualDuration, Date.now());
+        metricsRef.current = next;
+        diagnosticsStoreRef.current.recordProfilerSnapshot(snapshotProfiler(next));
+        return next;
+      });
+    },
+    [],
+  );
 
   async function runHostBatch(label: string, steps: number) {
     const before = metricsRef.current;
@@ -275,7 +287,9 @@ export function PerformanceTablePage({
         </p>
         <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
           <div className="rounded-[20px] border border-[var(--nop-playground-stage-border)] bg-[var(--nop-playground-stage-bg)] p-5">
-            <p className="mb-2 text-sm font-semibold text-[var(--nop-text-strong)]">Scenario Mode</p>
+            <p className="mb-2 text-sm font-semibold text-[var(--nop-text-strong)]">
+              Scenario Mode
+            </p>
             <div className="flex flex-wrap gap-3">
               <Button
                 type="button"
@@ -293,6 +307,13 @@ export function PerformanceTablePage({
               </Button>
               <Button
                 type="button"
+                variant={mode === 'virtualized-paginated' ? 'default' : 'outline'}
+                onClick={() => startTransition(() => setMode('virtualized-paginated'))}
+              >
+                Virtualized Paginated
+              </Button>
+              <Button
+                type="button"
                 variant={mode === 'scope-read-stress' ? 'default' : 'outline'}
                 onClick={() => startTransition(() => setMode('scope-read-stress'))}
               >
@@ -306,7 +327,9 @@ export function PerformanceTablePage({
                 Full Stress
               </Button>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-[var(--nop-body-copy)]">{modeDescription}</p>
+            <p className="mt-4 text-sm leading-relaxed text-[var(--nop-body-copy)]">
+              {modeDescription}
+            </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button
                 type="button"
@@ -317,10 +340,18 @@ export function PerformanceTablePage({
               </Button>
               {diagnosticsEnabled ? (
                 <>
-                  <Button type="button" variant="outline" onClick={() => void runSingleRowDiagnostic()}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void runSingleRowDiagnostic()}
+                  >
                     Run Single Row Locality Diagnostic
                   </Button>
-                  <Button type="button" variant="outline" onClick={() => void runArrayItemDiagnostic()}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void runArrayItemDiagnostic()}
+                  >
                     Run Array Item Locality Diagnostic
                   </Button>
                   <Button
@@ -363,7 +394,9 @@ export function PerformanceTablePage({
             </div>
           </div>
           <div className="rounded-[20px] border border-[var(--nop-playground-stage-border)] bg-[var(--nop-playground-stage-bg)] p-5">
-            <p className="mb-2 text-sm font-semibold text-[var(--nop-text-strong)]">Live Render Metrics</p>
+            <p className="mb-2 text-sm font-semibold text-[var(--nop-text-strong)]">
+              Live Render Metrics
+            </p>
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div className="rounded-lg border border-[var(--nop-nav-border)] p-3">
                 <div className="text-[var(--nop-body-copy)]">Last commit</div>
@@ -385,7 +418,9 @@ export function PerformanceTablePage({
               </div>
               <div className="rounded-lg border border-[var(--nop-nav-border)] p-3">
                 <div className="text-[var(--nop-body-copy)]">Commits</div>
-                <div className="text-lg font-semibold text-[var(--nop-text-strong)]">{metrics.commitCount}</div>
+                <div className="text-lg font-semibold text-[var(--nop-text-strong)]">
+                  {metrics.commitCount}
+                </div>
               </div>
             </div>
             <p className="mt-4 text-xs leading-relaxed text-[var(--nop-body-copy)]">
@@ -414,7 +449,9 @@ export function PerformanceTablePage({
                 <div className="text-[var(--nop-body-copy)]">
                   Quiescence wait: {batchSummary.quiescenceWaitMs.toFixed(1)} ms
                 </div>
-                <div className="text-[var(--nop-body-copy)]">Commit count: {batchSummary.commitsDelta}</div>
+                <div className="text-[var(--nop-body-copy)]">
+                  Commit count: {batchSummary.commitsDelta}
+                </div>
                 <div className="text-[var(--nop-body-copy)]">
                   Total commit duration: {batchSummary.totalCommitMs.toFixed(1)} ms
                 </div>

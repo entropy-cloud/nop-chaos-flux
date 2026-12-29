@@ -6,11 +6,20 @@
 // `pagination-next` bracket (fixed 5-click pagination script), min-of-3,
 // contract-window (load <40). This metric counts commit occurrences — the
 // P8 time caliber (actualDuration ms) stays a separate, independent metric.
+//
+// R.4 dated-note (2026-12-29, plan
+// docs/plans/2026-12-29-r4-table-row-virtualization-plan.md): the
+// `pagination-next-virtualized` bracket (same 5-click script over the
+// opt-in virtualized-paginated target surface) is registered as an accepted
+// derivation label — same count caliber, reported as a separate column (P8:
+// never merged with the non-virtual pager bracket).
 
 export const COMMIT_PER_CLICK_THRESHOLD = 2;
 
+const COMMITS_PER_CLICK_BRACKET_LABELS = new Set(['pagination-next', 'pagination-next-virtualized']);
+
 export function deriveCommitsPerClick(bracket) {
-  if (!bracket || bracket.label !== 'pagination-next') {
+  if (!bracket || !COMMITS_PER_CLICK_BRACKET_LABELS.has(bracket.label)) {
     throw new Error('deriveCommitsPerClick: metric is defined only for the pagination-next bracket');
   }
   const steps = Number(bracket.steps) || 0;

@@ -148,7 +148,10 @@ export async function main(argv = process.argv) {
           // printed min=0/PASS regardless of the real numbers.
           steps: b.steps,
           commitsPerKeystroke: b.label === 'filter-input' ? deriveCommitsPerKeystroke(b) : undefined,
-          commitsPerClick: b.label === 'pagination-next' ? deriveCommitsPerClick(b) : undefined,
+          commitsPerClick:
+            b.label === 'pagination-next' || b.label === 'pagination-next-virtualized'
+              ? deriveCommitsPerClick(b)
+              : undefined,
           totalCommitMs: b.totalCommitMs,
           p95CommitMs: b.p95CommitMs,
           wakeMedian: b.wakeMedian,
@@ -204,6 +207,34 @@ export async function main(argv = process.argv) {
       `[batch] R.2 pagination-next commits/click: min-of-${summaries.length} = ${pagerMin} (threshold <=${COMMIT_PER_CLICK_THRESHOLD}: ${verdict})`,
     );
   }
+  // R.4 virtualized-paginated target surface (P8: p95 ms and commits/click are
+  // separate calibers — reported as separate lines, never merged).
+  const pagerVirtualizedBrackets = summaries.filter(
+    (entry) => !entry.skipped && !entry.error && entry.brackets?.some((b) => b.label === 'pagination-next-virtualized'),
+  );
+  if (pagerVirtualizedBrackets.length > 0) {
+    const cpcValues = pagerVirtualizedBrackets
+      .map((entry) => entry.brackets.find((b) => b.label === 'pagination-next-virtualized')?.commitsPerClick)
+      .filter((x) => x != null);
+    const p95Values = pagerVirtualizedBrackets
+      .map((entry) => entry.brackets.find((b) => b.label === 'pagination-next-virtualized')?.p95CommitMs)
+      .filter((x) => x != null);
+    if (cpcValues.length > 0) {
+      const cpcMin = Math.min(...cpcValues);
+      const cpcVerdict = cpcMin <= COMMIT_PER_CLICK_THRESHOLD ? 'PASS' : 'FAIL';
+      console.log(
+        `[batch] R.4 pagination-next-virtualized commits/click: min-of-${summaries.length} = ${cpcMin} (threshold <=${COMMIT_PER_CLICK_THRESHOLD}: ${cpcVerdict})`,
+      );
+    }
+    if (p95Values.length > 0) {
+      const p95Min = Math.min(...p95Values);
+      const p95Target = 9;
+      const p95Verdict = p95Min <= p95Target ? 'PASS' : 'FAIL';
+      console.log(
+        `[batch] R.4 pagination-next-virtualized p95 commit ms: min-of-${summaries.length} = ${p95Min.toFixed(1)} (target <=${p95Target}: ${p95Verdict})`,
+      );
+    }
+  }
   for (const entry of summaries) {
     if (entry.skipped) {
       console.log(`[batch] run ${entry.run}: SKIPPED load=${entry.load} (not a contract number)`);
@@ -213,7 +244,7 @@ export async function main(argv = process.argv) {
       const b = Object.fromEntries(entry.brackets.map((x) => [x.label, x]));
       const fmt = (x) => (x == null ? 'n/a' : Number(x).toFixed(1));
       console.log(
-        `[batch] run ${entry.run} load=${entry.load} contract=${entry.isContractWindow} filter: commits=${b['filter-input'].commits} total=${fmt(b['filter-input'].totalCommitMs)} p95=${fmt(b['filter-input'].p95CommitMs)} | scope: commits=${b['scope-write'].commits} total=${fmt(b['scope-write'].totalCommitMs)} p95=${fmt(b['scope-write'].p95CommitMs)} | pager: commits=${b['pagination-next'].commits} total=${fmt(b['pagination-next'].totalCommitMs)} p95=${fmt(b['pagination-next'].p95CommitMs)} | scroll fps=${fmt(entry.scroll?.avgFps)} p95delta=${fmt(entry.scroll?.p95FrameDeltaMs)} | wakeMedian=${b['scope-write'].wakeMedian}`,
+        `[batch] run ${entry.run} load=${entry.load} contract=${entry.isContractWindow} filter: commits=${b['filter-input'].commits} total=${fmt(b['filter-input'].totalCommitMs)} p95=${fmt(b['filter-input'].p95CommitMs)} | scope: commits=${b['scope-write'].commits} total=${fmt(b['scope-write'].totalCommitMs)} p95=${fmt(b['scope-write'].p95CommitMs)} | pager: commits=${b['pagination-next'].commits} total=${fmt(b['pagination-next'].totalCommitMs)} p95=${fmt(b['pagination-next'].p95CommitMs)} | pager-virtualized: commits=${b['pagination-next-virtualized']?.commits} total=${fmt(b['pagination-next-virtualized']?.totalCommitMs)} p95=${fmt(b['pagination-next-virtualized']?.p95CommitMs)} | scroll fps=${fmt(entry.scroll?.avgFps)} p95delta=${fmt(entry.scroll?.p95FrameDeltaMs)} | wakeMedian=${b['scope-write'].wakeMedian}`,
       );
     }
   }
