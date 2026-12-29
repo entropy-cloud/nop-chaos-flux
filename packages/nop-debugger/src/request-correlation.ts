@@ -54,6 +54,15 @@ export interface RequestCorrelationOptions {
   onError?: (context: string, error: unknown) => void;
   /** Invoked for every request/error record as it is emitted. */
   onRecord?: (record: CorrelationRequestRecord | CorrelationErrorRecord) => void;
+  /**
+   * R2.2（plan 2716）录制激活缝：返回活跃 recordingSessionId 时请求注入录制头
+   * （nop-record-session / nop-interaction-id / nop-client-seq；nop-id 恒注入），
+   * 返回 null（录制关闭）时不注入任何录制头，也绝不写全局/登录请求头。
+   * 一次性安装（单例），缝可变——不重装 wrapper。
+   */
+  resolveRecordingSession?: () => string | null;
+  /** 当前交互键提供者（interaction 级因果键）；未提供/返回 undefined 时省略该头。 */
+  resolveInteractionId?: () => string | undefined;
 }
 
 export interface RequestCorrelationHandle {
@@ -67,6 +76,13 @@ const WINDOW_FLAG = '__nopRequestCorrelation__';
 const MAX_RECORDS = 200;
 const HEADER_NOP_ID = 'nop-id';
 const HEADER_TRACEPARENT = 'traceparent';
+
+/** R2.2（plan 2716）：录制头名（对齐 RecordingConstants；nop-client-seq 服务端消费按 plan Fix 裁定落地）。 */
+export const RecordingHeaders = {
+  SESSION: 'nop-record-session',
+  INTERACTION_ID: 'nop-interaction-id',
+  CLIENT_SEQ: 'nop-client-seq',
+} as const;
 
 interface InstallState {
   handle: RequestCorrelationHandle;
@@ -152,6 +168,31 @@ export function installRequestCorrelation(options: RequestCorrelationOptions = {
     }
   }
 
+  let recordingSessionSeq = 0;
+  let recordingSessionForSeq: string | null = null;
+
+  /**
+   * R2.2 录制头（check-then-set：不覆盖请求已有头）。仅录制激活窗口内生效；
+   * nop-client-seq 会话内单调（会话切换归零重计）。
+   */
+  function recordingHeaders(existing: HeadersInit | undefined): Record<string, string> | null {
+    const recordingSessionId = safeResolve('resolveRecordingSession', () => options.resolveRecordingSession?.() ?? null);
+    if (!recordingSessionId) return null;
+    const has = (name: string) => headerValue(existing, name) != null;
+    const additions: Record<string, string> = {};
+    if (!has(RecordingHeaders.SESSION)) additions[RecordingHeaders.SESSION] = recordingSessionId;
+    if (recordingSessionForSeq !== recordingSessionId) {
+      recordingSessionForSeq = recordingSessionId;
+      recordingSessionSeq = 0;
+    }
+    if (!has(RecordingHeaders.CLIENT_SEQ)) additions[RecordingHeaders.CLIENT_SEQ] = String(++recordingSessionSeq);
+    if (!has(RecordingHeaders.INTERACTION_ID)) {
+      const interactionId = safeResolve('resolveInteractionId', () => options.resolveInteractionId?.());
+      if (interactionId) additions[RecordingHeaders.INTERACTION_ID] = interactionId;
+    }
+    return additions;
+  }
+
   function correlationHeaders(existing: HeadersInit | undefined): Record<string, string> | null {
     const hasNopId = headerValue(existing, HEADER_NOP_ID);
     const hasTraceparent = headerValue(existing, HEADER_TRACEPARENT);
@@ -159,7 +200,22 @@ export function installRequestCorrelation(options: RequestCorrelationOptions = {
     const additions: Record<string, string> = {};
     if (!hasNopId) additions[HEADER_NOP_ID] = newRequestId();
     if (!hasTraceparent) additions[HEADER_TRACEPARENT] = newTraceparent();
+    const recording = recordingHeaders(existing);
+    if (recording) Object.assign(additions, recording);
     return additions;
+  }
+
+  function safeResolve<T>(context: string, fn: () => T): T | null {
+    try {
+      return fn();
+    } catch (error) {
+      try {
+        options.onError?.(context, error);
+      } catch {
+        /* never break the page */
+      }
+      return null;
+    }
   }
 
   function describeRequest(input: Request | string | URL, init?: RequestInit): {
@@ -279,6 +335,27 @@ export function installRequestCorrelation(options: RequestCorrelationOptions = {
   const originalXhrOpen = XMLHttpRequest.prototype.open;
   const originalXhrSend = XMLHttpRequest.prototype.send;
   const xhrCorrelation = new WeakMap<XMLHttpRequest, { requestId: string; traceId: string; method: string }>();
+  const xhrHeaderNames = new WeakMap<XMLHttpRequest, Set<string>>();
+
+  // XHR 无法读取已设置的请求头（无 getRequestHeader）——check-then-set 改为记录
+  // 本 wrapper 已写入的头名（外部代码在 open 前设置的头不在其中，语义仍是「不覆盖」
+  // 不可完全保证，与 fetch 路径的差别记录于 plan 2716 Phase 1）。
+  function recordingHeadersFromXhr(setNames: Set<string>): Record<string, string> | null {
+    const recordingSessionId = safeResolve('resolveRecordingSession', () => options.resolveRecordingSession?.() ?? null);
+    if (!recordingSessionId) return null;
+    const additions: Record<string, string> = {};
+    if (!setNames.has(RecordingHeaders.SESSION)) additions[RecordingHeaders.SESSION] = recordingSessionId;
+    if (recordingSessionForSeq !== recordingSessionId) {
+      recordingSessionForSeq = recordingSessionId;
+      recordingSessionSeq = 0;
+    }
+    if (!setNames.has(RecordingHeaders.CLIENT_SEQ)) additions[RecordingHeaders.CLIENT_SEQ] = String(++recordingSessionSeq);
+    if (!setNames.has(RecordingHeaders.INTERACTION_ID)) {
+      const interactionId = safeResolve('resolveInteractionId', () => options.resolveInteractionId?.());
+      if (interactionId) additions[RecordingHeaders.INTERACTION_ID] = interactionId;
+    }
+    return additions;
+  }
 
   XMLHttpRequest.prototype.open = function patchedOpen(
     this: XMLHttpRequest, method: string, url: string | URL, ...rest: unknown[]
@@ -290,9 +367,23 @@ export function installRequestCorrelation(options: RequestCorrelationOptions = {
     const requestId = newRequestId();
     const traceparent = newTraceparent();
     xhrCorrelation.set(this, { requestId, traceId: traceparent.split('-')[1] ?? '', method: method.toUpperCase() });
+    // R2.2：录制头仅激活窗口注入；已写入的头名记账避免重复 set
+    const setNames = xhrHeaderNames.get(this) ?? new Set<string>();
+    const recording = recordingHeadersFromXhr(setNames);
     try {
-      this.setRequestHeader(HEADER_NOP_ID, requestId);
-      this.setRequestHeader(HEADER_TRACEPARENT, traceparent);
+      if (!setNames.has(HEADER_NOP_ID)) {
+        this.setRequestHeader(HEADER_NOP_ID, requestId);
+        setNames.add(HEADER_NOP_ID);
+      }
+      if (!setNames.has(HEADER_TRACEPARENT)) {
+        this.setRequestHeader(HEADER_TRACEPARENT, traceparent);
+        setNames.add(HEADER_TRACEPARENT);
+      }
+      for (const [name, value] of Object.entries(recording ?? {})) {
+        this.setRequestHeader(name, value);
+        setNames.add(name);
+      }
+      xhrHeaderNames.set(this, setNames);
     } catch (error) {
       try {
         options.onError?.('request-correlation.xhr-headers', error);
