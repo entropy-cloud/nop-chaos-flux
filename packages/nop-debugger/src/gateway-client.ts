@@ -166,7 +166,13 @@ export class GatewayClient {
     this.transport.onClose(() => this.handleClose());
     let result: SessionAttachResult;
     try {
-      result = await this.rpc('session.attach', { ...this.attachParams, ...attachParams });
+      // M0 契约：sessionId 由客户端生成并随 attach 上行（服务端 requireString 校验）；
+    // 缺省时本地生成（R2.1 plan 2715 真宿主验证补缺）。
+    const params = { ...this.attachParams, ...attachParams };
+    const sessionId = typeof params.sessionId === 'string' && params.sessionId.length > 0
+      ? params.sessionId
+      : `sess-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    result = await this.rpc('session.attach', { ...params, sessionId });
     } catch (error) {
       this.state = 'disconnected';
       this.notifyState();

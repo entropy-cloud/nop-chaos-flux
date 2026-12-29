@@ -34,7 +34,7 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
     } else if (action === 'mark') {
       const id = sessionId;
       if (!id) return;
-      result = await gateway.recording.mark({ recordingSessionId: id, label: `mark-${Date.now()}` });
+      _result = await gateway.recording.mark({ recordingSessionId: id, label: `mark-${Date.now()}` });
     } else if (action === 'abort') {
       const id = sessionId;
       if (!id) return;
