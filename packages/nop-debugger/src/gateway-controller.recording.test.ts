@@ -202,3 +202,96 @@ describe('gateway recording control plane (R2.1, plan 2715)', () => {
     expect(lastMethod(transport)).toBe('record.stop');
   });
 });
+
+describe('recording session-entry upload (R2.2 Phase 2, plan 2716)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function wireWithRecordingUpload(recordResponder?: (message: Record<string, unknown>) => string | null) {
+    const transport = new MockTransport();
+    transport.responder = (message) => {
+      if (message.method === 'session.attach') {
+        return JSON.stringify(encodeResponse(message.id as string, {
+          result: { sessionId: 'gw-1', capabilities: ['intercept', 'baseline', 'recording.v1'] },
+        }));
+      }
+      if (message.method === 'record.start' || message.method === 'record.stop') {
+        if (message.method === 'record.start') {
+          return JSON.stringify(encodeResponse(message.id as string, { result: { recordingSessionId: 'rec-1', currentSeq: 0, limits: {} } }));
+        }
+        return JSON.stringify(encodeResponse(message.id as string, { result: { recordingSessionId: 'rec-1', state: 'SEALED', currentSeq: 0, droppedCount: 0 } }));
+      }
+      if (recordResponder) return recordResponder(message);
+      return null;
+    };
+    const api = wireGatewayController({
+      store: { subscribe: () => () => undefined, getSnapshot: () => ({ events: [] }), append: () => undefined, updateEvent: () => false },
+      gateway: { url: 'ws://gateway.test', recording: true },
+      createTransport: () => transport,
+    });
+    return { api, transport, waitReady: () => vi.advanceTimersByTimeAsync(0) };
+  }
+
+  it('captureEntry buffers without an active session and never uploads', async () => {
+    const { api, transport } = wireWithRecordingUpload();
+    await vi.advanceTimersByTimeAsync(0);
+    api.recording.captureEntry({ label: 'x' });
+    await api.recording.flushEntries();
+    expect(transport.sent.some((m) => m.includes('capture.upload'))).toBe(false);
+  });
+
+  it('flushes buffered entries as kind=session upload after the timer and resets pending count', async () => {
+    const { api, transport } = wireWithRecordingUpload();
+    await vi.advanceTimersByTimeAsync(0);
+    const started = await api.recording.start();
+    expect(started).toMatchObject({ available: true });
+    console.log('DBG state:', JSON.stringify(api.snapshot().state), 'sess:', api.snapshot().recording.recordingSessionId);
+    api.recording.captureEntry({ label: 'click-1' });
+    console.log('DBG pending:', api.recording.pendingEntryCount(), 'lastError:', api.snapshot().lastError);
+    await vi.advanceTimersByTimeAsync(1100);
+    console.log('DBG after timer pending:', api.recording.pendingEntryCount(), 'lastError:', api.snapshot().lastError, new Error().stack);
+    expect(api.recording.pendingEntryCount()).toBe(0);
+    const uploadFrame = transport.sent.find((m) => m.includes('capture.upload'))!;
+    const parsed = JSON.parse(uploadFrame) as { params: { kind: string; bytes: string; mime: string } };
+    expect(parsed.params.kind).toBe('session');
+    expect(parsed.params.mime).toBe('application/json');
+    const decoded = JSON.parse(atob(parsed.params.bytes)) as Array<Record<string, unknown>>;
+    expect(decoded).toHaveLength(1);
+    expect(decoded[0]).toMatchObject({ kind: 'frontend-event', label: 'click-1', recordingSessionId: 'rec-1' });
+    expect(typeof decoded[0]!.clientSeq).toBe('number');
+  });
+
+  it('flushes immediately at the 10-entry batch threshold', async () => {
+    let uploads = 0;
+    const { api, transport } = wireWithRecordingUpload((message) => {
+      if (message.method === 'capture.upload') {
+        uploads++;
+        return JSON.stringify(encodeResponse(message.id as string, { result: { acceptedCount: 10, lastServerSeq: 10 } }));
+      }
+      return null;
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    await api.recording.start();
+    for (let i = 0; i < 10; i++) api.recording.captureEntry({ label: `e${i}` });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(uploads).toBe(1);
+    expect(transport.sent.some((m) => m.includes('capture.upload'))).toBe(true);
+  });
+
+  it('stops clear pending entries and halts further uploads', async () => {
+    const { api, transport } = wireWithRecordingUpload();
+    await vi.advanceTimersByTimeAsync(0);
+    await api.recording.start();
+    api.recording.captureEntry({ label: 'x' });
+    await api.recording.stop('rec-1');
+    expect(api.recording.pendingEntryCount()).toBe(0);
+    api.recording.captureEntry({ label: 'y' });
+    await vi.advanceTimersByTimeAsync(1100);
+    expect(transport.sent.some((m) => m.includes('capture.upload'))).toBe(false);
+  });
+});

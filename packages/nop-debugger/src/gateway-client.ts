@@ -210,9 +210,19 @@ export class GatewayClient {
 
   rpc<M extends ProtocolMethod>(method: M, params?: ProtocolMethodMap[M]['params']): Promise<ProtocolMethodMap[M]['result']> {
     if (method === 'log.emit') return Promise.reject(new ProtocolError('share-disabled', 'share-disabled'));
-    const payload = method === 'capture.upload'
-      ? checkGatewayShareUpload(params as ProtocolMethodMap['capture.upload']['params']) : params;
-    if (method === 'capture.upload' && !payload) return Promise.reject(new ProtocolError('share-invalid', 'share-invalid'));
+    // R2.2（plan 2716 契约缺口 Fix）：share 校验只约束诊断分享上传（diag- 前缀）——
+    // 原实现对所有 capture.upload 强制 share-evidence 形状，kind=session 录制条目
+    // （{acceptedCount,lastServerSeq} 通道）被无条件拒绝，浏览器录制上行成为死路。
+    let payload = params;
+    if (method === 'capture.upload') {
+      const shareParams = params as ProtocolMethodMap['capture.upload']['params'];
+      payload = shareParams.id.startsWith('diag-')
+        ? (checkGatewayShareUpload(shareParams) as ProtocolMethodMap['capture.upload']['params'])
+        : shareParams;
+      if (shareParams.id.startsWith('diag-') && !payload) {
+        return Promise.reject(new ProtocolError('share-invalid', 'share-invalid'));
+      }
+    }
     if (!this.transport) {
       return Promise.reject(new ProtocolError('gateway-disconnected', `rpc ${method} with no transport`));
     }

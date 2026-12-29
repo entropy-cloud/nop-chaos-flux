@@ -102,6 +102,15 @@ export interface NopDebuggerGatewayApi {
     stop(recordingSessionId: string): Promise<RecordingActionResult<{ recordingSessionId: string }>>;
     abort(params: RecordAbortParams): Promise<RecordingActionResult<{ aborted: true }>>;
     export(params: RecordExportParams): Promise<RecordingActionResult<RecordExportResult>>;
+    /**
+     * R2.2（plan 2716 Phase 2）：真实 UI 交互条目 → 活跃录制会话（kind=session 上行）。
+     * 无活跃会话/未连接时静默忽略；批满 10 条或 1s 定时冲刷；上行失败重回队列。
+     */
+    captureEntry(entry: Record<string, unknown>): void;
+    /** 立即冲刷待上行条目（e2e/测试断言用）。 */
+    flushEntries(): Promise<void>;
+    /** 待上行条目数（观测用）。 */
+    pendingEntryCount(): number;
   };
   upload(capture: CaptureUploadParams): void;
   /** M7-WI2 diagnostic-bundle channel: tracks pending/uploaded/failed-local status for the panel. */
@@ -308,6 +317,63 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
   }
 
   let recordingSessionIdRef: string | null = null;
+  const pendingSessionEntries: Array<Record<string, unknown>> = [];
+  let frontendSeq = 0;
+  let sessionUploadTimer: ReturnType<typeof setTimeout> | null = null;
+  let sessionFlushInFlight = false;
+
+  function toBase64Utf8(text: string): string {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    for (const b of bytes) binary += String.fromCharCode(b);
+    return btoa(binary);
+  }
+
+  async function flushSessionEntries(): Promise<void> {
+    if (sessionFlushInFlight || !pendingSessionEntries.length || !recordingSessionIdRef) return;
+    if (client.getState() !== 'connected') return;
+    sessionFlushInFlight = true;
+    const batch = pendingSessionEntries.splice(0, pendingSessionEntries.length);
+    try {
+      await client.rpc('capture.upload', {
+        id: `sess-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        kind: 'session',
+        encoding: 'base64',
+        mime: 'application/json',
+        bytes: toBase64Utf8(JSON.stringify(batch)),
+      });
+    } catch (error) {
+      // 失败重回队首（保序重试）；错误入诊断流，不中断页面
+      pendingSessionEntries.unshift(...batch);
+      onError('recording.capture.upload', error);
+    } finally {
+      sessionFlushInFlight = false;
+      publish();
+    }
+  }
+
+  function captureEntry(entry: Record<string, unknown>): void {
+    if (!recordingSessionIdRef || client.getState() !== 'connected') return;
+    frontendSeq += 1;
+    pendingSessionEntries.push({
+      kind: 'frontend-event',
+      recordingSessionId: recordingSessionIdRef,
+      clientSeq: frontendSeq,
+      ts: Date.now(),
+      ...entry,
+    });
+    if (pendingSessionEntries.length >= 10) {
+      void flushSessionEntries();
+      return;
+    }
+    if (!sessionUploadTimer) {
+      sessionUploadTimer = setTimeout(() => {
+        sessionUploadTimer = null;
+        void flushSessionEntries();
+      }, 1000);
+    }
+    publish();
+  }
 
   /**
    * Runs one record.* rpc with explicit unavailability semantics: never fakes a
@@ -326,7 +392,14 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
       const result = (await client.rpc(method as Parameters<typeof client.rpc>[0], params as Record<string, unknown>)) as T;
       const sessionId = opts?.onStartSessionId?.(result) ?? null;
       if (sessionId) recordingSessionIdRef = sessionId;
-      if (method === 'record.stop' || method === 'record.abort') recordingSessionIdRef = null;
+      if (method === 'record.stop' || method === 'record.abort') {
+        recordingSessionIdRef = null;
+        pendingSessionEntries.length = 0;
+        if (sessionUploadTimer) {
+          clearTimeout(sessionUploadTimer);
+          sessionUploadTimer = null;
+        }
+      }
       publish();
       return { available: true, result };
     } catch (error) {
@@ -398,6 +471,9 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
       async export(params: RecordExportParams) {
         return recordRpc<RecordExportResult>('record.export', params);
       },
+      captureEntry,
+      flushEntries: flushSessionEntries,
+      pendingEntryCount: () => pendingSessionEntries.length,
     },
     intercept: {
       async register(matcher) {
