@@ -533,13 +533,14 @@ describe('check-style-system-ratchet residual baseline (M2-WI26 terminal registe
     const live = collectStyleMetrics();
     expect(baseline.schemaVersion).toBe(2);
     expect(residualReconciliationIssues(baseline.rows, liveResidualRows(live.byFile))).toEqual([]);
-    // M2-WI26 terminal state: the 20-row register IS the terminal state
+    // M2-WI26 terminal state: the 21-row register IS the terminal state
     // (12 terminal-adjudicated-keep re-registered from the retired
-    // page-skin-approved-waiver category + 8 normative-approved). Zero
-    // out-of-register unlayered rules / importants is enforced by this
-    // full-set reconciliation plus the WI2 ratchet freeze
-    // 136/18/31/1841/2496/0/0.
-    expect(baseline.rows).toHaveLength(20);
+    // page-skin-approved-waiver category + 8 normative-approved + 1 Phase 3
+    // 2026-12-30 append: industrial editor palette-item competition rule,
+    // registered with computed-probe evidence). Zero out-of-register
+    // unlayered rules / importants is enforced by this full-set
+    // reconciliation plus the WI2 ratchet freeze 137/19/27/1840/2484/0/0.
+    expect(baseline.rows).toHaveLength(21);
     for (const row of baseline.rows) {
       expect(typeof row.unlayeredCssRules, row.file).toBe('number');
       expect(typeof row.importantDeclarations, row.file).toBe('number');
@@ -548,7 +549,7 @@ describe('check-style-system-ratchet residual baseline (M2-WI26 terminal registe
       }
     }
     expect(baseline.totals).toEqual({
-      files: 20,
+      files: 21,
       unlayeredCssFiles: live.metrics.unlayeredCssFiles,
       unlayeredCssRules: live.metrics.unlayeredCssRules,
       importantDeclarations: live.metrics.importantDeclarations,

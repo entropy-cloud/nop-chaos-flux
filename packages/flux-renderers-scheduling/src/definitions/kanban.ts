@@ -161,6 +161,15 @@ const kanbanRendererDefinition: RendererDefinition =     {
           kind: 'prop',
           shape: { kind: 'unknown' },
         },
+        headerClassName: {
+          key: 'headerClassName',
+          kind: 'prop',
+          shape: { kind: 'unknown' },
+          authoring: {
+            displayName: 'Header Class Name',
+            description: 'Board-level column header class, aligned with calendar.headerClassName.',
+          },
+        },
         filterCard: {
           key: 'filterCard',
           kind: 'prop',

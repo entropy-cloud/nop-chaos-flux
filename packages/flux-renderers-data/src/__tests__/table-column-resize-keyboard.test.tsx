@@ -102,6 +102,25 @@ describe('20-01 table column resize keyboard a11y (WCAG 2.1.1)', () => {
     expect(handle?.getAttribute('tabindex')).toBe('0');
   });
 
+  it('exposes aria-valuenow on the focusable separator (axe aria-required-attr)', () => {
+    render(<Harness columns={[{ name: 'a', label: 'A', width: 120 }] as TableColumnSchema[]} />);
+
+    const handle = document.querySelector('[data-slot="table-column-resize-handle"]');
+    expect(handle?.getAttribute('role')).toBe('separator');
+    expect(handle?.getAttribute('aria-valuenow')).toBe('120');
+  });
+
+  it('updates aria-valuenow after a keyboard resize step', () => {
+    render(<Harness columns={[{ name: 'a', label: 'A', width: 120 }] as TableColumnSchema[]} />);
+
+    const handle = document.querySelector('[data-slot="table-column-resize-handle"]') as HTMLElement;
+    act(() => {
+      fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    });
+
+    expect(handle.getAttribute('aria-valuenow')).toBe(String(120 + KEYBOARD_STEP));
+  });
+
   it('ArrowRight increases the column width by the keyboard step', () => {
     render(<Harness columns={[{ name: 'a', label: 'A', width: 120 }] as TableColumnSchema[]} />);
 

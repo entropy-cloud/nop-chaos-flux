@@ -44,6 +44,16 @@ export const M2WI4_SLOT_COVERAGE_PINS = {
 };
 
 describe('M2-WI4 — ToolCallRowFrame body region', () => {
+  it('C-9: all statuses keep the neutral border-border frame (status lives in the icon, not the border)', () => {
+    for (const status of ['running', 'success', 'failed'] as const) {
+      const { container, unmount } = render(<AiToolCallView toolCall={toolCall} state={stateWith({ status })} />);
+      const cls = container.querySelector(`[data-tool-status="${status}"]`)!.className;
+      expect(cls).toMatch(/border-border/);
+      expect(cls).not.toMatch(/border-success|border-destructive/);
+      unmount();
+    }
+  });
+
   it('body node replaces the built-in args/result expansion while the row frame persists', () => {
     const { container } = render(
       <AiToolCallView

@@ -49,3 +49,37 @@ describe('attachScopeDebugToSchema', () => {
     });
   });
 });
+
+describe('attachScopeDebugToSchema with registry', () => {
+  it('skips body injection when the definition has no body region slot', () => {
+    const schema = {
+      type: 'kanban',
+      columnsConfig: [],
+    };
+    const registry = {
+      get: (type: string) =>
+        type === 'kanban'
+          ? { slots: { data: { key: 'data', kind: 'prop', shape: { kind: 'unknown' } } } }
+          : undefined,
+    } as any;
+
+    const result = attachScopeDebugToSchema(schema as any, 'Board Scope', registry) as any;
+
+    expect(result.body).toBeUndefined();
+  });
+
+  it('still injects when the definition declares a body region', () => {
+    const schema = {
+      type: 'page',
+      body: [{ type: 'input-text' }],
+    };
+    const registry = {
+      get: () => ({ slots: { body: { key: 'body', kind: 'region', regionKey: 'body' } } }),
+    } as any;
+
+    const result = attachScopeDebugToSchema(schema as any, 'Page Scope', registry) as any;
+
+    expect(result.body).toHaveLength(2);
+    expect(result.body[1]).toMatchObject({ type: 'scope-debug', title: 'Page Scope' });
+  });
+});

@@ -1,6 +1,18 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+/**
+ * Registered adjudication (docs/testing/e2e-baseline-ledger.md 2026-12-29,
+ * F1 target-binding follow-up of P1-MA9.2-001): the stripe payments table's
+ * row-level `component:refresh` action carries compile-time target typing
+ * metadata loss for nested args-body sub-compiles (`unvalidated-component-target`
+ * warning surfaced as schema-error console.error). Adjudicated as ledger debt —
+ * do NOT fix here; only this exact message family is ignored, everything else
+ * still fails the zero-console gate.
+ */
+export const ignoreConsoleErrors = (entry: { message?: string }): boolean =>
+  typeof entry?.message === 'string' && entry.message.includes('unvalidated-component-target');
+
 async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {

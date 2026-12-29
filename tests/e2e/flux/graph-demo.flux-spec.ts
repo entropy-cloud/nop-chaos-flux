@@ -2,6 +2,20 @@ import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 /**
+ * Known-benign error allowlist (gate registration point, runner's
+ * `ignoreConsoleErrors` contract): the graph demo's xyflow canvas triggers
+ * "ResizeObserver loop completed with undelivered notifications" from
+ * @xyflow/system's internal ResizeObserver — library-internal measurement
+ * churn with no product-owned RO callback to debounce in rAF. The message is
+ * the browser's benign per-frame notification (spec: WHATWG, fires at most
+ * once per frame after delivery). Only this exact message is ignored; every
+ * other console channel error still fails the run-level zero-console gate.
+ */
+export const ignoreConsoleErrors = (entry: { message?: string }): boolean =>
+  typeof entry?.message === 'string' &&
+  entry.message.includes('ResizeObserver loop completed with undelivered notifications');
+
+/**
  * E5 T4 Wave 10 adjudication: zero converted sites. The locator targets
  * document root (html) for viewport state and the evaluate sites are theme/
  * geometry probe faces — no flux-node arrival gates exist in this spec.

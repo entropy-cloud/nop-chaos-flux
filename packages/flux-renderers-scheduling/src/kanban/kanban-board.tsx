@@ -460,7 +460,12 @@ export function KanbanBoard(props: RendererComponentProps<KanbanSchema>) {
     );
   }
 
-  const columnHeaderClassName = resolved.columnHeaderClassName as string | undefined;
+  const columnHeaderClassName = [
+    resolved.columnHeaderClassName,
+    resolved.headerClassName,
+  ]
+    .filter((entry): entry is string => typeof entry === 'string' && entry.length > 0)
+    .join(' ') || undefined;
   const cardClassName = resolved.cardClassName as string | undefined;
   const columnFooterClassName = resolved.columnFooterClassName as string | undefined;
 

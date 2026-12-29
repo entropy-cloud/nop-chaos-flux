@@ -155,20 +155,45 @@ export default async function ganttScaleToday(ft: FtGlobal): Promise<{ cases: nu
     `parseFloat(document.querySelector('[data-slot="gantt-today"]').style.left)`,
   )) as number;
   if (Number.isNaN(todayLeft)) throw new Error('scale-today: today marker style.left is NaN');
-  // TODO(migrate-debt): whole-page fallback for locator.evaluate — the
-  // timeline scroller is the parent of the scale element.
+  // TODO(migrate-debt): whole-page fallback for locator.evaluate — walk up
+  // from the scale to the real horizontal scroller (gantt-gt3-scroll
+  // precedent: overflowX != visible AND content overflow), and pin
+  // scroll-behavior:auto so the synchronous scrollLeft readback is not
+  // smoothed to 0.
   await ft.evaluate(`(function () {
-    var el = document.querySelector('[data-slot="gantt-scale"]').parentElement;
-    el.scrollLeft = el.scrollWidth;
+    var el = document.querySelector('[data-slot="gantt-scale"]');
+    var scroller = null;
+    while (el) {
+      var overflowX = getComputedStyle(el).overflowX;
+      if (overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1) { scroller = el; break; }
+      el = el.parentElement;
+    }
+    if (!scroller) throw new Error('scale-today: no horizontal scroller above gantt-scale');
+    scroller.style.scrollBehavior = 'auto';
+    scroller.scrollLeft = scroller.scrollWidth;
   })()`);
   const before = (await ft.evaluate(
-    `document.querySelector('[data-slot="gantt-scale"]').parentElement.scrollLeft`,
+    `(function () {
+      var el = document.querySelector('[data-slot="gantt-scale"]');
+      while (el) {
+        var overflowX = getComputedStyle(el).overflowX;
+        if (overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1) return el.scrollLeft;
+        el = el.parentElement;
+      }
+      return 0;
+    })()`,
   )) as number;
   if (!(before > 0)) throw new Error(`scale-today: timeline must scroll right first, scrollLeft=${before}`);
   await clickToolbarButton(ft, 3);
   await pollUntil(async () => {
     const state = (await ft.evaluate(`(function () {
-      var el = document.querySelector('[data-slot="gantt-scale"]').parentElement;
+      var el = document.querySelector('[data-slot="gantt-scale"]');
+      while (el) {
+        var overflowX = getComputedStyle(el).overflowX;
+        if (overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1) break;
+        el = el.parentElement;
+      }
+      if (!el) return 'off';
       var todayLeft = ${todayLeft};
       return el.scrollLeft <= todayLeft && todayLeft <= el.scrollLeft + el.clientWidth ? 'visible' : 'off';
     })()`)) as string;

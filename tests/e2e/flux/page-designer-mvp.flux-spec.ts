@@ -125,7 +125,13 @@ async function resetDocument(ft: FtGlobal): Promise<void> {
   await ft
     .expectWeb(ft.getByTestId('page-designer-source-message'))
     .toHaveAttribute('data-message-level', 'ok', { timeoutMs: 15_000 });
-  await ft.expectWeb(ft.locator('.nop-text, .nop-button')).toHaveCount(0, { timeoutMs: 15_000 });
+  // Design-value note (Phase 3 solo probe 2026-12-30): the designer chrome
+  // (import/export/undo toolbar) itself renders nop-button controls since the
+  // ui Button skin migration, so the empty-canvas count must scope to the
+  // canvas container — the document-rooted selector counted shell chrome.
+  await ft
+    .expectWeb(ft.locator('[data-testid="page-designer-canvas"] .nop-text, [data-testid="page-designer-canvas"] .nop-button'))
+    .toHaveCount(0, { timeoutMs: 15_000 });
   // restore the default inspector tab (属性) so inspector fields are measurable
   await clickTab(ft, '属性');
 }

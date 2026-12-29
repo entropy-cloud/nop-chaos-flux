@@ -485,12 +485,15 @@ export function createColumnResizeHandleProps(options: {
   resizeApi?: ColumnResizeApi;
   /** Active-drag marker for this column (drives data-resizing feedback). */
   resizing?: boolean;
+  /** Current column width (px) — exposed as aria-valuenow on the separator. */
+  width?: number;
 }): {
   'data-slot': 'table-column-resize-handle';
   'aria-label': string;
   role: 'separator';
   'aria-orientation': 'vertical';
   tabIndex: number;
+  'aria-valuenow'?: number;
   onPointerDown: (event: React.PointerEvent<HTMLSpanElement>) => void;
   onKeyDown: (event: React.KeyboardEvent<HTMLSpanElement>) => void;
   className: string;
@@ -547,6 +550,9 @@ export function createColumnResizeHandleProps(options: {
     role: 'separator',
     'aria-orientation': 'vertical',
     tabIndex: 0,
+    ...(typeof options.width === 'number' && Number.isFinite(options.width)
+      ? { 'aria-valuenow': Math.max(0, Math.round(options.width)) }
+      : {}),
     ...(resizing ? { 'data-resizing': true } : {}),
     onPointerDown: resizeStart,
     onKeyDown: resizeKeyDown,

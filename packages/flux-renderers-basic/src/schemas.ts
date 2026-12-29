@@ -300,6 +300,8 @@ export interface CountDownStorage {
 export interface TextSchema extends BaseSchema {
   type: 'text';
   text?: string;
+  /** Generic binding target (value-template semantics); page-designer data binding writes `value`. */
+  value?: SchemaValue;
   /** Field-required flag (declared slot; interface completion M1b Phase 2). */
   required?: boolean | string;
   /** Read-only display flag (declared slot; interface completion M1b Phase 2). */

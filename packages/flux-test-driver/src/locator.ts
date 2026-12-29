@@ -137,7 +137,18 @@ async function waitAnimationFrames(count: number): Promise<void> {
 }
 
 async function centerOf(element: Element): Promise<{ x: number; y: number }> {
+  // P2B phantom-click fix (2026-12-30, e2e63 executor-p2b): a detached or
+  // zero-size element previously fell through to the ±1px viewport clamp and
+  // dispatched a trusted click at (1, 1) — hitting whatever UI sits at the
+  // top-left corner (nav sidebars, back buttons) and navigating/closing
+  // surfaces mid-spec. Refuse instead: the caller re-resolves or fails loud.
+  if (!element.isConnected) {
+    throw new Error('locator click: element detached before click dispatch');
+  }
   const initialRect = element.getBoundingClientRect();
+  if (initialRect.width <= 0 || initialRect.height <= 0) {
+    throw new Error('locator click: element has a zero-size rect before click dispatch (detached or display:none)');
+  }
   const inViewport =
     initialRect.width > 0 &&
     initialRect.height > 0 &&

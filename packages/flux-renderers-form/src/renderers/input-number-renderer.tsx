@@ -230,13 +230,18 @@ export function InputNumberRenderer(props: RendererComponentProps<InputNumberSch
   // the outermost overlay instead of stacking overwriting paddingRight
   // declarations.
   const suffixOffsetClass = showStepper ? 'right-14' : 'right-3';
-  const inputPaddingRight = showStepper ? '4.5rem' : suffix ? '2rem' : undefined;
+  // P2 e2e control-adjacency (2026-12-30): the rail moved from an absolute
+  // overlay to an in-flow sibling with a 4px gap — the input's rect no longer
+  // overlaps the stepper buttons and the two buttons no longer touch, so the
+  // adjacency scanner contract (overlap>6px / flex gap<4px) holds without a
+  // padding reservation.
+  const inputPaddingRight = showStepper ? undefined : suffix ? '2rem' : undefined;
 
   return (
     <div
       className={cn('nop-input-number', props.meta.className)}
     >
-      <div className="relative flex items-center">
+      <div className="relative flex items-center gap-1">
         {prefix ? (
           <span data-slot="prefix" className="pointer-events-none absolute left-3 text-sm text-muted-foreground">
             {prefix}
@@ -304,7 +309,7 @@ export function InputNumberRenderer(props: RendererComponentProps<InputNumberSch
           // 24×16 (short side < WCAG 2.5.8 24px minimum). Horizontal 24×24
           // pair fits the 32px control height; the rail/reserved padding
           // below stays in sync.
-          <span data-slot="stepper" className="absolute right-1 top-1/2 flex -translate-y-1/2">
+          <span data-slot="stepper" className="flex shrink-0 items-center gap-1">
             <Button
               type="button"
               data-slot="stepper-increase"

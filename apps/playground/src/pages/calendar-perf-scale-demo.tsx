@@ -95,8 +95,8 @@ const SCALE_CALENDAR_SCHEMA = {
   showCrossDayLines: true,
   events: SCALE_EVENTS,
   resources: SCALE_RESOURCES,
-  onEventClick: { actionType: 'toast', args: { msg: '${event.title} - ${date}' } },
-  onEventChange: { actionType: 'toast', args: { msg: '排班已更新: ${event.title}' } },
+  onEventClick: { action: 'showToast', args: { level: 'info', message: '${event.title} - ${date}' } },
+  onEventChange: { action: 'showToast', args: { level: 'info', message: '排班已更新: ${event.title}' } },
 };
 
 export function CalendarPerfScaleDemoPage({ onBack }: CalendarPerfScalePageProps) {

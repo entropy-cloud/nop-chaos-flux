@@ -149,6 +149,7 @@ function evaluateLeaf<T>(
     typeof currentRevision === 'number' &&
     typeof stateNode.lastEvalRevision === 'number' &&
     recordedDependencies !== undefined &&
+    recordedDependencies.paths.length > 0 &&
     !recordedDependencies.wildcard &&
     !recordedDependencies.broadAccess;
   if (gateEligible) {

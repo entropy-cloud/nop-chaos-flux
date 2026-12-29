@@ -153,7 +153,10 @@ function ColorPicker({
             </Button>
           }
         />
-        <PopoverContent className="w-auto p-3" align="start">
+        {/* w-max: a fit-content (w-auto) panel collapses `grid-cols-10`
+            minmax(0,1fr) columns to zero width, overlapping all swatches so a
+            preset click lands on the wrong swatch (e2e63 Phase 2). */}
+        <PopoverContent className="w-max p-3" align="start">
           <div className="flex flex-col gap-2.5" data-slot="color-picker-panel">
             <div className="grid grid-cols-10 gap-1">
               {swatches.map((color) => (

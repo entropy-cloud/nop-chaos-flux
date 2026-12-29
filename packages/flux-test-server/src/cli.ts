@@ -498,6 +498,10 @@ export async function runCli(argv: string[]): Promise<number> {
     if (name === 'renderer-lab-interaction-state.flux-spec.ts') specTimeouts[name] = 180_000;
     if (name === 'debugger.flux-spec.ts') specTimeouts[name] = 120_000;
     if (name === 'gantt-scroll-preservation.flux-spec.ts') specTimeouts[name] = 120_000;
+    // WI16 style-system sweep: 33-route scan naturally exceeds the 30s default
+    // (historically run solo with `--timeout 180000`).
+    if (name === 'style-system-baseline.flux-spec.ts') specTimeouts[name] = 180_000;
+    if (name === 'zz-style-warmup.flux-spec.ts') specTimeouts[name] = 180_000;
     if (name === 'gantt-editor-and-keyboard.flux-spec.ts') specTimeouts[name] = 300_000;
     // E3 wave 10 batch 10 evidence runs: batch-9 complex-pages family exceeded the
     // 30s default on a loaded machine (77s observed solo) — long-budget registration

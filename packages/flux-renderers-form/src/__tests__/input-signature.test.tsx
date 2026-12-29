@@ -204,13 +204,19 @@ describe('input-signature renderer (missing-components L2.3, plan 507)', () => {
     expect(hint?.textContent).toContain('not keyboard-operable');
     expect(canvas.getAttribute('aria-describedby')).toBe(hint?.id);
 
-    expect(document.querySelector('[data-slot="signature-focus-hint"]')).toBeNull();
+    // P2B layout-stability contract: the focus hint stays MOUNTED and only
+    // toggles visibility — unmounting it on blur shifted the toolbar
+    // mid-press (real pointer clicks landed below the button after the blur
+    // re-render; e2e input-signature red 2026-12-30).
+    const hintBefore = document.querySelector('[data-slot="signature-focus-hint"]');
+    expect(hintBefore?.classList.contains('invisible')).toBe(true);
     fireEvent.focus(canvas);
-    expect(document.querySelector('[data-slot="signature-focus-hint"]')?.textContent).toContain(
-      'not keyboard-operable',
-    );
+    const hintFocused = document.querySelector('[data-slot="signature-focus-hint"]');
+    expect(hintFocused?.textContent).toContain('not keyboard-operable');
+    expect(hintFocused?.classList.contains('invisible')).toBe(false);
     fireEvent.blur(canvas);
-    expect(document.querySelector('[data-slot="signature-focus-hint"]')).toBeNull();
+    expect(document.querySelector('[data-slot="signature-focus-hint"]')?.classList.contains('invisible')).toBe(true);
+    expect(document.querySelector('[data-slot="signature-focus-hint"]')).toBe(hintBefore);
   });
 });
 
@@ -313,6 +319,43 @@ describe('input-signature post-stroke click behavior (P1-MA2.2-012)', () => {
     // surviving 4-point stroke through the quadratic midpoint chain.
     fireEvent.click(document.querySelector('[data-slot="signature-undo"]') as HTMLElement);
     expect(ctx.quadraticCurveTo).toHaveBeenCalled();
+  });
+
+  it('rejects a stray click carrying coordinates outside the undo button (P2B 2026-12-30)', () => {
+    const ctx = fake2d();
+    stubCanvas(ctx);
+    renderSignatureForm([
+      { type: 'input-signature', name: 'sig', label: 'Signature' },
+      { type: 'form-state-probe', name: 'sig' },
+    ]);
+    const canvas = document.querySelector('[data-slot="signature-canvas"]') as HTMLCanvasElement;
+    pointerDrag(canvas, [
+      { x: 10, y: 10 },
+      { x: 30, y: 30 },
+    ]);
+    expect(probeText('sig')).toContain('data:image/png');
+    const undoButton = document.querySelector('[data-slot="signature-undo"]') as HTMLElement;
+    // jsdom has no layout: pin the button rect so the hit test is exercised.
+    undoButton.getBoundingClientRect = () => ({ x: 50, y: 300, left: 50, top: 300, right: 110, bottom: 330, width: 60, height: 30, toJSON: () => null }) as DOMRect;
+    // Stray flavor (a): Chromium retargets the compatibility click of a canvas
+    // gesture onto the undo button at the stroke's pointerup coordinates —
+    // those coordinates sit on the canvas, not in the button rect.
+    fireEvent.click(undoButton, { detail: 1, clientX: 20, clientY: 12 });
+    // Stray flavor (b): React 19 discrete-event replay re-dispatches a queued
+    // click captured under an older layout — coordinates point where the
+    // canvas used to be, far from the button's current rect.
+    fireEvent.click(undoButton, { detail: 1, clientX: 400, clientY: 400 });
+    // Both rejected: strokes untouched, value still the stroke PNG.
+    expect(probeText('sig')).toContain('data:image/png');
+    // A click whose coordinates ARE inside the button rect still undoes.
+    const rect = undoButton.getBoundingClientRect();
+    fireEvent.click(undoButton, {
+      detail: 1,
+      clientX: rect.left + 4,
+      clientY: rect.top + 4,
+    });
+    // zero strokes ⇒ undefined, rendered as null by the state probe
+    expect(probeText('sig')).toBe('null');
   });
 
   it('unmounting after a stroke leaves no capture-phase click listener on document', () => {

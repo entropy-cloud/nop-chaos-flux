@@ -280,6 +280,15 @@
     gap: 8px;
   }
 
+  /* M1-WI7/8 connected ButtonGroup skin: the flex container of
+   * button-group-select is [data-slot=button-group-select-options] (role=group;
+   * there is no [data-slot=button-group] element in this renderer). The chip
+   * separation must target that container, not the outer wrapper (else the
+   * pills touch: control-adjacency 2026-12-30). */
+  .repl-mall-chips [data-slot='button-group-select-options'] {
+    gap: 8px;
+  }
+
   .repl-mall-chips [data-slot='button-group-select-item'] {
     border: 1px solid hsl(var(--border, 220 13% 91%));
     border-radius: 8px;

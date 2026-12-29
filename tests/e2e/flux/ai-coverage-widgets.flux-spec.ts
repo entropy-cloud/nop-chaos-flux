@@ -424,20 +424,26 @@ export default async function aiCoverageWidgets(ft: FtGlobal): Promise<{ cases: 
   await ft.expectWeb(ft.locator(toolRunning)).toBeVisible({ timeoutMs: 15_000 });
   await attrIs(ft, toolRunning, 'data-tool-status', 'running');
   await attrIs(ft, '[data-testid="cov-tool-success"]', 'data-tool-status', 'success');
+  // C-9 design-value note (Phase 3 2026-12-30): the tool row frame is
+  // deliberately neutral (`border-border` on every status — C-9 2026-12-15
+  // DSH parity adjudication: status is carried by the StatusIcon glyph and the
+  // collapsed-summary color, never by a status-tinted card border). The old
+  // border-success/border-destructive expectations predate C-9; assert the
+  // neutral-frame contract instead.
   await retryEvaluate<string | null>(
     ft,
     `document.querySelector('[data-testid="cov-tool-success"]')?.className ?? null`,
-    (cls) => /border-success/.test(cls ?? ''),
+    (cls) => /border-border/.test(cls ?? '') && !/border-success/.test(cls ?? ''),
     5_000,
-    'success border',
+    'success keeps the neutral frame (C-9)',
   );
   await attrIs(ft, '[data-testid="cov-tool-failed"]', 'data-tool-status', 'failed');
   await retryEvaluate<string | null>(
     ft,
     `document.querySelector('[data-testid="cov-tool-failed"]')?.className ?? null`,
-    (cls) => /border-destructive/.test(cls ?? ''),
+    (cls) => /border-border/.test(cls ?? '') && !/border-destructive/.test(cls ?? ''),
     5_000,
-    'failed border',
+    'failed keeps the neutral frame (C-9)',
   );
   await expectNoPageErrors(ft, 'tool-statuses');
 

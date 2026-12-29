@@ -255,6 +255,46 @@ describe('FW-10 leaf dependency gate (Phase 3 red-first discriminating suite)', 
     expect(stats().leafGatedSkips).toBe(1);
   });
 
+  it('empty dependency set never gates (P2B regression 2026-12-29): kernel-backed scopes record zero collector paths, so an empty set proves nothing', () => {
+    setFormulaLeafEvalCountersEnabled(true);
+    __resetFormulaLeafEvalStats__();
+
+    const changeStore = createChangeStore();
+    changeStore.publish({ paths: ['boot'], kind: 'update', revision: 1 });
+    const data: Record<string, unknown> = { username: 'user_25' };
+    const scope = makeScope(data, { store: changeStore });
+
+    const compiler = createExpressionCompiler();
+    const leaf = compileDynamic(compiler, '${username}');
+    const state = compiler.createState(leaf);
+    compiler.evaluateValue(leaf, scope, env, state);
+    expect(stats().leafExecs).toBe(1);
+
+    // Model the kernel-backed scope face: recordDependency routes to the
+    // kernel tracker (record keys, not business paths) and the collector
+    // finalizes EMPTY. Live e2e evidence (_tmp/e2e-fix-p2b, 2026-12-29):
+    // gated skips with depPaths=[] on delta-1 merges whose change paths
+    // contained the leaf's own field — the hit test over an empty set is a
+    // guaranteed miss, freezing stale row-cell values
+    // (performance-table-locality red). The gate must treat an empty set as
+    // "unknown", never as "depends on nothing".
+    if (state.root.kind === 'leaf-state') {
+      state.root.dependencies = { paths: [], wildcard: false, broadAccess: false };
+    }
+    data.username = 'user_25_diag';
+    changeStore.publish({ paths: ['id', 'username', 'score'], kind: 'merge', revision: 2 });
+    expect(compiler.evaluateValue(leaf, scope, env, state)).toBe('user_25_diag');
+    expect(stats().leafExecs).toBe(2);
+    expect(stats().leafGatedSkips).toBe(0);
+
+    // Same-revision pass after the exec re-recorded real deps ('username')
+    // gates normally again — the conservative carve-out only covers leaves
+    // whose CURRENT recorded set is empty.
+    compiler.evaluateValue(leaf, scope, env, state);
+    expect(stats().leafExecs).toBe(2);
+    expect(stats().leafGatedSkips).toBe(1);
+  });
+
   it('equivalence guard: gated sequence produces byte-identical values to the non-gated reference sequence', () => {
     setFormulaLeafEvalCountersEnabled(true);
     __resetFormulaLeafEvalStats__();
