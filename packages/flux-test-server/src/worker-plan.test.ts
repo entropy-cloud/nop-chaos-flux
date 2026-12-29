@@ -9,9 +9,9 @@ import {
 describe('resolveWorkerPlan', () => {
   it('computes default workers from cpuCount formula and caps by specCount', () => {
     expect(resolveWorkerPlan({ specCount: 10, cpuCount: 4 }).workers).toBe(2);
-    expect(resolveWorkerPlan({ specCount: 10, cpuCount: 8 }).workers).toBe(2);
-    expect(resolveWorkerPlan({ specCount: 10, cpuCount: 16 }).workers).toBe(4);
-    expect(resolveWorkerPlan({ specCount: 10, cpuCount: 32 }).workers).toBe(4);
+    expect(resolveWorkerPlan({ specCount: 10, cpuCount: 8 }).workers).toBe(4);
+    expect(resolveWorkerPlan({ specCount: 10, cpuCount: 16 }).workers).toBe(8);
+    expect(resolveWorkerPlan({ specCount: 10, cpuCount: 32 }).workers).toBe(8);
     expect(resolveWorkerPlan({ specCount: 1, cpuCount: 16 }).workers).toBe(1);
     expect(resolveWorkerPlan({ specCount: 3, cpuCount: 16 }).workers).toBe(3);
     expect(resolveWorkerPlan({ specCount: 2, workers: 8, cpuCount: 16 }).workers).toBe(2);
@@ -52,7 +52,7 @@ describe('resolveWorkerPlan', () => {
   it('defaults reuseBrowser=true, retries=0, failFast=false, multiInstance=true', () => {
     const plan = resolveWorkerPlan({ specCount: 5, cpuCount: 8 });
     expect(plan).toMatchObject({
-      workers: 2,
+      workers: 4,
       multiInstance: true,
       reuseBrowser: true,
       retries: 0,
