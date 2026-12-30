@@ -1,4 +1,4 @@
-import { useReducer, useState } from 'react';
+import { useCallback, useEffect, useReducer, useState } from 'react';
 import { t } from '@nop-chaos/flux-i18n';
 import type { NopDebuggerGatewayApi, RecordingAvailability, RecordingActionResult } from '../gateway-controller.js';
 
@@ -25,6 +25,33 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
 
   // R3.1（plan 2719）：动作结果/错误可见化——导出 bundle 路径等产物需要面板可读。
   const [lastAction, setLastAction] = useState<{ action: string; ok: boolean; text: string } | null>(null);
+  // R5.1（plan 2729）：export 产物 bundleDir 可见 + 页面 GraphQL 回放入口。
+  const [bundleDir, setBundleDir] = useState<string | null>(null);
+  const [replayResult, setReplayResult] = useState<string | null>(null);
+  // R5.1（plan 2729）：record.status 状态条（currentSeq/droppedCount/truncated/limitWarning）。
+  const [captureStatus, setCaptureStatus] = useState<Record<string, unknown> | null>(null);
+
+  const refreshStatus = useCallback(async (): Promise<void> => {
+    if (!gateway) return;
+    const fresh = gateway.snapshot();
+    const id = fresh.recording.recordingSessionId ?? fresh.recording.lastSealedRecordingSessionId ?? null;
+    if (!id) return;
+    try {
+      const result = await gateway.recording.status(id);
+      const payload = (result as { available?: boolean; result?: unknown } | undefined) ?? null;
+      const inner = payload && 'result' in payload ? payload.result : payload;
+      if (inner && typeof inner === 'object') setCaptureStatus(inner as Record<string, unknown>);
+    } catch {
+      // 状态查询失败不打断主流程——状态条保持上次数据。
+    }
+  }, [gateway]);
+
+  // 轻量轮询：仅在有已知会话时进行（5s），卸载即停。
+  useEffect(() => {
+    if (!gateway) return undefined;
+    const timer = window.setInterval(() => void refreshStatus(), 5000);
+    return () => window.clearInterval(timer);
+  }, [gateway, refreshStatus]);
 
   async function run(action: 'start' | 'stop' | 'mark' | 'abort' | 'export'): Promise<void> {
     if (!gateway) return;
@@ -52,6 +79,14 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
     }
     const payload = (_result as { available?: boolean; result?: unknown } | undefined) ?? null;
     const inner = payload && 'result' in payload ? payload.result : payload;
+    if (action === 'export') {
+      const dir = extractBundleDir(inner);
+      setBundleDir(dir);
+      if (dir) {
+        setReplayResult(null);
+        void refreshStatus();
+      }
+    }
     setLastAction({
       action,
       ok: !payload || payload.available !== false,
@@ -59,6 +94,26 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
     });
     } catch (error) {
       setLastAction({ action, ok: false, text: String(error).slice(0, 300) });
+    }
+  }
+
+  // R5.1（plan 2729）：回放——经页面登录态 token POST <origin>/graphql 发起 ReplayDriver__replay。
+  async function startReplay(): Promise<void> {
+    if (!bundleDir) return;
+    const token = readPageToken();
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const query = `mutation{ ReplayDriver__replay(bundleDir:"${bundleDir.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}") }`;
+    try {
+      const resp = await fetch(`${window.location.origin}/graphql`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ query }),
+      });
+      const body = (await resp.json()) as unknown;
+      setReplayResult(describeReplayResult(body));
+    } catch (error) {
+      setReplayResult(`回放请求失败: ${String(error).slice(0, 200)}`);
     }
   }
 
@@ -80,6 +135,7 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
       </div>
     );
   }
+  const status = captureStatus;
   return (
     <div data-testid="recording-tab">
       <div>{t('flux.debugger.recordingGateway')}: {snapshot.state}</div>
@@ -124,6 +180,119 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
           {lastAction.action}: {lastAction.text}
         </div>
       ) : null}
+      {bundleDir ? (
+        <>
+          <div data-testid="recording-bundle-dir" title={bundleDir}>
+            <code>bundleDir: {bundleDir}</code>
+            <button
+              type="button"
+              data-testid="recording-bundle-copy"
+              onClick={() => void navigator.clipboard?.writeText(bundleDir)}
+            >
+              <code>copy</code>
+            </button>
+            <button type="button" data-testid="recording-replay" onClick={() => void startReplay()}>
+              <code>回放</code>
+            </button>
+          </div>
+          {replayResult ? (
+            <div data-testid="recording-replay-result" data-ok={String(!/失败/i.test(replayResult))}>
+              {replayResult}
+            </div>
+          ) : null}
+        </>
+      ) : null}
+      {status ? (
+        <div data-testid="recording-status-bar">
+          <code>
+            seq: {String(status.currentSeq ?? '—')} · dropped: {String(status.droppedCount ?? 0)} ·{' '}
+            {status.truncated ? '已截断' : '未截断'} · limitWarning: {String(status.limitWarning ?? false)}
+          </code>
+        </div>
+      ) : null}
+      <div data-testid="recording-capture-gaps">
+        <code>
+          {status
+            ? `capture gaps: truncated=${String(status.truncated ?? false)} droppedCount=${String(status.droppedCount ?? 0)} limitWarning=${String(status.limitWarning ?? false)}`
+            : 'capture gaps: 暂无 record.status 数据（start/export 后自动刷新）'}
+        </code>
+        <div>
+          <code>录制限制（默认）：max-entries 10000 · memory-budget 64MB</code>
+        </div>
+      </div>
     </div>
   );
+}
+
+/** 容错提取 export 结果中的 bundleDir（支持 {bundleDir} 与嵌套 {result:{bundleDir}}）。 */
+export function extractBundleDir(inner: unknown): string | null {
+  if (!inner || typeof inner !== 'object') return null;
+  const direct = inner as { bundleDir?: unknown; result?: { bundleDir?: unknown } };
+  if (typeof direct.bundleDir === 'string' && direct.bundleDir) return direct.bundleDir;
+  if (direct.result && typeof direct.result.bundleDir === 'string' && direct.result.bundleDir) {
+    return direct.result.bundleDir;
+  }
+  return null;
+}
+
+/** 页面登录态 token：sessionStorage auth:v2 / auth:tokens:v1，兜底 localStorage nop-token。 */
+export function readPageToken(): string | null {
+  try {
+    const raw = sessionStorage.getItem('auth:v2') || sessionStorage.getItem('auth:tokens:v1');
+    if (raw) {
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      const state = (parsed?.state ?? parsed) as Record<string, unknown> | undefined;
+      const tokens = (state?.tokens ?? parsed?.tokens) as Record<string, unknown> | undefined;
+      const token =
+        tokens?.accessToken ?? state?.accessToken ?? state?.token ?? parsed?.accessToken ?? parsed?.token;
+      if (token) return String(token);
+    }
+  } catch {
+    /* ignore */
+  }
+  try {
+    return localStorage.getItem('nop-token');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 容错解析 ReplayDriver__replay 返回：String（含 allMatched/stepCount 文本）或
+ * JSON 对象两者皆可；GraphQL errors 数组映射为失败描述。
+ */
+export function describeReplayResult(body: unknown): string {
+  const envelope = body as { data?: { ReplayDriver__replay?: unknown }; errors?: Array<{ message?: string }> };
+  if (envelope?.errors?.length) {
+    return `回放失败: ${envelope.errors.map((e) => e.message ?? String(e)).join('; ').slice(0, 200)}`;
+  }
+  const value = envelope?.data?.['ReplayDriver__replay'];
+  let obj: Record<string, unknown> | null = null;
+  let raw = '';
+  if (typeof value === 'string') {
+    raw = value;
+    try {
+      const parsed = JSON.parse(value) as unknown;
+      if (parsed && typeof parsed === 'object') obj = parsed as Record<string, unknown>;
+    } catch {
+      /* 纯文本结果 */
+    }
+  } else if (value && typeof value === 'object') {
+    obj = value as Record<string, unknown>;
+  }
+  const source = obj ?? {};
+  const allMatched = source.allMatched ?? source.all_matched;
+  const stepCount = source.stepCount ?? source.step_count;
+  if (allMatched !== undefined || stepCount !== undefined) {
+    return `回放结果: allMatched=${String(allMatched)} stepCount=${String(stepCount ?? '—')}`;
+  }
+  if (raw) {
+    const matched = raw.match(/allMatched\D{0,3}(true|false)/i);
+    const steps = raw.match(/stepCount\D{0,3}(\d+)/i);
+    if (matched || steps) {
+      return `回放结果: allMatched=${matched?.[1] ?? '—'} stepCount=${steps?.[1] ?? '—'}`;
+    }
+    return `回放结果: ${raw.slice(0, 200)}`;
+  }
+  return `回放结果: ${JSON.stringify(value ?? body).slice(0, 200)}`;
 }

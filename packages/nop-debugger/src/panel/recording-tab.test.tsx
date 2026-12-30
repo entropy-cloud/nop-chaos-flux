@@ -1,15 +1,25 @@
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { RecordingTab } from './recording-tab.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { RecordingTab, describeReplayResult, extractBundleDir, readPageToken } from './recording-tab.js';
 import type { NopDebuggerGatewayApi } from '../gateway-controller.js';
 
-function fakeGateway(snapshotOverrides?: { recording?: { availability: { available: boolean; reason?: string; detail?: string }; recordingSessionId: string | null } }): NopDebuggerGatewayApi {
+function fakeGateway(
+  snapshotOverrides?: {
+    recording?: {
+      availability: { available: boolean; reason?: string; detail?: string };
+      recordingSessionId: string | null;
+      lastSealedRecordingSessionId?: string | null;
+    };
+  },
+  recordingOverrides?: Partial<NonNullable<NopDebuggerGatewayApi['recording']>>,
+): NopDebuggerGatewayApi {
   const snapshot = {
     state: 'connected' as const,
     sessionId: 'gw-1',
     recording: {
       availability: { available: false as const, reason: 'capability-missing' as const, detail: 'not echoed' },
       recordingSessionId: null,
+      lastSealedRecordingSessionId: null,
     },
     frames: [],
     degraded: [],
@@ -39,6 +49,7 @@ function fakeGateway(snapshotOverrides?: { recording?: { availability: { availab
       stop: async () => ({ available: false, reason: 'capability-missing' }),
       abort: async () => ({ available: false, reason: 'capability-missing' }),
       export: async () => ({ available: false, reason: 'capability-missing' }),
+      ...recordingOverrides,
     },
     upload: () => undefined,
     uploadDiagnosticBundle: () => undefined,
@@ -76,5 +87,103 @@ describe('RecordingTab (R2.1, plan 2715)', () => {
   it('renders the not-configured state without a gateway', () => {
     render(<RecordingTab />);
     expect(screen.getByTestId('recording-availability').textContent).toContain('网关未配置');
+  });
+});
+
+describe('RecordingTab R5.1 (plan 2729): export→replay entry + capture gaps', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+
+  function sealedGateway(): NopDebuggerGatewayApi {
+    return fakeGateway(
+      {
+        recording: {
+          availability: { available: true },
+          recordingSessionId: null,
+          lastSealedRecordingSessionId: 'rec-1',
+        },
+      },
+      {
+        status: async () => ({
+          available: true,
+          result: {
+            recordingSessionId: 'rec-1',
+            state: 'SEALED',
+            currentSeq: 7,
+            entryCount: 7,
+            droppedCount: 2,
+            activeRequestCount: 0,
+            limitWarning: false,
+            truncated: false,
+            createdAt: 1,
+            sealedAt: 2,
+          },
+        }),
+        export: async () => ({ available: true, result: { bundleDir: '/tmp/flux-bundles/rec-1' } }),
+      },
+    );
+  }
+
+  it('shows bundleDir with copy + replay buttons after export', async () => {
+    render(<RecordingTab gateway={sealedGateway()} />);
+    fireEvent.click(screen.getByTestId('recording-export'));
+    const dir = await screen.findByTestId('recording-bundle-dir');
+    expect(dir.textContent).toContain('/tmp/flux-bundles/rec-1');
+    expect(screen.getByTestId('recording-bundle-copy')).toBeTruthy();
+    expect(screen.getByTestId('recording-replay')).toBeTruthy();
+  });
+
+  it('replays via page GraphQL with Bearer token and shows allMatched/stepCount (String result)', async () => {
+    sessionStorage.setItem('auth:v2', JSON.stringify({ state: { tokens: { accessToken: 'tok-1' } } }));
+    const fetchMock = vi.fn().mockResolvedValue({
+      json: async () => ({ data: { ReplayDriver__replay: 'allMatched=true, stepCount=3' } }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    render(<RecordingTab gateway={sealedGateway()} />);
+    fireEvent.click(screen.getByTestId('recording-export'));
+    fireEvent.click(await screen.findByTestId('recording-replay'));
+    const result = await screen.findByTestId('recording-replay-result');
+    expect(result.textContent).toContain('allMatched=true');
+    expect(result.textContent).toContain('stepCount=3');
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('http://localhost:3000/graphql');
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok-1');
+    expect(String(init.body)).toContain('ReplayDriver__replay(bundleDir:\\"/tmp/flux-bundles/rec-1\\")');
+  });
+
+  it('parses JSON-object replay results and GraphQL errors tolerantly', () => {
+    expect(describeReplayResult({ data: { ReplayDriver__replay: { allMatched: true, stepCount: 4 } } })).toContain('stepCount=4');
+    expect(describeReplayResult({ data: { ReplayDriver__replay: '{"allMatched":false,"stepCount":1}' } })).toContain('allMatched=false');
+    expect(describeReplayResult({ errors: [{ message: 'bundle missing' }] })).toContain('bundle missing');
+  });
+
+  it('renders record.status capture gaps with static limit copy', async () => {
+    render(<RecordingTab gateway={sealedGateway()} />);
+    fireEvent.click(screen.getByTestId('recording-export'));
+    await waitFor(() => {
+      expect(screen.getByTestId('recording-capture-gaps').textContent).toContain('droppedCount=2');
+    });
+    expect(screen.getByTestId('recording-capture-gaps').textContent).toContain('max-entries 10000');
+    expect(screen.getByTestId('recording-capture-gaps').textContent).toContain('64MB');
+    expect(screen.getByTestId('recording-status-bar').textContent).toContain('seq: 7');
+  });
+
+  it('extracts bundleDir from flat and nested export payloads', () => {
+    expect(extractBundleDir({ bundleDir: '/a' })).toBe('/a');
+    expect(extractBundleDir({ result: { bundleDir: '/b' } })).toBe('/b');
+    expect(extractBundleDir({ bundleZipBase64: 'xx' })).toBeNull();
+    expect(extractBundleDir(null)).toBeNull();
+  });
+
+  it('reads page token from sessionStorage auth:v2 with fallbacks', () => {
+    expect(readPageToken()).toBeNull();
+    sessionStorage.setItem('auth:tokens:v1', JSON.stringify({ tokens: { accessToken: 'legacy' } }));
+    expect(readPageToken()).toBe('legacy');
+    sessionStorage.clear();
+    localStorage.setItem('nop-token', 'fallback');
+    expect(readPageToken()).toBe('fallback');
   });
 });
