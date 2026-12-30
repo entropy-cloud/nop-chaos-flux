@@ -61,6 +61,7 @@ import { createWhyBridge } from './why-bridge.js';
 import { createSessionBridge } from './session-bridge.js';
 import { resolveKernelPerfSource } from './kernel-perf-source.js';
 import { wireGatewayController } from './gateway-controller.js';
+import type { NopDebuggerGatewayApi } from './gateway-controller.js';
 import type { DevSession } from './protocol/types.js';
 import { projectShareEvidence } from './share-evidence.js';
 import { createDependencyGraph } from './dependency-graph.js';
@@ -437,6 +438,20 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
   const gatewayApi = options.gateway
     ? wireGatewayController({ store, gateway: options.gateway })
     : undefined;
+
+  // R3.1（plan 2719）：gateway 接线时安装页面级请求关联（默认关）——
+  // resolveRecordingSession 缝读 gateway 快照中的活跃录制会话，页面全部 fetch
+  // （真实业务交互）注入四头 → 服务端 recorder 记账。幂等（单例 wrapper）。
+  if (gatewayApi) {
+    const win = globalThis as unknown as Record<string, unknown>;
+    const correlationApi = win.__NOP_REQUEST_CORRELATION__ as
+      | { install?: (opts: Record<string, unknown>) => boolean }
+      | undefined;
+    correlationApi?.install?.({
+      resolveRecordingSession: () =>
+        (gatewayApi as NopDebuggerGatewayApi).snapshot().recording.recordingSessionId ?? null,
+    });
+  }
 
   const controller = {
     id: debuggerId,
