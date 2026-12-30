@@ -224,13 +224,18 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
   );
 }
 
-/** 容错提取 export 结果中的 bundleDir（支持 {bundleDir} 与嵌套 {result:{bundleDir}}）。 */
+/** 容错提取 export 结果中的 bundleDir（服务端导出器实际键为 bundleDirRef，兼容 bundleDir/bundleRef 与嵌套）。 */
 export function extractBundleDir(inner: unknown): string | null {
   if (!inner || typeof inner !== 'object') return null;
-  const direct = inner as { bundleDir?: unknown; result?: { bundleDir?: unknown } };
-  if (typeof direct.bundleDir === 'string' && direct.bundleDir) return direct.bundleDir;
-  if (direct.result && typeof direct.result.bundleDir === 'string' && direct.result.bundleDir) {
-    return direct.result.bundleDir;
+  const direct = inner as {
+    bundleDir?: unknown;
+    bundleDirRef?: unknown;
+    bundleRef?: unknown;
+    result?: { bundleDir?: unknown; bundleDirRef?: unknown; bundleRef?: unknown };
+  };
+  for (const candidate of [direct.bundleDir, direct.bundleDirRef, direct.bundleRef,
+    direct.result?.bundleDir, direct.result?.bundleDirRef, direct.result?.bundleRef]) {
+    if (typeof candidate === 'string' && candidate) return candidate;
   }
   return null;
 }
@@ -243,9 +248,22 @@ export function readPageToken(): string | null {
       const parsed = JSON.parse(raw) as Record<string, unknown>;
       const state = (parsed?.state ?? parsed) as Record<string, unknown> | undefined;
       const tokens = (state?.tokens ?? parsed?.tokens) as Record<string, unknown> | undefined;
+      // state.token 可能是对象（如 {token:{accessToken}}）——递归取一层 accessToken。
+      const unwrap = (v: unknown): string | null => {
+        if (typeof v === 'string' && v) return v;
+        if (v && typeof v === 'object') {
+          const innerToken = (v as Record<string, unknown>).accessToken;
+          if (typeof innerToken === 'string' && innerToken) return innerToken;
+        }
+        return null;
+      };
       const token =
-        tokens?.accessToken ?? state?.accessToken ?? state?.token ?? parsed?.accessToken ?? parsed?.token;
-      if (token) return String(token);
+        unwrap(tokens?.accessToken) ??
+        unwrap(state?.accessToken) ??
+        unwrap(state?.token) ??
+        unwrap(parsed?.accessToken) ??
+        unwrap(parsed?.token);
+      if (token) return token;
     }
   } catch {
     /* ignore */

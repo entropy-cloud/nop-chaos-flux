@@ -122,7 +122,9 @@ describe('RecordingTab R5.1 (plan 2729): export→replay entry + capture gaps', 
             sealedAt: 2,
           },
         }),
-        export: async () => ({ available: true, result: { bundleDir: '/tmp/flux-bundles/rec-1' } }),
+        // 服务端真实键（RecordingBundleExporter.java:133）——回归锚点：旧实现只认
+        // bundleDir，导致 export 服务端成功但面板无 bundle-dir → spec 重试 → session-not-found。
+        export: async () => ({ available: true, result: { format: 'dir-ref', bundleDirRef: '/tmp/flux-bundles/rec-1', bundleId: 'b-1' } }),
       },
     );
   }
@@ -173,6 +175,8 @@ describe('RecordingTab R5.1 (plan 2729): export→replay entry + capture gaps', 
 
   it('extracts bundleDir from flat and nested export payloads', () => {
     expect(extractBundleDir({ bundleDir: '/a' })).toBe('/a');
+    expect(extractBundleDir({ format: 'dir-ref', bundleDirRef: '/real/server/key' })).toBe('/real/server/key');
+    expect(extractBundleDir({ bundleRef: '/legacy' })).toBe('/legacy');
     expect(extractBundleDir({ result: { bundleDir: '/b' } })).toBe('/b');
     expect(extractBundleDir({ bundleZipBase64: 'xx' })).toBeNull();
     expect(extractBundleDir(null)).toBeNull();
@@ -180,6 +184,9 @@ describe('RecordingTab R5.1 (plan 2729): export→replay entry + capture gaps', 
 
   it('reads page token from sessionStorage auth:v2 with fallbacks', () => {
     expect(readPageToken()).toBeNull();
+    sessionStorage.setItem('auth:v2', JSON.stringify({ state: { token: { accessToken: 'nested' } }, version: 0 }));
+    expect(readPageToken()).toBe('nested');
+    sessionStorage.clear();
     sessionStorage.setItem('auth:tokens:v1', JSON.stringify({ tokens: { accessToken: 'legacy' } }));
     expect(readPageToken()).toBe('legacy');
     sessionStorage.clear();

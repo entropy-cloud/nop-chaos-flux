@@ -254,6 +254,8 @@ export interface RecordExportParams {
 export interface RecordExportResult {
   bundleRef?: string;
   bundleDir?: string;
+  /** 服务端 RecordingBundleExporter 实际返回键（format=dir-ref 形态）。 */
+  bundleDirRef?: string;
   bundleZipBase64?: string;
 }
 
