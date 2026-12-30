@@ -31,6 +31,18 @@ interface PendingRequest {
 const DEFAULT_RPC_TIMEOUT_MS = 10_000;
 const DEFAULT_HEARTBEAT_INTERVAL_MS = 15_000;
 
+/** R3.1（plan 2719）调试：WS 生命周期事件有界留痕（localStorage 不可用时静默）。 */
+function debugWs(event: string): void {
+  try {
+    const w = globalThis as unknown as Record<string, unknown>;
+    const log = Array.isArray(w.__r31ws) ? (w.__r31ws as string[]) : [];
+    log.push(event + '@' + new Date().toISOString());
+    w.__r31ws = log.slice(-20);
+  } catch {
+    /* diagnostics must never break the transport */
+  }
+}
+
 export class WebSocketTransport implements GatewayTransport {
   private socket: WebSocket | null = null;
   private queue: string[] = [];
@@ -52,18 +64,22 @@ export class WebSocketTransport implements GatewayTransport {
       this.messageHandler?.(typeof event.data === 'string' ? event.data : String(event.data));
     };
     socket.onclose = () => {
+      debugWs('close');
       this.closeHandler?.();
     };
     socket.onerror = () => {
+      debugWs('error');
       this.closeHandler?.();
     };
   }
 
   send(message: string): void {
     if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+      debugWs('send ' + message.slice(0, 60));
       this.socket.send(message);
       return;
     }
+    debugWs('queue ' + message.slice(0, 60) + ' readyState=' + (this.socket ? this.socket.readyState : 'null'));
     this.queue.push(message);
   }
 
@@ -235,10 +251,14 @@ export class GatewayClient {
       return Promise.reject(error);
     }
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.pending.delete(id);
-        reject(new ProtocolError('gateway-timeout', `rpc ${method} timed out after ${this.rpcTimeoutMs}ms`));
-      }, this.rpcTimeoutMs);
+      const timeoutMs = this.rpcTimeoutMs ?? 15_000;
+      const timer = setTimeout(
+        () => {
+          this.pending.delete(id);
+          reject(new ProtocolError('gateway-timeout', `rpc ${method} timed out after ${timeoutMs}ms`));
+        },
+        timeoutMs,
+      );
       this.pending.set(id, { resolve: resolve as (value: unknown) => void, reject, timer });
       try {
         this.transport!.send(JSON.stringify(request));
