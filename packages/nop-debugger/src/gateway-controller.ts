@@ -166,7 +166,14 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
     return params.id.startsWith('diag-');
   }
 
+  // R3.1（plan 2719/#185）：snapshot() 结果必须引用稳定——useSyncExternalStore 以
+  // Object.is 比较 getSnapshot 结果，每次新建对象会触发无限重渲染（max update depth）。
+  // 缓存 + publish 时置脏。
+  let snapshotDirty = true;
+  let snapshotCache: NopDebuggerGatewaySnapshot | null = null;
+
   function publish(): void {
+    snapshotDirty = true;
     for (const listener of listeners) listener();
   }
 
@@ -419,7 +426,8 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
 
   return {
     snapshot() {
-      return {
+      if (!snapshotDirty && snapshotCache) return snapshotCache;
+      snapshotCache = {
         state: client.getState(),
         sessionId: client.getSessionId(),
         recording: {
@@ -436,6 +444,8 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
         connectFailures,
         lastError,
       };
+      snapshotDirty = false;
+      return snapshotCache;
     },
     subscribe(listener) {
       listeners.add(listener);
