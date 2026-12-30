@@ -44,8 +44,9 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
       if (!id) return;
       _result = await gateway.recording.abort({ recordingSessionId: id, reason: 'client-abort' });
     } else {
-      // R3.1（plan 2719）：stop 后会话 SEALED——export 使用最近的 SEALED 会话 id
-      const id = sessionId ?? snapshot?.recording?.lastSealedRecordingSessionId ?? null;
+      // R3.1（plan 2719）：stop 后会话 SEALED——export 使用最近的 SEALED 会话 id（实时快照）
+      const fresh = gateway.snapshot();
+      const id = fresh.recording.recordingSessionId ?? fresh.recording.lastSealedRecordingSessionId ?? null;
       if (!id) return;
       _result = await gateway.recording.export({ recordingSessionId: id });
     }
@@ -106,7 +107,12 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
         <button type="button" data-testid="recording-abort" disabled={!sessionId} onClick={() => void run('abort')}>
           abort
         </button>
-        <button type="button" data-testid="recording-export" disabled={!sessionId} onClick={() => void run('export')}>
+        <button
+          type="button"
+          data-testid="recording-export"
+          disabled={!(sessionId ?? snapshot?.recording?.lastSealedRecordingSessionId)}
+          onClick={() => void run('export')}
+        >
           export
         </button>
       </div>
