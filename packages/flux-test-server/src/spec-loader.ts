@@ -24,6 +24,13 @@ async function loadEsbuild(): Promise<EsbuildLike> {
   if (!esbuildPromise) {
     esbuildPromise = (async () => {
       const candidates: Array<() => Promise<EsbuildLike>> = [
+        // R3.4（nop-entropy plan 2723）：优先 createRequire 加载——CJS 载入带 __filename，
+        // 规避 import() 在部分解析路径下按 ESM 评估 esbuild main.js 导致
+        // "esbuildCommandAndArgs: __filename is not defined"（install-check 路径探测）。
+        () => {
+          const req = createRequire(path.join(process.cwd(), 'package.json'));
+          return Promise.resolve(req('esbuild') as EsbuildLike);
+        },
         () => import('esbuild') as Promise<EsbuildLike>,
         () => {
           const resolved = createRequire(path.join(process.cwd(), 'package.json')).resolve('esbuild');

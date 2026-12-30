@@ -198,6 +198,41 @@ export async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
     options.capture.open = false;
 
     if (!abortedByCrash && !slot.crashed) {
+      // R3.4（nop-entropy plan 2723）：per-request trace 关联条目回写（spec 侧 __fluxTraceEvidence）
+      try {
+        let rawEvidence: string | null = null;
+        try {
+          rawEvidence = await page.evaluate(
+            'window.__fluxTraceEvidence ? JSON.stringify(window.__fluxTraceEvidence) : "[]"',
+            2_000,
+          );
+        } catch {
+          rawEvidence = null;
+        }
+        if (typeof rawEvidence !== 'string') rawEvidence = '[]';
+        const evidenceEntries = JSON.parse(rawEvidence) as Array<Record<string, unknown>>;
+        const businessEntries = evidenceEntries.filter((e) => e && e.interactionKind !== 'infra');
+        const evidence: Record<string, unknown> = {
+          entries: evidenceEntries,
+          recordingSessionId: null,
+          bundleRef: null,
+        };
+        if (evidenceEntries.length === 0) evidence.unavailableReason = 'no-trace-evidence-collected';
+        if (!succeeded) {
+          if (businessEntries.length > 0) {
+            evidence.failureRequest = businessEntries[businessEntries.length - 1];
+          } else {
+            evidence.failureRequest = null;
+            if (!evidence.unavailableReason) evidence.unavailableReason = 'no-request-correlation';
+          }
+        }
+        options.diagnosticsRef.current = {
+          ...(options.diagnosticsRef.current ?? {}),
+          traceEvidence: evidence,
+        };
+      } catch {
+        // R3.4：证据采集失败不阻塞 run
+      }
       if (!succeeded && options.onShareEvidence) {
         const serialized = await collectSpecShare(page);
         if (serialized) options.onShareEvidence(serialized);
