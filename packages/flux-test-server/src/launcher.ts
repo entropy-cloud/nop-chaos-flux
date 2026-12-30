@@ -278,6 +278,31 @@ function buildHandle(
         await sessionSend('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
       }
 
+      // e2e23-p5: no explicit viewport → apply the historical Playwright-era
+      // default (1280×720). The raw browser window (756×469 on this host) is
+      // small enough that the bottom-left devtools dock covers page
+      // interaction zones (leafer Zoom In landed under the panel's empty
+      // state), and the window grow below keeps trusted coordinates exact.
+      if (!viewport) {
+        try {
+          await sessionSend('Emulation.setDeviceMetricsOverride', {
+            width: 1280,
+            height: 720,
+            deviceScaleFactor: 1,
+            mobile: false,
+          });
+          const { windowId } = (await sessionSend('Browser.getWindowForTarget', {
+            targetId: String(targetId),
+          })) as { windowId: string };
+          await sessionSend('Browser.setWindowBounds', {
+            windowId,
+            bounds: { width: 1280, height: 720, windowState: 'normal' },
+          });
+        } catch {
+          void 0;
+        }
+      }
+
       const evaluate = async <T>(expression: string, timeoutMs?: number): Promise<T> => {
         const result = await sessionSend(
           'Runtime.evaluate',

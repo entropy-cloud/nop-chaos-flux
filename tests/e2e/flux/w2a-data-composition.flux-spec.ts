@@ -109,8 +109,12 @@ export default async function w2aDataComposition(ft: FtGlobal): Promise<{ cases:
   await ft.expectWeb(step2Nav).toBeDisabled();
   await ft.expectWeb(step2Nav).not.toHaveAttribute('data-reachable');
 
-  // Clicking disabled nav button does nothing (real CDP click on a disabled control)
-  await step2Nav.click();
+  // Clicking disabled nav does nothing. The disabled button carries
+  // disabled:pointer-events-none (ui Button contract), so a real user's click
+  // at the button area is hit-tested to the painted nav item (li) — aim the
+  // trusted click there (e2e23-p5: driver drift fail-loud made the old
+  // button-center dispatch fail loud instead of silently bubbling).
+  await wizard.locator('[data-slot="wizard-step-nav-item"][data-step-index="2"]').click();
   await ft.waitFor({ type: 'stability' }, { timeoutMs: 5_000 });
   await ft.expectWeb(wizard).toHaveAttribute('data-current-step-index', '0');
 

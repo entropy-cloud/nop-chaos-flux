@@ -90,9 +90,14 @@ describe('createBrowserHandle (mock CDP)', () => {
     const { server, handle } = await makeHandle();
     const page = await handle.newPage('about:blank');
     await page.setViewport(390, 844);
-    const boundsCall = server.requests.find(
-      (r) => r.method === 'Browser.setWindowBounds',
-    );
+    // e2e23-p5: newPage without an explicit viewport now applies the
+    // historical 1280×720 default first (devtools-dock overlay guard), so the
+    // spec's own setViewport is the LAST window-bounds sync.
+    const boundsCalls = server.requests.filter((r) => r.method === 'Browser.setWindowBounds');
+    expect(boundsCalls[0]).toMatchObject({
+      params: { bounds: { width: 1280, height: 720, windowState: 'normal' } },
+    });
+    const boundsCall = boundsCalls[boundsCalls.length - 1];
     expect(boundsCall).toMatchObject({
       params: { bounds: { width: 390, height: 844, windowState: 'normal' } },
     });

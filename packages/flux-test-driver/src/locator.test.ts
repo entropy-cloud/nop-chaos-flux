@@ -287,9 +287,142 @@ describe('§6.2 centerOf viewport fast-path, adaptive backoff & stabilityGate', 
       await locator('#in-vp').click();
       const elapsed = performance.now() - t0;
       expect(scrollCalls).toBe(0);
-      expect(elapsed).toBeLessThan(30);
+      // e2e23-p5: the trusted-dispatch settle gate adds one value-convergence
+      // rect re-read (~2 rAF frames) even on the fast path — the intent here
+      // is still "no scrollIntoView, no 120ms sleep", so the bound widens
+      // from 30ms to 80ms rather than pinning pre-gate latency.
+      expect(elapsed).toBeLessThan(80);
       expect(clicks).toEqual([{ method: 'input.click', x: 150, y: 120 }]);
     } finally {
+      delete (globalThis as RealInputBag).__fluxTestRealInput;
+    }
+  });
+
+  it('click re-resolves once when the element detaches/zero-sizes between resolution and dispatch (e2e23-f1 popup re-render race)', async () => {
+    const button = mountButton({ id: 'race-btn' }, 'Pick me');
+    let rectCalls = 0;
+    button.getBoundingClientRect = () => {
+      rectCalls += 1;
+      return rectCalls <= 1
+        ? ({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect
+        : ({
+            left: 100,
+            top: 100,
+            right: 200,
+            bottom: 140,
+            width: 100,
+            height: 40,
+            x: 100,
+            y: 100,
+            toJSON: () => ({}),
+          }) as DOMRect;
+    };
+    // old behavior: the first zero-size rect fails the dispatch with no retry
+    const clicks: Array<Record<string, unknown>> = [];
+    (globalThis as RealInputBag).__fluxTestRealInput = async (method, params) => {
+      clicks.push({ method, ...params });
+      return {};
+    };
+    try {
+      await locator('#race-btn').click();
+      expect(clicks).toEqual([{ method: 'input.click', x: 150, y: 120 }]);
+    } finally {
+      delete (globalThis as RealInputBag).__fluxTestRealInput;
+    }
+  });
+
+  it('click fails loud when every trusted dispatch lands on another element (e2e23-f1b closed-surface remnant cover)', async () => {
+    const button = mountButton({ id: 'covered-btn' }, 'Covered');
+    button.getBoundingClientRect = () =>
+      ({
+        left: 100,
+        top: 100,
+        right: 200,
+        bottom: 140,
+        width: 100,
+        height: 40,
+        x: 100,
+        y: 100,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    // The dispatch channel does produce click events, but they never reach
+    // the target (a closed surface remnant covers the point) — the old tail
+    // blind re-dispatch returned success and the miss surfaced downstream.
+    const clicks: Array<Record<string, unknown>> = [];
+    (globalThis as { __fluxTestRealInput?: RealInputBag['__fluxTestRealInput'] }).__fluxTestRealInput =
+      async (method, params) => {
+        clicks.push({ method, ...params });
+        document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        return {};
+      };
+    try {
+      await expect(locator('#covered-btn').click()).rejects.toThrow(/landed elsewhere/);
+      // 3 verified attempts, then the loud failure — no silent 4th blind click.
+      expect(clicks.length).toBe(3);
+    } finally {
+      delete (globalThis as RealInputBag).__fluxTestRealInput;
+    }
+  });
+
+  it('ensureTrustedClickTarget scrolls the target into view when the cover sits outside its scroll container (e2e23-f1, clipped-out band)', async () => {
+    const scroller = doc.createElement('div');
+    scroller.style.overflowY = 'auto';
+    Object.defineProperty(scroller, 'scrollHeight', { value: 900, configurable: true });
+    Object.defineProperty(scroller, 'clientHeight', { value: 300, configurable: true });
+    const button = mountButton({ id: 'clipped-btn' }, 'Hidden form control');
+    scroller.appendChild(button);
+    doc.body.appendChild(scroller);
+    button.scrollIntoView = () => {
+      scrolledIntoView = true;
+    };
+    let scrolledIntoView = false;
+    let scrollerScrollBy = 0;
+    scroller.scrollBy = () => {
+      scrollerScrollBy += 1;
+    };
+    // jsdom rects are all-zero; simulate the clipped-out geometry: the button
+    // rect sits in the viewport band but outside the scroller's visible band,
+    // and the point hit-tests to an unrelated page element (not inside the
+    // scroller).
+    button.getBoundingClientRect = () =>
+      ({
+        left: 364,
+        top: 116,
+        right: 462,
+        bottom: 148,
+        width: 98,
+        height: 32,
+        x: 364,
+        y: 116,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    const cover = doc.createElement('p');
+    cover.getBoundingClientRect = () =>
+      ({
+        left: 264,
+        top: 84,
+        right: 1032,
+        bottom: 204,
+        width: 768,
+        height: 120,
+        x: 264,
+        y: 84,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    const originalElementFromPoint = document.elementFromPoint;
+    (document as { elementFromPoint?: unknown }).elementFromPoint = () => cover;
+    const clicks: Array<Record<string, unknown>> = [];
+    (globalThis as RealInputBag).__fluxTestRealInput = async (method, params) => {
+      clicks.push({ method, ...params });
+      return {};
+    };
+    try {
+      await locator('#clipped-btn').click();
+      expect(scrolledIntoView).toBe(true);
+      expect(scrollerScrollBy).toBe(0);
+      expect(clicks.length).toBe(1);
+    } finally {
+      (document as { elementFromPoint?: unknown }).elementFromPoint = originalElementFromPoint;
       delete (globalThis as RealInputBag).__fluxTestRealInput;
     }
   });

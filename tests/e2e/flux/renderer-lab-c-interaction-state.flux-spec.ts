@@ -94,6 +94,16 @@ async function openGanttDialog(ft: FtGlobal): Promise<void> {
   await ft.waitFor({ type: 'stability' }, { timeoutMs: 10_000 });
   await ft.goto('/#/lab/gantt');
   await ft.waitFor({ type: 'stability' }, { timeoutMs: 15_000 });
+  // e2e23-p5: cases 1/2 intentionally leave the dialog open; the hash-bounce
+  // remount may keep the surface alive (sundial dialog-survival family), and
+  // the c9-gantt-open button center then lands inside the leftover dialog's
+  // gantt bars. Clear any leftover surface BEFORE the open click — gated on
+  // presence, and the escape path itself asserts count 0 (no blind retry).
+  const leftoverDialogs = await ft.locator('[data-slot="dialog-surface"]').count();
+  if (leftoverDialogs > 0) {
+    await ft.keyboard.press('Escape');
+    await ft.expectWeb(ft.locator('[data-slot="dialog-surface"]')).toHaveCount(0, { timeoutMs: 5_000 });
+  }
   await ft.getByTestId('c9-gantt-open').click();
   const dialog = ft.locator('[data-slot="dialog-surface"]');
   await ft.expectWeb(dialog).toBeVisible({ timeoutMs: 10_000 });

@@ -266,7 +266,9 @@ async function dragPanelToTopAnchor(ft: FtGlobal): Promise<void> {
 async function scrollViewerRowClear(ft: FtGlobal): Promise<void> {
   await ft.evaluate(`(() => {
     const scroller = document.querySelector('.repl-mall-scroll');
-    if (scroller) scroller.scrollTop = 260;
+    // e2e23-p4 gallery 布局让位后：viewer 行已上移到轮播上方（feed 首卡顶部，
+    // 面板覆盖带之外），旧的 scrollTop=260 反而会把该行滚出可视区——复位到顶部。
+    if (scroller) scroller.scrollTop = 0;
     return true;
   })()`);
   await sleep(400);

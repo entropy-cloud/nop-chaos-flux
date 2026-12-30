@@ -357,6 +357,7 @@ export function SpreadsheetGridTableShell({
                 size="sm"
                 className="ss-header-button"
                 data-slot="spreadsheet-header-button"
+                style={{ height: GRID_HEADER_HEIGHT, display: 'block' }}
                 aria-label={t('flux.sheet.selectAllAriaLabel')}
                 onClick={onSelectAll}
                 onKeyDown={(event) => {
@@ -391,6 +392,7 @@ export function SpreadsheetGridTableShell({
                     size="sm"
                     className="ss-header-button"
                     data-slot="spreadsheet-header-button"
+                    style={{ height: GRID_HEADER_HEIGHT, display: 'block' }}
                      aria-label={t('flux.sheet.selectColumnAriaLabel', { name: columnLabel })}
                     onClick={(event) => onSelectColumn(col, event.shiftKey)}
                     onKeyDown={(event) => {

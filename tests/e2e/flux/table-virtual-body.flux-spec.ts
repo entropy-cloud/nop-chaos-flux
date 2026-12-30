@@ -76,9 +76,11 @@ export default async function tableVirtualBody(ft: FtGlobal): Promise<{ cases: n
   await openVirtualizedMode(ft);
   // TODO(migrate-debt): evaluate fallback (scrollTop manipulation on the
   // overflowing table container — no driver-level scroll API)
-  await ft.evaluate(
-    `(() => { const container = Array.from(document.querySelectorAll('[data-slot="table-container"]')).find((el) => el.clientHeight < el.scrollHeight); if (container) { container.scrollTop = container.scrollHeight; container.dispatchEvent(new Event('scroll', { bubbles: true })); } })()`,
-  );
+  // R.3 polling retry contract: re-issue the scroll assignment while the
+  // assertion target (scrollTop > 10_000) has not changed — the one-shot
+  // assignment can land before the virtualized table mounts its spacer
+  // heights (container not yet scrollable → no-op). Never blind: each
+  // re-dispatch is gated on the polled value still failing the target.
   let last: VirtualState | null = null;
   let scrolled = false;
   for (let i = 0; i < 50; i++) {
@@ -87,6 +89,9 @@ export default async function tableVirtualBody(ft: FtGlobal): Promise<{ cases: n
       scrolled = true;
       break;
     }
+    await ft.evaluate(
+      `(() => { const container = Array.from(document.querySelectorAll('[data-slot="table-container"]')).find((el) => el.clientHeight < el.scrollHeight); if (container) { container.scrollTop = container.scrollHeight; container.dispatchEvent(new Event('scroll', { bubbles: true })); } })()`,
+    );
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   if (!last || !scrolled) {
