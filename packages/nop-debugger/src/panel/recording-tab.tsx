@@ -1,4 +1,4 @@
-import { useReducer } from 'react';
+import { useReducer, useState } from 'react';
 import { t } from '@nop-chaos/flux-i18n';
 import type { NopDebuggerGatewayApi, RecordingAvailability, RecordingActionResult } from '../gateway-controller.js';
 
@@ -23,9 +23,13 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
   const availability: RecordingAvailability = snapshot?.recording?.availability ?? { available: false, reason: 'not-connected' };
   const sessionId = snapshot?.recording?.recordingSessionId ?? null;
 
+  // R3.1（plan 2719）：动作结果/错误可见化——导出 bundle 路径等产物需要面板可读。
+  const [lastAction, setLastAction] = useState<{ action: string; ok: boolean; text: string } | null>(null);
+
   async function run(action: 'start' | 'stop' | 'mark' | 'abort' | 'export'): Promise<void> {
     if (!gateway) return;
     let _result: RecordingActionResult<unknown>;
+    try {
     if (action === 'start') _result = await gateway.recording.start();
     else if (action === 'stop') {
       const id = sessionId;
@@ -43,6 +47,16 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
       const id = sessionId;
       if (!id) return;
       _result = await gateway.recording.export({ recordingSessionId: id });
+    }
+    const payload = (_result as { available?: boolean; result?: unknown } | undefined) ?? null;
+    const inner = payload && 'result' in payload ? payload.result : payload;
+    setLastAction({
+      action,
+      ok: !payload || payload.available !== false,
+      text: JSON.stringify(inner ?? payload ?? {}).slice(0, 300),
+    });
+    } catch (error) {
+      setLastAction({ action, ok: false, text: String(error).slice(0, 300) });
     }
   }
 
@@ -95,6 +109,11 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
           export
         </button>
       </div>
+      {lastAction ? (
+        <div data-testid="recording-action-result" data-ok={String(lastAction.ok)}>
+          {lastAction.action}: {lastAction.text}
+        </div>
+      ) : null}
     </div>
   );
 }
