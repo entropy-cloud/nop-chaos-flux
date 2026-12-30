@@ -30,6 +30,7 @@ import { computeDaemonInstanceKey } from './daemon-protocol.js';
 import { discoverBrowserExecutable } from './launcher.js';
 import { deriveDevServerPort, resolveWorktreeRoot } from './worktree-port.js';
 import { createShareRunOutput } from './run-share.js';
+import { printUsage, reportUnexpectedPositionals } from './cli-usage.js';
 
 export interface CliArgs {
   /** Repeatable --spec; empty/undefined in --dir / full modes. */
@@ -50,6 +51,8 @@ export interface CliArgs {
   /** Prebuilt driver IIFE bundle to inject as-is (skips driver esbuild). Env: FLUX_TEST_DRIVER_BUNDLE. */
   driverBundle?: string;
   open?: boolean;
+  /** --help / -h: print usage and exit 0 without touching any spec. */
+  help?: boolean;
   watch?: boolean;
   malformed?: boolean;
   screenshot: ScreenshotMode;
@@ -115,16 +118,15 @@ function parseNonNegativeOption(raw: string | undefined, integerOnly: boolean): 
 }
 
 export function parseArgs(argv: string[]): CliArgs {
-  const args: CliArgs = {
-    specs: [],
-    baseUrl: '',
-    timeoutMs: 30_000,
-    expectedFailures: [],
-    screenshot: 'viewport',
-  };
+  const args: CliArgs = { specs: [], baseUrl: '', timeoutMs: 30_000, expectedFailures: [], screenshot: 'viewport' };
+  const unexpectedPositionals: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
-    if (arg === '--spec') {
+    if (arg === '--help' || arg === '-h') {
+      args.help = true;
+      continue;
+    }
+    else if (arg === '--spec') {
       const value = argv[++i];
       if (!value || value.startsWith('--')) {
         console.error('flux-test: --spec requires a spec path argument');
@@ -300,10 +302,14 @@ export function parseArgs(argv: string[]): CliArgs {
         args.malformed = true;
       }
     }
+    else if (!arg.startsWith('--')) {
+      unexpectedPositionals.push(arg);
+    }
   }
-  if (!args.baseUrl) {
-    args.baseUrl = `http://127.0.0.1:${deriveDevServerPort(resolveWorktreeRoot())}`;
+  if (reportUnexpectedPositionals(unexpectedPositionals)) {
+    args.malformed = true;
   }
+  if (!args.baseUrl) args.baseUrl = `http://127.0.0.1:${deriveDevServerPort(resolveWorktreeRoot())}`;
   return args;
 }
 
@@ -362,6 +368,10 @@ export async function runCli(argv: string[]): Promise<number> {
   if (args.malformed) {
     if (argv.includes('--share-out')) process.stderr.write('no-compliant-evidence code=share-arguments\n');
     return 2;
+  }
+  if (args.help) {
+    printUsage();
+    return 0;
   }
   let share: ReturnType<typeof createShareRunOutput> | undefined;
   if (args.shareOut) {

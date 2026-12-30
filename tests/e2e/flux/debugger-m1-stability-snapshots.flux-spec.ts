@@ -113,9 +113,30 @@ export default async function debuggerM1StabilitySnapshots(ft: FtGlobal): Promis
   // case 4: M2 screenshot automation produces a content hash and reuses unchanged DOM
   await openRoute(ft, ROUTES.debuggerLab, 'm1:lab-load-m2-shot');
   await settleStability(ft);
+  // settle beat: a deterministic late DOM commit lands right after the stability
+  // gate returns on this route (solo-probed in _tmp/e2e23-p2/, m1-real-instr8:
+  // mutCount=0 and stable signature once one evaluate beat passes). Wait for two
+  // consecutive identical DOM signatures so the reuse assertion below compares
+  // captures of a genuinely unchanged DOM (value-settled, not a blind retry).
   const capture = await ft.evaluate(`(async () => {
     const api = window.__NOP_DEBUGGER_API__;
     if (!api?.screenshot) return { wired: false };
+    // settle beat inside the same evaluate (keeps the DOM-assertion evaluate
+    // count flat): a deterministic late DOM commit lands right after the
+    // stability gate returns on this route — wait for two consecutive identical
+    // DOM signatures so the reuse assertion compares a genuinely unchanged DOM.
+    const settleCodec = await import('/@fs/Volumes/data2/app/nop-chaos-flux-wt/nop-chaos-flux-fwperf/packages/nop-debugger/src/capture/screenshot.ts');
+    const settleSig = () => settleCodec.computeDomSignature(document.body);
+    let prevSig = settleSig();
+    const settleDeadline = Date.now() + 2000;
+    let settled = false;
+    while (Date.now() < settleDeadline) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const nextSig = settleSig();
+      if (nextSig === prevSig) { settled = true; break; }
+      prevSig = nextSig;
+    }
+    if (!settled) throw new Error('DOM signature never settled within 2000ms');
     const first = await api.screenshot({ tag: 'm2-e2e' });
     const second = await api.screenshot({ tag: 'm2-e2e' });
     return { wired: true, first, second };

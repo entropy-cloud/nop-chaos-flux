@@ -10,6 +10,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '
 import { ChevronDownIcon, XIcon, CheckIcon } from 'lucide-react';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
 import { usePortalContainer } from './theme-scope.js';
+import { useClosedPointerGuard } from './use-closed-pointer-guard.js';
 
 const Combobox = ComboboxPrimitive.Root;
 
@@ -101,6 +102,7 @@ function ComboboxContent({
   }) {
   const zIndex = useGlobalZIndex();
   const scopeContainer = usePortalContainer();
+  const closedGuardRef = useClosedPointerGuard();
   return (
     <ComboboxPrimitive.Portal container={container !== undefined ? container : scopeContainer}>
       <ComboboxPrimitive.Positioner
@@ -114,6 +116,7 @@ function ComboboxContent({
         style={{ zIndex }}
       >
         <ComboboxPrimitive.Popup
+          ref={closedGuardRef}
           data-slot="combobox-content"
           data-chips={!!anchor}
           className={cn(

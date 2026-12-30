@@ -130,6 +130,12 @@ export default async function sundialReplicaVisual(ft: FtGlobal): Promise<{ case
     await ft.getByTestId('sundial-task-today-1').click();
     await ft.expectWeb(ft.getByTestId('sundial-task-detail-dialog')).toBeVisible({ timeoutMs: 5_000 });
     await shoot(ft, '03-workbench-task-detail');
+    // Close before moving on: this surface survives hash-bounce remounts in
+    // the single-document session and re-materializes over later workbench
+    // cases (e2e23-f1b: the 移动对话框 surface covered case 15's view-switch
+    // clicks). X close is the dialog's own close path (plan 459 family).
+    await ft.locator('[data-testid="sundial-task-detail-dialog"] [data-slot="dialog-close"]').click();
+    await ft.expectWeb(ft.getByTestId('sundial-task-detail-dialog')).toBeHidden({ timeoutMs: 5_000 });
     await expectNoPageErrors(ft, 'sundial-visual:03-task-detail');
   }
 
@@ -164,6 +170,10 @@ export default async function sundialReplicaVisual(ft: FtGlobal): Promise<{ case
     await ft.getByTestId('sundial-detail-row-recurrence').click();
     await waitForBodyText(ft, '重复', 5_000);
     await shoot(ft, '06-detail-recur-picker');
+    // e2e23-f1b: close before moving on — a left-open surface survives
+    // hash-bounce remounts and re-materializes over later cases.
+    await ft.locator('[role="dialog"] [data-slot="dialog-close"]').last().click();
+    await ft.expectWeb(ft.locator('[role="dialog"]')).toHaveCount(0, { timeoutMs: 5_000 });
     await expectNoPageErrors(ft, 'sundial-visual:06-recur-picker');
   }
 
@@ -200,13 +210,22 @@ export default async function sundialReplicaVisual(ft: FtGlobal): Promise<{ case
     await ft.getByTestId('sundial-open-todo-dialog').click();
     const dialog = ft.locator('[role="dialog"]');
     await ft.expectWeb(dialog).toBeVisible({ timeoutMs: 5_000 });
-    // plan 487 gated 添加 behind a required title: the first cancel click
-    // blurs the pristine title input, the blur-triggered validation renders
-    // 「title不能为空」and grows the dialog. Cancel still closes — the second
-    // click lands after the layout settles. (First-click displacement is
-    // registered as an adjudicated UX papercut in consistency-debt V12c-D5's
-    // P2 adoption subsection — plan 489.)
-    await ft.getByRole('button', { name: '取消' }).click();
+    // plan 487 gated 添加 behind a required title. Historical sequencing note
+    // (e2e23-f1b 2026-12-30): the old flow asserted the blur-triggered
+    // 「title不能为空」on the FIRST 取消 click, relying on the mid-click
+    // re-render swallowing that click (the button moves as the validation row
+    // grows the dialog, the click retargets to the form-actions container and
+    // the cancel handler never ran). The e2e23-f1 driver click-verify retry
+    // now completes the displaced click (probe evidence:
+    // `_tmp/e2e23-f1b/probe-sundial-realspec-run4.log` — attempt 1 pointerdown
+    // on the button, click retargets to form-actions, attempt 2 re-aims at the
+    // settled rect and lands), so the cancel completes and the dialog closes
+    // before the message is assertable. The required-title gate is asserted
+    // through its actual gate path instead: 添加 with a pristine title is
+    // blocked by validation, the message renders and the dialog stays open;
+    // cancel then closes (strength kept: same plan-487 gate, plus the
+    // cancel-closes contract this case always asserted).
+    await ft.getByRole('button', { name: '添加' }).click();
     await waitForBodyText(ft, 'title不能为空', 5_000);
     await ft.getByRole('button', { name: '取消' }).click();
     await ft.expectWeb(dialog).toHaveCount(0, { timeoutMs: 5_000 });
@@ -219,6 +238,9 @@ export default async function sundialReplicaVisual(ft: FtGlobal): Promise<{ case
     await ft.getByTestId('sundial-open-todo-dialog').click();
     await ft.expectWeb(ft.locator('[role="dialog"]')).toBeVisible({ timeoutMs: 5_000 });
     await shoot(ft, '09-todo-dialog-open');
+    // e2e23-f1b: close before moving on (left-open surfaces survive remounts).
+    await ft.locator('[role="dialog"] [data-slot="dialog-close"]').last().click();
+    await ft.expectWeb(ft.locator('[role="dialog"]')).toHaveCount(0, { timeoutMs: 5_000 });
     await expectNoPageErrors(ft, 'sundial-visual:09-todo-dialog');
   }
 
@@ -249,6 +271,12 @@ export default async function sundialReplicaVisual(ft: FtGlobal): Promise<{ case
     const handle = dateDialog.locator('[data-slot="dialog-drag-handle"]');
     await ft.expectWeb(handle).toBeHidden();
     await shoot(ft, '12-detail-date-dialog-no-grip');
+    // Close the dialog before moving on: the old suite relied on per-test
+    // fresh pages; in the single-document session a left-open surface's
+    // overlay intermittently survives the hash-bounce remount and covers the
+    // next case's coordinate clicks (e2e23-f1b sundial-green1 evidence).
+    await dateDialog.locator('[data-slot="dialog-close"]').click();
+    await ft.expectWeb(dateDialog).toHaveCount(0, { timeoutMs: 5_000 });
     await expectNoPageErrors(ft, 'sundial-visual:12-no-grip');
   }
 
@@ -285,6 +313,10 @@ export default async function sundialReplicaVisual(ft: FtGlobal): Promise<{ case
     // expectation enshrined a static title that showed another task's name).
     await ft.expectWeb(ft.getByTestId('sundial-detail-title-text')).toContainText('给项目经理回电话', { timeoutMs: 5_000 });
     await shoot(ft, '15-workbench-task-detail');
+    // e2e23-f1b: close before moving on (left-open surfaces survive remounts
+    // and covered later workbench cases' coordinate clicks).
+    await ft.locator('[data-testid="sundial-task-detail-dialog"] [data-slot="dialog-close"]').click();
+    await ft.expectWeb(ft.getByTestId('sundial-task-detail-dialog')).toBeHidden({ timeoutMs: 5_000 });
     await expectNoPageErrors(ft, 'sundial-visual:15-task-title');
   }
 
@@ -369,6 +401,10 @@ export default async function sundialReplicaVisual(ft: FtGlobal): Promise<{ case
     // outer dialog survives the nested picker close
     await ft.expectWeb(ft.getByTestId('sundial-task-detail-dialog')).toBeVisible();
     await shoot(ft, '21-workbench-detail-pickers');
+    // e2e23-f1b: close the outer dialog before moving on (left-open surfaces
+    // survive remounts).
+    await ft.locator('[data-testid="sundial-task-detail-dialog"] [data-slot="dialog-close"]').click();
+    await ft.expectWeb(ft.getByTestId('sundial-task-detail-dialog')).toBeHidden({ timeoutMs: 5_000 });
     await expectNoPageErrors(ft, 'sundial-visual:21-nested-picker');
   }
 

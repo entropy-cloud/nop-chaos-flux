@@ -50,6 +50,7 @@ const pageRendererDefinition =     {
         asideMaxWidth: { key: 'asideMaxWidth', kind: 'prop', shape: { kind: 'unknown' } },
         asideSticky: { key: 'asideSticky', kind: 'prop', shape: { kind: 'boolean' } },
         modalContainer: { key: 'modalContainer', kind: 'prop', shape: { kind: 'unknown' } },
+        portalHostLayer: { key: 'portalHostLayer', kind: 'prop', shape: { kind: 'unknown' } },
         statusPath: { key: 'statusPath', kind: 'prop', shape: { kind: 'unknown' } },
         asideClassName: { key: 'asideClassName', kind: 'prop', shape: { kind: 'unknown' } },
         bodyClassName: { key: 'bodyClassName', kind: 'prop', shape: { kind: 'unknown' } },

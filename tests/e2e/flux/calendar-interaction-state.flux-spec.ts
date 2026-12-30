@@ -44,7 +44,6 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
 const EVENT = '[data-slot="calendar-event"]';
 const CELL = '[data-slot="calendar-cell"]';
-const CONFIRM = '.nop-calendar-confirm-dialog';
 const GHOST = '.nop-calendar-drag-ghost';
 const TYPE_SELECTOR = '.nop-calendar-type-selector';
 
@@ -195,11 +194,14 @@ async function caseDragMove(ft: FtGlobal, mode: 'real-ghost' | 'real-lean' | 'sy
     throw new Error('long-press window blown: drag-create armed instead of move');
   }
 
-  // two-stage confirm: dialog → confirm button
-  await ft.expectWeb(ft.locator(CONFIRM)).toBeVisible({ timeoutMs: 5_000 });
-  await ft.getByRole('button', { name: /确认|Confirm/ }).click();
-  await sleep(600);
-
+  // Commit semantics (assertion-drift fix, e2e23-p3): since 76843c279
+  // (audit 2026-12-05 C-D1/C-D2, design §12.1) the calendar defaults to
+  // commit-on-drop — `confirmOnDrop` defaults to false and the demo page
+  // does not set it, so a valid drop commits the move directly and the
+  // legacy two-stage confirm dialog never renders (old assertion
+  // `expectWeb(CONFIRM).toBeVisible` was written against the pre-C-D1
+  // default and is dead against the current contract; data comparison:
+  // drop → dialog never shown, source −1 / target +1 immediately).
   // V3 readings: the event left the source cell and appeared in the target.
   await ft.expectWeb(sourceCell.locator(EVENT)).toHaveCount(sourceCountBefore - 1, { timeoutMs: 5_000 });
   await ft.expectWeb(targetCell.locator(EVENT)).toHaveCount(targetCountBefore + 1, { timeoutMs: 5_000 });

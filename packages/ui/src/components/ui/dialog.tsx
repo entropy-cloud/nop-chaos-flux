@@ -14,6 +14,7 @@ import { createOverlayZIndex } from './overlay-z-index.js';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
 import { useSurfaceFocusWrap } from './use-surface-focus-wrap.js';
 import { usePortalContainer } from './theme-scope.js';
+import { useClosedPointerGuard } from './use-closed-pointer-guard.js';
 
 interface DialogContextValue {
   draggable: boolean;
@@ -99,36 +100,18 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
 }
 
 
-// A backdrop whose surface has closed (data-closed) must never intercept
-// pointer input: base-ui keeps the closed element mounted until transition
-// events arrive, and in render-throttled/frozen-timeline environments they
-// never do — leaving an invisible full-screen mask that blocks every later
-// interaction. Keep closed backdrops pointer-transparent (open backdrops
-// unchanged).
-function useClosedBackdropPointerGuard(slot: string) {
-  const ref = React.useRef<HTMLDivElement | null>(null);
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof MutationObserver === 'undefined') return undefined;
-    const apply = (): void => {
-      if (el.hasAttribute('data-closed')) {
-        el.style.pointerEvents = 'none';
-      } else if (el.hasAttribute('data-open')) {
-        el.style.pointerEvents = '';
-      }
-    };
-    apply();
-    const observer = new MutationObserver(apply);
-    observer.observe(el, { attributeFilter: ['data-closed', 'data-open'] });
-    return () => observer.disconnect();
-  }, [slot]);
-  return ref;
-}
-
+// A backdrop or popup whose surface has closed (data-closed) must never
+// intercept pointer input: base-ui keeps the closed element mounted until
+// transition events arrive, and in render-throttled/frozen-timeline
+// environments they never do — leaving an invisible mask/content band that
+// blocks every later interaction. Keep closed surfaces pointer-transparent
+// (open surfaces unchanged). Node-tracking: the popup/backdrop element
+// remounts on every open/close cycle, so the guard re-arms per node.
 function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
   const { containerElement } = React.useContext(DialogContext);
   const zIndex = useDialogOverlayZIndex();
   const isContained = containerElement != null;
+  const closedGuardRef = useClosedPointerGuard();
 
   return (
     <DialogPrimitive.Backdrop
@@ -145,7 +128,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
       // render-throttled environments the frozen timeline leaves the closed
       // dialog's full-screen mask mounted forever, blocking every later
       // pointer interaction. Skip the fade (settled visuals identical).
-      ref={useClosedBackdropPointerGuard('dialog-overlay')}
+      ref={closedGuardRef}
       style={{ animationDuration: '0s', ...(zIndex === undefined ? {} : { zIndex }) }}
       {...props}
     />
@@ -209,6 +192,13 @@ function DialogContent({
   // and the settled/frozen geometry is identical either way.
   const popupElementRef = React.useRef<HTMLDivElement | null>(null);
   const { handleSurfaceKeyDown, setSurfacePopup } = useSurfaceFocusWrap(popupElementRef);
+  // Same frozen-exit hazard as the backdrop guard above, one layer inward:
+  // base-ui keeps the closed popup content mounted until its exit transition
+  // resolves, and under render throttling that window stretches long enough
+  // for the invisible remnant to swallow trusted coordinate clicks aimed at
+  // the page underneath (e2e23-f1b: picker dialog footer band covering the
+  // tab bar right after confirm). Keep closed popup content pointer-transparent.
+  const closedContentGuardRef = useClosedPointerGuard();
   // Pin the animation transform vars in measured pixels: Chrome resolves
   // percentage translates in keyframes against a possibly stale border box
   // while the animation timeline is frozen (headless/render-throttled), which
@@ -249,8 +239,9 @@ function DialogContent({
       popupElementRef.current = node;
       setSurfacePopup(node);
       contentRef(node);
+      closedContentGuardRef(node);
     },
-    [contentRef, setSurfacePopup],
+    [contentRef, setSurfacePopup, closedContentGuardRef],
   );
   const dragContextValue = React.useMemo(
     () => ({

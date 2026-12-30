@@ -60,6 +60,14 @@ export interface PageSchema extends BaseSchema {
   /** Sticky aside (position: sticky; top: 0; max-height: 100vh; overflow-y: auto). */
   asideSticky?: boolean;
   modalContainer?: string;
+  /**
+   * Where the page's ThemeScope mounts its portal host. Default `scope`
+   * keeps the host in-page (inside the scope root). `document-body` hoists
+   * it to document.body — for pages rendered inside a scroll container,
+   * where fixed portal surfaces (dialogs/drawers/popovers) would otherwise
+   * be clipped to the scroller's visible band (e2e23-residual-clear P1).
+   */
+  portalHostLayer?: 'scope' | 'document-body';
   bodyClassName?: string;
   headerClassName?: string;
   footerClassName?: string;

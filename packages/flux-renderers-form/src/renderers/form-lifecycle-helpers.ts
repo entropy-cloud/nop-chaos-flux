@@ -76,6 +76,15 @@ export function createFormLifecycleScope(
   };
 }
 
+/**
+ * WI6 (design §2.6): resolve the enclosing surface lifecycle id through the
+ * `$surface` locals channel. Readers MUST go through the chain-aware
+ * `scope.get` (same channel as `use-render-fragment`): `$surface` is
+ * registered on the surface scope itself, and non-projected child scopes
+ * (e.g. form data scopes) do not prototype-chain it into their
+ * `readVisible()` view — a `readVisible().$surface` read silently returns
+ * `undefined` there and breaks `submitScope: 'surface'` hook resolution.
+ */
 export function resolveLifecycleWriteScope(parentScope: ScopeRef): ScopeRef {
   // WI6 (design §2.6): surface-shell detection reads the `$surface` locals
   // channel (the legacy flat `visible.dialogId/.drawerId` fields are gone).
@@ -91,6 +100,27 @@ export function resolveLifecycleWriteScope(parentScope: ScopeRef): ScopeRef {
   return looksLikeSurfaceShell && parentScope.parent && !parentLooksLikeSurfaceShell
     ? parentScope.parent
     : parentScope;
+}
+
+/**
+ * WI6 (design §2.6): resolve the enclosing surface lifecycle id through the
+ * `$surface` locals channel. Readers MUST go through the chain-aware
+ * `scope.get` (same channel as `use-render-fragment`): `$surface` is
+ * registered on the surface scope itself, and surface-descendant scopes
+ * composed in the full page runtime (form data scopes over projected
+ * overlays under crud/validation-owner wrappers) do not reliably
+ * prototype-chain it into their `readVisible()` view — a
+ * `readVisible().$surface` read silently returns `undefined` there and
+ * breaks `submitScope: 'surface'` hook resolution (closeOnSubmit
+ * auto-close, onSubmitSuccess/onSubmitError hooks) on replica pages.
+ * Unit contract: form-surface-lifecycle-id.test.ts; deterministic repro:
+ * tests/e2e/flux/crud-demo.flux-spec.ts case 3 (solo red runId p3 batch).
+ */
+export function readSurfaceLifecycleId(scope: ScopeRef): string | undefined {
+  const dialogId = scope.get('$surface.dialogId');
+  if (typeof dialogId === 'string') return dialogId;
+  const drawerId = scope.get('$surface.drawerId');
+  return typeof drawerId === 'string' ? drawerId : undefined;
 }
 
 export function reportFormInitActionError(

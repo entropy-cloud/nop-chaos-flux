@@ -6,6 +6,8 @@ import { computeCheckpointHashes, createRecorder, stableStringify } from './reco
 import { createSessionCache } from './session-cache.js';
 import { compareCheckpoint, envFrameStub, replaySession } from './replayer.js';
 import { createVideoRecorder, isMediaRecorderSupported } from './capture/video.js';
+import { createSessionBridge } from './session-bridge.js';
+import { CaptureError } from './capture/screenshot.js';
 import devSessionSchema from '../protocol/dev-session.schema.json';
 import methodsSchema from '../protocol/methods.schema.json';
 import type { DevSession } from './protocol/types.js';
@@ -180,5 +182,62 @@ describe('video recorder (M5)', () => {
       expect(recording.mode).toBe('keyframes');
       expect(recording.keyframes).toHaveLength(1);
     });
+  });
+});
+
+describe('live-runtime replay (M5 contract: replaySession without targetId)', () => {
+  function makeBridge() {
+    const store = createDebuggerStore({
+      enabled: true, sessionId: 's', maxEvents: 50, defaultOpen: false, defaultTab: 'overview',
+      position: { x: 0, y: 0 }, errorBufferKeepEarliest: 5, errorBufferKeepLatest: 5,
+    });
+    const dispatched: unknown[] = [];
+    let scopes: Record<string, Record<string, unknown>> = {};
+    const bridge = createSessionBridge({
+      sessionId: 's',
+      redaction: normalizeRedactionOptions(undefined),
+      store,
+      getCollector: () => null,
+      getRuntime: () => ({
+        dispatch: async (action: unknown) => {
+          dispatched.push(action);
+          const args = (action as { args?: { path?: string; value?: unknown } }).args;
+          if (args?.path) scopes = { ...scopes, root: { ...(scopes.root ?? {}), [args.path]: args.value } };
+          return {};
+        },
+      }),
+      getLatestScopes: () => scopes,
+    });
+    return { bridge, dispatched, setScopes: (next: typeof scopes) => { scopes = next; } };
+  }
+
+  it('replays a recorded session into the live runtime via explicit `live` target and reports steps', async () => {
+    const { bridge, dispatched } = makeBridge();
+    const recorder = makeRecorder();
+    recorder.start();
+    recorder.recordAction({ action: { action: 'setValue', args: { path: 'p', value: 1 } } as never, status: 'success', durationMs: 1 });
+    const session = recorder.stop();
+    const result = await bridge.replaySession(JSON.parse(JSON.stringify(session)), 'live');
+    expect(result.steps).toBe(1);
+    expect(result.divergences).toHaveLength(0);
+    expect(dispatched).toHaveLength(1);
+  });
+
+  it('throws replay-target-required when no live runtime is wired', async () => {
+    const store = createDebuggerStore({
+      enabled: true, sessionId: 's', maxEvents: 50, defaultOpen: false, defaultTab: 'overview',
+      position: { x: 0, y: 0 }, errorBufferKeepEarliest: 5, errorBufferKeepLatest: 5,
+    });
+    const bridge = createSessionBridge({
+      sessionId: 's',
+      redaction: normalizeRedactionOptions(undefined),
+      store,
+      getCollector: () => null,
+      getRuntime: () => undefined,
+    });
+    const session = makeRecorder().stop();
+    await expect(bridge.replaySession(JSON.parse(JSON.stringify(session)))).rejects.toMatchObject({ code: 'replay-target-required' });
+    await expect(bridge.replaySession(JSON.parse(JSON.stringify(session)), 'live')).rejects.toMatchObject({ code: 'replay-target-required' });
+    void CaptureError;
   });
 });

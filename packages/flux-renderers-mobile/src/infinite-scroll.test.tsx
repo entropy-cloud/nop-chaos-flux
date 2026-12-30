@@ -166,6 +166,53 @@ describe('InfiniteScrollRenderer', () => {
     await waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(2));
   });
 
+  it('keeps the in-flight guard set on the loading false→true ACK (e2e23-p3)', async () => {
+    // e2e23-p3 (mes-andon 20-vs-10): the guard used to release on EVERY
+    // loading transition — including the host's false→true ACK — so the
+    // observer recreated by the `loading` dep change fired its initial
+    // callback while the first request was still in flight and
+    // double-dispatched onLoadMore (sequential pages 1+2 both consumed at
+    // mount). Only the true→false completion edge (or an error clear) may
+    // release the guard.
+    const onLoadMore = vi.fn(async () => {
+      /* no-op */
+    });
+    const props = createMockRendererProps<InfiniteScrollSchema>({
+      schema: { type: 'infinite-scroll' },
+      props: { immediateCheck: false, hasMore: true, loading: false },
+      regions: { body: <div data-testid="body-content">Body</div> },
+      events: { onLoadMore: onLoadMore as never },
+    });
+    const view = render(<InfiniteScrollRenderer {...props} />);
+
+    MockIntersectionObserver.triggerLast(true);
+    await waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(1));
+
+    // Host ACKs the request (loading:true) — the observer is recreated by the
+    // dep change; the recreated instance reporting an intersection (the
+    // sentinel is still edge-visible mid-flight on replica pages) must be
+    // deduped by the in-flight guard: no second dispatch while the request is
+    // outstanding.
+    view.rerender(
+      <InfiniteScrollRenderer {...props} props={{ ...props.props, loading: true }} />,
+    );
+    // triggerAll — the stale pre-ACK observer instance still holds the
+    // loading:false closure (exactly the replica-page sequence: the old
+    // observer reports the sentinel boundary crossing while the guard was
+    // already wiped by the ACK transition), plus the recreated instance.
+    MockIntersectionObserver.triggerAll(true);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+
+    // Completion edge (true→false) releases the guard; a new intersection
+    // fires the next page.
+    view.rerender(
+      <InfiniteScrollRenderer {...props} props={{ ...props.props, loading: false }} />,
+    );
+    MockIntersectionObserver.triggerLast(true);
+    await waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(2));
+  });
+
   it('does not auto-fire onLoadMore while error=true; retry button resumes (OA-10)', () => {
     const { view, onLoadMore } = renderInfiniteScroll({
       immediateCheck: false,

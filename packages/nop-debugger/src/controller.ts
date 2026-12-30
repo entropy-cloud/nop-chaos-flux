@@ -179,6 +179,7 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
   let componentRegistry: ComponentHandleRegistry | undefined;
   let runtime: RendererRuntime | undefined;
   let snapshotCollector: ReturnType<typeof createForestSnapshotCollector> | undefined;
+  let snapshotCollectorRuntime: RendererRuntime | undefined; // same-runtime reuse keeps epochs
   let snapshotObserverDisposer: (() => void) | undefined;
   const provenanceIndex: ProvenanceIndex | undefined = enabled
     ? createProvenanceIndex({
@@ -211,6 +212,7 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
     store,
     getCollector: () => snapshotCollector ?? null,
     getRuntime: () => runtime,
+    getLatestScopes: () => snapshotCollector?.getLatest()?.scopes ?? null,
     getKernelPerf,
     getCdpChannel: () => cdpChannel.active(),
     ...(options.gateway?.diagnosticUpload
@@ -622,10 +624,8 @@ export function createNopDebugger(options: NopDebuggerOptions = {}): NopDebugger
       snapshotObserverDisposer?.();
       snapshotObserverDisposer = undefined;
       if (enabled && runtime?.registerStoreWriteObserver && runtime.getLiveScopeIds) {
-        snapshotCollector = createForestSnapshotCollector({
-          runtimeId: runtime.runtimeId,
-          pruneScopeIds: () => runtime?.getLiveScopeIds?.() ?? [],
-        });
+        // single-line rebuild guard: only a real runtime change discards the epoch ring
+        if (!snapshotCollector || snapshotCollectorRuntime !== runtime) { snapshotCollectorRuntime = runtime; snapshotCollector = createForestSnapshotCollector({ runtimeId: runtime.runtimeId, pruneScopeIds: () => runtime?.getLiveScopeIds?.() ?? [] }); }
         snapshotObserverDisposer = runtime.registerStoreWriteObserver({
           onWrite: (event) => {
             snapshotCollector!.observe(event);

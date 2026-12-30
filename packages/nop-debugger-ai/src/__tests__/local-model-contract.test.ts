@@ -106,7 +106,12 @@ describe('local-model probe ↔ production tool contract', () => {
     expect(result.error).toContain('invalid arguments');
   });
 
-  it('the full engine loop consumes a scripted probe turn offline (no network)', async () => {
+  // e2e23-p3: the commit contract (plan 773 AD-5 erratum) pins this test's
+  // budget at TEST_TIMEOUT_MS (NOP_AI_LOCAL_TIMEOUT_MS + 5s, default 65s) —
+  // the loop's first-run dynamic import of the whole flux-renderers-ai engine
+  // breaches vitest's 5s default under CI/machine load (verified: 4.8s in
+  // isolation on an idle box, >5s under load). Assertion strength unchanged.
+  it('the full engine loop consumes a scripted probe turn offline (no network)', { timeout: 65_000 }, async () => {
     const { toolset } = setup();
     const engine = (await import('@nop-chaos/flux-renderers-ai')).createMessageEngine({
       adapter: (await import('@nop-chaos/flux-renderers-ai')).createReactMessageAdapter(),
