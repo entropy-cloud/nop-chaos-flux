@@ -110,7 +110,10 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
         <button
           type="button"
           data-testid="recording-export"
-          disabled={!(sessionId ?? snapshot?.recording?.lastSealedRecordingSessionId)}
+          disabled={
+            !sessionId &&
+            !(gateway ? gateway.snapshot().recording.lastSealedRecordingSessionId : null)
+          }
           onClick={() => void run('export')}
         >
           export
