@@ -197,7 +197,7 @@ export interface NopDebuggerWindowConfig {
   position?: { x: number; y: number };
   dock?: DebuggerWindowDock;
   /** WI4: optional gateway endpoint; absent/undefined keeps every behavior local. */
-  gateway?: { url: string; rpcTimeoutMs?: number; diagnosticUpload?: boolean };
+  gateway?: { url: string; rpcTimeoutMs?: number; diagnosticUpload?: boolean; /** R2.1: ERP bearer token for fail-closed attach. */ token?: string };
 }
 
 export type {
@@ -391,7 +391,7 @@ export interface NopDebuggerOptions {
   redaction?: NopDebuggerRedactionOptions;
   errorBuffer?: NopErrorBufferOptions;
   /** WI4: gateway endpoint; when set, log mirror + intercept/upload channels are wired (default off). */
-  gateway?: { url: string; rpcTimeoutMs?: number; diagnosticUpload?: boolean };
+  gateway?: { url: string; rpcTimeoutMs?: number; diagnosticUpload?: boolean; /** R2.1: ERP bearer token for fail-closed attach. */ token?: string };
   /** Optional local private store for opaque share-evidence source references (never serialized). */
   shareSourceStore?: import('./share-evidence.js').ShareSourceStore;
 }
