@@ -197,7 +197,22 @@ export async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
     slot.abortHandlers.delete(page.targetId);
     options.capture.open = false;
 
+    console.error(`[R34GUARD] abortedByCrash=${abortedByCrash} slotCrashed=${slot.crashed} succeeded=${succeeded} armed=${armed}`);
     if (!abortedByCrash && !slot.crashed) {
+
+      await finalizeSpecDiagnostics({
+        ctx,
+        wt9,
+        succeeded,
+        armed,
+        screenshotMode: options.screenshotMode,
+        video: options.video,
+        diagnosticsRef: options.diagnosticsRef,
+        consoleBaseUrl: options.consoleBaseUrl,
+        runId: options.runId,
+        frameStrategy: options.frameStrategy,
+      });
+
       // R3.4（nop-entropy plan 2723）：per-request trace 关联条目回写（spec 侧 __fluxTraceEvidence）
       try {
         let rawEvidence: string | null = null;
@@ -230,26 +245,15 @@ export async function runSingleSpec(options: SingleSpecOptions): Promise<void> {
           ...(options.diagnosticsRef.current ?? {}),
           traceEvidence: evidence,
         };
-      } catch {
+        console.error(`[R34DBG] merged traceEvidence entries=${evidenceEntries.length}\n`);
+      } catch (r34err) {
+        console.error(`[R34DBG] merge failed: ${r34err instanceof Error ? r34err.message : String(r34err)}\n`);
         // R3.4：证据采集失败不阻塞 run
       }
       if (!succeeded && options.onShareEvidence) {
         const serialized = await collectSpecShare(page);
         if (serialized) options.onShareEvidence(serialized);
-      }
-      await finalizeSpecDiagnostics({
-        ctx,
-        wt9,
-        succeeded,
-        armed,
-        screenshotMode: options.screenshotMode,
-        video: options.video,
-        diagnosticsRef: options.diagnosticsRef,
-        consoleBaseUrl: options.consoleBaseUrl,
-        runId: options.runId,
-        frameStrategy: options.frameStrategy,
-      });
-    }
+      }    }
 
     disposeCapture?.();
     disposeSpecContext(ctx, ctxMap);
