@@ -44,7 +44,8 @@ export function RecordingTab(props: { gateway?: NopDebuggerGatewayApi }) {
       if (!id) return;
       _result = await gateway.recording.abort({ recordingSessionId: id, reason: 'client-abort' });
     } else {
-      const id = sessionId;
+      // R3.1（plan 2719）：stop 后会话 SEALED——export 使用最近的 SEALED 会话 id
+      const id = sessionId ?? snapshot?.recording?.lastSealedRecordingSessionId ?? null;
       if (!id) return;
       _result = await gateway.recording.export({ recordingSessionId: id });
     }

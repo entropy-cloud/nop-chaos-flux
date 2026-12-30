@@ -57,6 +57,8 @@ export interface RecordingAvailability {
 export interface NopDebuggerRecordingState {
   availability: RecordingAvailability;
   recordingSessionId: string | null;
+  /** R3.1（plan 2719）：最近一个 SEALED 会话（stop 后仍可 export）。 */
+  lastSealedRecordingSessionId: string | null;
 }
 
 export interface NopDebuggerGatewaySnapshot {
@@ -324,6 +326,8 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
   }
 
   let recordingSessionIdRef: string | null = null;
+  // R3.1（plan 2719）：最近一个 SEALED 会话（stop 后仍可 export）
+  let lastSealedRecordingSessionIdRef: string | null = null;
   const pendingSessionEntries: Array<Record<string, unknown>> = [];
   let frontendSeq = 0;
   let sessionUploadTimer: ReturnType<typeof setTimeout> | null = null;
@@ -404,7 +408,15 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
       )) as T;
       const sessionId = opts?.onStartSessionId?.(result) ?? null;
       if (sessionId) recordingSessionIdRef = sessionId;
-      if (method === 'record.stop' || method === 'record.abort') {
+      if (method === 'record.stop') {
+        // R3.1（plan 2719）：stop 后会话 SEALED 仍可 export（stop→SEALED→export→EXPORTED
+        // 是既定流程）——lastSealedRecordingSessionIdRef 供面板 export 使用；活跃 ref 与
+        // pending 仍按 R2.1/R2.2 契约清空。
+        lastSealedRecordingSessionIdRef = recordingSessionIdRef;
+        recordingSessionIdRef = null;
+        pendingSessionEntries.length = 0;
+      }
+      if (method === 'record.abort') {
         recordingSessionIdRef = null;
         pendingSessionEntries.length = 0;
         if (sessionUploadTimer) {
@@ -438,6 +450,7 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
         recording: {
           availability: recordingAvailability(),
           recordingSessionId: recordingSessionIdRef,
+          lastSealedRecordingSessionId: lastSealedRecordingSessionIdRef,
         },
         frames: [...frames],
         degraded: [...degraded],
