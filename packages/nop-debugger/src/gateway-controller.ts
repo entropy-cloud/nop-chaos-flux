@@ -396,7 +396,12 @@ export function wireGatewayController(args: WireGatewayArgs): NopDebuggerGateway
       return { available: false, reason: availability.reason ?? 'not-connected', detail: availability.detail };
     }
     try {
-      const result = (await client.rpc(method as Parameters<typeof client.rpc>[0], params as Record<string, unknown>)) as T;
+      // R3.1（plan 2719）：M0 服务端 schema 要求 record.* 携带 params 对象——
+      // encodeRequest 对 undefined params 会整体省略该键导致 'missing params object'。
+      const result = (await client.rpc(
+        method as Parameters<typeof client.rpc>[0],
+        (params ?? {}) as Record<string, unknown>,
+      )) as T;
       const sessionId = opts?.onStartSessionId?.(result) ?? null;
       if (sessionId) recordingSessionIdRef = sessionId;
       if (method === 'record.stop' || method === 'record.abort') {
