@@ -209,6 +209,23 @@
                         "showAvatar": false
                       },
                       {
+                        "type": "ai-bubble",
+                        "testid": "dsh-msg-user-3",
+                        "className": "dsh-bubble-user",
+                        "message": "${dshMsgUser3}",
+                        "placement": "end",
+                        "shape": "rounded"
+                      },
+                      {
+                        "type": "ai-bubble",
+                        "testid": "dsh-msg-assistant-3",
+                        "className": "dsh-bubble-assistant dsh-bubble-rich",
+                        "message": "${dshMsgAssistant3}",
+                        "placement": "start",
+                        "shape": "corner",
+                        "showAvatar": false
+                      },
+                      {
                         "type": "collapse",
                         "testid": "dsh-reasoning",
                         "className": "dsh-reasoning",

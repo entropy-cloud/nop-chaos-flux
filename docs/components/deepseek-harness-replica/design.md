@@ -146,6 +146,11 @@ Harness 前端位于 `packages/client/ui-*`（React 19 + CSS Modules + design to
 - **ContextMeter**：trigger 环为 `html` 渲染器内联 SVG donut（`stroke-dasharray` 由 `${dshContextUsed}` 驱动，周长 40.84），替代原 conic-gradient 硬编码；点击弹 264px 浮层（绝对定位于 composer 卡上方偏右，menu 浮面底 + shadow + radius-lg）：标题行「上下文已用 + toned 百分比 + `~used / window` 右对齐」→ 4px 三段条（system/tools/messages 段宽 = breakdown/window 表达式计算，余量灰 track）→ 3 行 8×8 色块图例（系统提示词/工具定义/对话消息 + `~tokens`）。数据 `dshContextBreakdown` 与 62% 自洽（18.4k + 21k + 39.96k = 79.36k / 128k）。
 - **GoalBar**（`dsh-goal-bar`）：composer 胶囊卡上方 36px 条卡，`visible: dshGoal && phase !== 'complete'`；goal icon 14px + 阶段 label（active→进行中的目标 / paused→已暂停的目标 / blocked→受阻的目标，其余→待继续的目标）+ objective 截断 ellipsis + 三个 28×28 圆形图标钮（edit→同条内联输入条 save/cancel 写回 objective；clear→phase complete 整条卸载；pause⇄resume 切 phase）。`/goal 创建目标` 入 `dsh-command-menu`，onSelect 分支：回显 kind `goal-command` 气泡（右对齐 + `/goal` command-chip 前缀，经 `dshEchoMessages` loop）并置 `dshGoal`；其余命令保持 toast 分支。
 
+## 4b. M2-WI2 落地要素（富内容嵌入显示）
+
+- **第三轮对话 fixture**（`dsh-msg-user-3`/`dsh-msg-assistant-3`，testid `dsh-msg-user-3`/`dsh-msg-assistant-3`，className 追加 `dsh-bubble-rich`）：一条助手消息依次呈现五种嵌入形态 —— GFM 对照表（6 行×3 列）、行内公式 `$O(n \log n)$`、块级公式 `$$\mathrm{accuracy}=…$$`、```mermaid flowchart（flux 管线 6 节点，中文 label）、带 `dsh-inline-svg` 的多行内联 SVG（品牌色 rect+text+path，role=img）、`dsh-html-callout`受控 HTML 卡片。渲染全部走`ai-bubble` 共享 markdown 管线（`flux-renderers-ai`）：mermaid 经 `MermaidBlock` 懒加载真实渲染（`deterministicIds`供像素基线）；SVG 经`sanitizeHtml allowSvg`安全子集；详见`docs/components/flux-renderers-ai/design.md`§10.4 2026-12-30 重新决策段与`docs/architecture/security-design-requirements.md` R8。
+- **验收**：`tests/e2e/flux/deepseek-rich-content-visual.flux-spec.ts`（像素基线 ×2 tag，`--visual compare` pass/fail，基线提交于 `tests/e2e/__snapshots__/visual/deepseek-rich-content-visual/`）+ `deepseek-harness-visual.flux-spec.ts` ⑨ 区程序化断言（table/katex/mermaid svg/inline-svg/callout）+ 页面级 jsdom 单测（`deepseek-harness-console-rich-content.test.tsx`，DOMPurify 在 happy-dom 会破坏含 svg 源故用 jsdom）。
+
 ## 5. 非目标
 
 - 不接入真实 LLM provider；不实现 Lexical 富编辑器（用 `ai-sender` 既有输入能力 + 命令 chip mock）。

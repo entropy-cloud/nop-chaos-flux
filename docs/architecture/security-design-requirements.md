@@ -97,6 +97,7 @@ This section adjudicates the existing optional compile-time UI pruning plugin ag
 
 - HTML rendering defaults to sanitize-on: `html` uses DOMPurify, and markdown `allowHtml` defaults to off.
 - When raw HTML is rendered through `rehype-raw` (content markdown with `allowHtml`, AI bubble markdown), the DOMPurify string pass is followed by `rehypeStripUnsafeHtml` on the re-parsed tree, because the string sanitizer and `rehype-raw` use different parsers. The tree pass removes executable elements, `on*` properties, `srcdoc`, and URL properties that fail `isSafeNavigationUrl`.
+- Inline SVG (M2-WI2, 2026-12-30 user ruling) is a safe-subset allowance, not a blanket one: `sanitizeHtml` gains `allowSvg` (DOMPurify `svg` + `svgFilters` profiles; script/`on*`/unsafe URIs inside svg stay stripped; `foreignObject` is already removed by the string pass in the current DOMPurify version) and `allowSvgStyleTag` + `forbidTags` for the trusted mermaid-output injection path only. `rehypeStripUnsafeHtml` keeps `foreignObject`/`use`/SMIL animation/`math` in its strip set — only the bare `svg` tag was unblocked — so a parser-differential reconstitution can never smuggle them into the final tree. The markdown source path never sets `allowSvgStyleTag` (untrusted `<style>` would restyle the page). The boundary is pinned by `flux-renderers-content/src/sanitize.test.ts` (allowSvg suite) and `flux-renderers-ai/.../markdown-rich-embed.test.tsx`.
 
 ## R9. Print iframes
 

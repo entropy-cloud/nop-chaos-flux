@@ -217,6 +217,60 @@ export function computeCodeRegionMask(text: string): Uint8Array {
   return masked;
 }
 
+// M2-WI2 fence-verbatim fix: sentinel used to lift code regions out of the
+// sanitize round-trip. Plain ASCII survives any DOM parse/serialize unchanged.
+const PRESERVE_SENTINEL_PREFIX = '@@FLUXCODEPRSV';
+
+/**
+ * Run `transform` (the string-level sanitize gate) over `text` while keeping
+ * code regions byte-identical.
+ *
+ * Why: DOMPurify must round-trip the whole markdown SOURCE through an HTML
+ * parse/serialize, and browsers entity-escape `&`/`<`/`>` in text nodes.
+ * CommonMark never decodes character references inside code fences/spans, so
+ * a fence containing `-->` or `a && b` would render (and reach mermaid's
+ * parser) as `--&gt;` — the M2-WI2 mermaid lexical failure and a latent
+ * escape artifact for every code fence. Security is unaffected: code regions
+ * render as React text nodes, never markup, so lifting them out of the
+ * string-level gate cannot smuggle live HTML (the post-parse
+ * `rehypeStripUnsafeHtml` pass still guards the parsed tree).
+ */
+export function withCodeRegionsPreserved(text: string, transform: (masked: string) => string): string {
+  const mask = computeCodeRegionMask(text);
+  const regions: string[] = [];
+  // Per-call random nonce: a literal sentinel-looking sequence authored in
+  // prose cannot collide with this invocation's markers (forgery would need
+  // to predict the nonce), so restore can never splice a region into a
+  // markup position. The nonce never survives the function — restore runs
+  // before any rendering sees the string.
+  const nonce = Math.random().toString(36).slice(2, 10);
+  let masked = '';
+  let i = 0;
+  while (i < text.length) {
+    if (!mask[i]) {
+      masked += text[i];
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < text.length && mask[j]) j++;
+    regions.push(text.slice(i, j));
+    masked += `${PRESERVE_SENTINEL_PREFIX}-${nonce}-${regions.length - 1}@@`;
+    i = j;
+  }
+  const transformed = transform(masked);
+  if (!regions.length) return transformed;
+  return transformed.replace(
+    new RegExp(`${PRESERVE_SENTINEL_PREFIX}-${nonce}-(\\d+)@@`, 'g'),
+    (match, index) => {
+      const region = regions[Number(index)];
+      // A vanished sentinel means the gate stripped the marker (fails soft to
+      // the gate's own output, same as pre-fix behavior for that region).
+      return region ?? match;
+    },
+  );
+}
+
 /**
  * Mask (set to 1) the character indices that code contexts occupy: fenced
  * code blocks (``` / ~~~, whole region from opening fence through closing

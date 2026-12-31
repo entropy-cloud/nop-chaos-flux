@@ -770,6 +770,26 @@
     text-align: center;
   }
 
+  /* M2-WI2: mermaid diagram block — layout only. The library's own scoped
+   <style> (kept through sanitize via allowSvgStyleTag) carries the diagram
+   theme; this scope just fits the SVG into the bubble with a horizontal
+   scroll guard, matching the .katex-display overflow treatment. */
+  [data-slot='ai-bubble-mermaid'] {
+    margin: 0.75em 0;
+    overflow-x: auto;
+    line-height: 0;
+  }
+
+  [data-slot='ai-bubble-mermaid'][data-state='loading'] {
+    min-height: 48px;
+  }
+
+  [data-slot='ai-bubble-mermaid'] svg {
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+
   /* D6 (G6): lowlight code tokens under the markdown scope. Same semantic
    palette as the AI-15 tool-call tokens (.tok-key/.tok-str/.tok-num/.tok-bool,
    theme-controlled); key/num reuse the D2 --ai-md-primary var (auto dark

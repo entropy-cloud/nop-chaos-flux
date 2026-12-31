@@ -423,6 +423,32 @@
     line-height: 24px;
   }
 
+  /* M2-WI2 rich-content message (dsh-bubble-rich): page-scoped fit for the
+   five embed forms. The renderer's own markdown scope carries table/katex
+   typography; these rules only adapt them to the dsh column and style the
+   two fixture-owned classes (.dsh-inline-svg / .dsh-html-callout). */
+  .dsh-bubble-rich [data-slot='ai-bubble-markdown'] table {
+    font-size: 12.5px;
+    background: var(--dsh-repl-panel);
+  }
+
+  .dsh-bubble-rich [data-slot='ai-bubble-mermaid'] {
+    padding: 8px 12px;
+    background: var(--dsh-repl-panel);
+    border-radius: 8px;
+  }
+
+  .dsh-inline-svg {
+    display: block;
+    margin: 8px 0;
+  }
+
+  .dsh-html-callout {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--dsh-repl-gray-900);
+  }
+
   /* C-5: attachment file card — 240x64 single card in the composer strip. */
   .dsh-attachments [data-slot='ai-attachments-item'] {
     width: 240px;

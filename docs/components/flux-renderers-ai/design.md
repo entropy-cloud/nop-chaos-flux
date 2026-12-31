@@ -97,7 +97,7 @@
 
 ### 5.2 与现有 renderer 的协作
 
-- `ai-bubble` 渲染 markdown 内容时**复用** `flux-renderers-content/markdown` 的 sanitize 工具（导出为纯函数 `sanitizeHtml`），避免重复实现 XSS 防护。
+- `ai-bubble` 渲染 markdown 内容时**复用** `flux-renderers-content/markdown` 的 sanitize 工具（导出为纯函数 `sanitizeHtml`），避免重复实现 XSS 防护。M2-WI2（2026-12-30）起 ai-bubble 源路径传 `{ allowSvg: true }`（静态 SVG 安全子集，安全契约见 `docs/architecture/security-design-requirements.md` R8；`foreignObject`/`use`/SMIL/`math` 仍由 hast 层剥离）；mermaid 输出注入路径见 §10.4 重新决策段。
 - `ai-chat` 的 header / footer slot 可包含任意 flux renderer（button、cards、statistics 等），通过 `regions.header.render()` 渲染。
 - 工具栏按钮（发送、停止、清空、附件）全部用 `@nop-chaos/ui` 的 `Button` / `IconButton`，不写 raw HTML。
 
@@ -395,7 +395,7 @@ P2 增强：默认注册 `*` 通用 fallback；包内**不**提供任何专用�
 
 fence 识别口径：截断扫描器与掩码扫描器统一认 CommonMark 的 ≤3 空格缩进 fence（`^ {0,3}`），截断下标把缩进计入 fence 起点。
 
-**不引入 mermaid / shiki**：体积过大（mermaid ~120KB / shiki ~50KB gzip），与 flux 纯前端渲染定位不符；如需，host 经 region 注入。详见 `improvement-analysis.md` §3.2、§6。
+**mermaid（~~不引入~~ → 2026-12-30 重新决策：内置懒加载）· shiki 维持不引入**：原裁决以体积为由两者都不引入（mermaid ~120KB / shiki ~50KB gzip），host 需要时经 region 注入。**mermaid 2026-12-30 用户裁决（M2-WI2，plan `deepseek-harness-replica-m2-wi2-rich-content-plan`）**：mermaid 图表为产品级 AI chat 实际应用必须能力（架构图/流程图/时序图为 agent 产出高频形态），旧体积异议由**懒加载消解**——`mermaid@^11` 为硬 peer dep（KaTeX 先例），但仅在首个 ` ```mermaid ` 围栏出现时经 single-flight 动态 import 拉取 chunk，常规路径零成本。**新裁定结论**：`ai-bubble/renderers/mermaid.tsx` 的 `MermaidBlock` 承载——`initialize({ startOnLoad: false, securityLevel: 'strict', deterministicIds: true })` 一次（strict 关 htmlLabels/click 回调；deterministicIds 保证 e2e 像素基线稳定）；`render(<内容 FNV-1a id>, source)` → svg 字符串 → `sanitizeHtml(svg, { allowSvg: true, allowSvgStyleTag: true, forbidTags: ['foreignObject','use','animate','set','animateMotion','animateTransform','handler'] })` → 注入 `[data-slot="ai-bubble-mermaid"]`（mermaid 输出路径绕过 hast 层，故 forbidTags 显式同禁走私向量；`allowSvgStyleTag` 为 mermaid scoped 图表 CSS 的唯一放行口，markdown 源路径仍禁 `<style>`）；加载/渲染失败整体回退普通代码块（CodeBlock，language-mermaid chip + copy）。流式安全免费获得：`safeMarkdownSlice` 将未闭合围栏整块缓冲到闭合，`render` 只见完整图源。shiki 仍不引入（代码高亮由 lowlight 承载，见 D6）。历史分析见 `improvement-analysis.md` §3.2、§6。
 
 ### 10.5 响应式 connector 切换
 
@@ -778,7 +778,7 @@ v1→v2 变更摘要（§4）、第 1 轮 fresh-session 复审记录（§5）、
 
 **组件级细节增强**（时间戳 / 流式光标 / 代码块复制 / 工具状态颜色 / 拖放附件 / 消息编辑 / LaTeX 评估 / a11y `aria-live` / 虚拟滚动等）见 `improvement-analysis.md` §3-§7。Phase 路线与改进项 ID 映射见 `implementation.md` §2。
 
-**已明确不引入**：mermaid / shiki / Babel standalone / MCP SDK 包内依赖 / LLM 提供商 SDK（理由见 `improvement-analysis.md` §6）。
+**已明确不引入**：~~mermaid~~（2026-12-30 重新决策为内置懒加载，见 §10.4 重新决策段）/ shiki / Babel standalone / MCP SDK 包内依赖 / LLM 提供商 SDK（理由见 `improvement-analysis.md` §6）。
 
 ## V12b 行为契约补记（plan 485）
 

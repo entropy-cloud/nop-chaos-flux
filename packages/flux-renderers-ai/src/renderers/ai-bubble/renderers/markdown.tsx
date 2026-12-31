@@ -11,9 +11,10 @@ import { Button, cn } from '@nop-chaos/ui';
 import { t } from '@nop-chaos/flux-i18n';
 import type { Components } from 'react-markdown';
 import type { BubbleContentRendererProps } from '../types.js';
-import { safeMarkdownSlice } from '../markdown-buffer.js';
+import { safeMarkdownSlice, withCodeRegionsPreserved } from '../markdown-buffer.js';
 import { preprocessMathDelimiters } from '../math-delimiter-preprocess.js';
 import { scheduleCoalescedFlush } from '../flush-scheduler.js';
+import { MermaidBlock } from './mermaid.js';
 import { clipboardAdapter, useCopiedFlag } from '../../clipboard.js';
 import { extractTextContent } from '../../message-text.js';
 
@@ -41,6 +42,11 @@ import { extractTextContent } from '../../message-text.js';
  *   dollars (`$5` → literal, no `.katex`) and maps paired `\(...\)` /
  *   `\[...\]` delimiters to `$`/`$$` so mainstream LLM formula forms render
  *   as math (design.md §10.4 delimiter semantic table).
+ * - M2-WI2 (2026-12-30): sanitize runs with `allowSvg` (static-SVG subset,
+ *   design.md §10.4 re-adjudication; foreignObject/use/SMIL stay stripped by
+ *   the hast pass) and `language-mermaid` fences render as diagrams via the
+ *   lazy-loaded `MermaidBlock` (`./mermaid.tsx`), falling back to the code
+ *   block on any load/render failure.
  */
 // Streaming publish cadence (M2-WI3, design.md §5): the full slice →
 // sanitize → mdast/hast → highlight pipeline runs per publish, so publishes
@@ -91,7 +97,13 @@ export function MarkdownContentRenderer({ message, content, streaming: streaming
   if (source.length === 0) return null;
 
   // Security gate: sanitize first, then let rehype-raw render the safe subset.
-  const safe = sanitizeHtml(source);
+  // M2-WI2: `allowSvg` opens the static-SVG subset (svg profile); the hast
+  // strip pass still removes foreignObject/use/SMIL after rehype-raw, and the
+  // `<style>` forbid stays on for the markdown source path. Code regions are
+  // lifted out of the string-level round-trip so fence content stays
+  // byte-identical (browser serialization would entity-escape `>`/`&`, which
+  // CommonMark code never decodes back — the mermaid `-->` lexical failure).
+  const safe = withCodeRegionsPreserved(source, (masked) => sanitizeHtml(masked, { allowSvg: true }));
   return (
     <div data-slot="ai-bubble-markdown" className="max-w-none break-words">
       <ReactMarkdown
@@ -107,6 +119,11 @@ export function MarkdownContentRenderer({ message, content, streaming: streaming
 
 const markdownComponentOverrides: Components = {
   pre({ children, ...rest }) {
+    // M2-WI2: a mermaid fence renders as a diagram block (MermaidBlock) —
+    // skip the <pre> wrapper so the diagram is not nested in code typography.
+    if (isMermaidCodeChild(children)) {
+      return <>{children}</>;
+    }
     return (
       <pre data-slot="ai-bubble-pre" {...rest}>
         {children}
@@ -114,6 +131,21 @@ const markdownComponentOverrides: Components = {
     );
   },
   code({ className, children, ...rest }) {
+    // M2-WI2: `language-mermaid` fences render as sanitized diagrams via the
+    // lazy-loaded mermaid chunk; failure falls back to the regular code block.
+    const fenceLang = typeof className === 'string' ? /language-([\w-]+)/.exec(className)?.[1] : undefined;
+    if (fenceLang === 'mermaid') {
+      return (
+        <MermaidBlock
+          source={extractElementText(children)}
+          fallback={
+            <CodeBlock className={className} {...rest}>
+              {children}
+            </CodeBlock>
+          }
+        />
+      );
+    }
     // `react-markdown` v10 signals fenced code blocks with a `language-*` class
     // on the <code> element; inline code has no such class.
     const isFenced = typeof className === 'string' && className.includes('language-');
@@ -131,6 +163,13 @@ const markdownComponentOverrides: Components = {
     );
   },
 };
+
+function isMermaidCodeChild(children: React.ReactNode): boolean {
+  const child = Array.isArray(children) ? children[0] : children;
+  if (child === null || typeof child !== 'object' || !('props' in child)) return false;
+  const className = (child as React.ReactElement<{ className?: unknown }>).props?.className;
+  return typeof className === 'string' && className.includes('language-mermaid');
+}
 
 // ---------------------------------------------------------------------------
 // D6 (G6): fenced-code syntax highlighting via lowlight.

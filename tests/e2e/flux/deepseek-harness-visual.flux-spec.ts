@@ -14,9 +14,10 @@ import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
  * across microtasks — first action sync, rest later. Every post-click
  * assertion polls with a deadline; no immediate asserts after a trigger.
  *
- * Region order matters: static regions ①–⑧ run on the pristine page, then
- * interactive regions ⑨–⑫ drive the page state machine (send/stop/continue,
- * approval, question, toast) in restore-safe sequence.
+ * Region order matters: static regions ①–⑨ run on the pristine page (⑨ is
+ * the M2-WI2 rich-content message: table / latex / mermaid / inline-svg /
+ * html embeds), then interactive regions ⑩–⑬ drive the page state machine
+ * (send/stop/continue, approval, question, toast) in restore-safe sequence.
  */
 
 const PAGE = '/#/complex-pages/deepseek-harness-console';
@@ -350,14 +351,56 @@ export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{
     await expectNoPageErrors(ft, 'dsh-visual:08-composer-idle');
   }
 
-  // ── ⑨ composer running (Stop) + recoverable (Continue) ──
+  // ── ⑨ rich-content message (M2-WI2: table / latex / mermaid / svg / html) ──
+  {
+    await pollVisible(ft, '[data-testid="dsh-msg-user-3"]');
+    const rich = '[data-testid="dsh-msg-assistant-3"]';
+    await pollVisible(ft, rich);
+    await waitForText(ft, rich, '富内容渲染对照');
+    // GFM table: header + 5 body rows
+    const tableRows = Number(await ft.evaluate(`document.querySelectorAll('${rich} table tr').length`));
+    if (tableRows !== 6) throw new Error(`rich table rows: expected 6, got ${tableRows}`);
+    // LaTeX: inline + block formulas
+    const katexCount = Number(await ft.evaluate(`document.querySelectorAll('${rich} .katex').length`));
+    const katexDisplay = Number(await ft.evaluate(`document.querySelectorAll('${rich} .katex-display').length`));
+    if (katexCount < 2 || katexDisplay < 1) {
+      throw new Error(`katex render: inline=${katexCount} display=${katexDisplay}`);
+    }
+    // mermaid renders through the lazy chunk — poll until the svg lands
+    const mermaidDeadline = Date.now() + 30_000;
+    let mermaidSvg = 0;
+    while (Date.now() < mermaidDeadline) {
+      mermaidSvg = Number(
+        await ft.evaluate(`document.querySelectorAll('${rich} [data-slot="ai-bubble-mermaid"] svg').length`),
+      );
+      if (mermaidSvg >= 1) break;
+      await sleep(300);
+    }
+    if (mermaidSvg < 1) throw new Error('mermaid diagram svg never rendered');
+    const inlineSvg = await ft.evaluate(`!!document.querySelector('${rich} svg.dsh-inline-svg')`);
+    if (inlineSvg !== true) throw new Error('inline svg missing');
+    const callout = await ft.evaluate(`!!document.querySelector('${rich} .dsh-html-callout')`);
+    if (callout !== true) throw new Error('html callout missing');
+    const calloutBorder = String(
+      await ft.evaluate(`getComputedStyle(document.querySelector('${rich} .dsh-html-callout')).borderTopWidth`),
+    );
+    if (calloutBorder !== '1px') throw new Error(`callout border expected 1px, got "${calloutBorder}"`);
+    // two diagnostic framings: table+latex head, mermaid+svg+html tail
+    await scrollRegionIntoView(ft, rich, 'start');
+    await shoot(ft, '09-rich-content-table-latex');
+    await scrollRegionIntoView(ft, `${rich} [data-slot="ai-bubble-mermaid"]`, 'center');
+    await shoot(ft, '10-rich-content-mermaid-svg-html');
+    await expectNoPageErrors(ft, 'dsh-visual:09-rich-content');
+  }
+
+  // ── ⑩ composer running (Stop) + recoverable (Continue) ──
   {
     await ft.locator('[data-testid="dsh-composer"] [data-slot="ai-sender-input"] textarea').fill('跑一次构建');
     await clickScrolled(ft, '[data-testid="dsh-composer"] [data-slot="ai-sender-submit"]');
     // async action chain: runState flips across microtasks → poll
     await pollVisible(ft, '[data-testid="dsh-btn-steer"]');
     await pollVisible(ft, '[data-testid="dsh-composer"] [data-slot="ai-sender-cancel"]');
-    await shoot(ft, '09a-composer-running-stop');
+    await shoot(ft, '10a-composer-running-stop');
 
     await clickScrolled(ft, '[data-testid="dsh-composer"] [data-slot="ai-sender-cancel"]');
     await pollVisible(ft, '[data-testid="dsh-btn-continue"]');
@@ -371,15 +414,15 @@ export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{
       await ft.evaluate(`document.querySelectorAll('[data-testid="dsh-echo-interrupted"]').length`),
     );
     if (interruptedCount < 1) throw new Error(`interrupted echo row missing after Stop (${interruptedCount})`);
-    await shoot(ft, '09b-composer-recoverable-continue');
+    await shoot(ft, '10b-composer-recoverable-continue');
 
     await clickScrolled(ft, '[data-testid="dsh-btn-continue"]');
     await waitForText(ft, '[data-testid="dsh-toast-container"]', '已恢复可发送');
     await pollHidden(ft, '[data-testid="dsh-btn-continue"]');
-    await expectNoPageErrors(ft, 'dsh-visual:09-running-recoverable');
+    await expectNoPageErrors(ft, 'dsh-visual:10-running-recoverable');
   }
 
-  // ── ⑩ approval takeover ──
+  // ── ⑪ approval takeover ──
   {
     await clickScrolled(ft, '[data-testid="dsh-trigger-approval"]');
     await pollVisible(ft, '[data-testid="dsh-takeover-approval"]');
@@ -399,7 +442,7 @@ export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{
     if (approveCount !== 1 || rejectCount !== 1) {
       throw new Error(`approval footer buttons: approve=${approveCount} reject=${rejectCount}`);
     }
-    await shoot(ft, '10-approval-takeover');
+    await shoot(ft, '11-approval-takeover');
 
     await clickScrolled(ft, '[data-testid="dsh-hitl-approval-card"] [data-slot="ai-tool-call-approve"]');
     // async chain → answered phase with aria-busy, then 2s countdown restores composer
@@ -410,10 +453,10 @@ export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{
     if (busy !== 'true') throw new Error(`answered busy flag: "${busy}"`);
     await pollVisible(ft, '[data-testid="dsh-composer-area"]', 10_000);
     await pollHidden(ft, '[data-testid="dsh-takeover-approval"]');
-    await expectNoPageErrors(ft, 'dsh-visual:10-approval');
+    await expectNoPageErrors(ft, 'dsh-visual:11-approval');
   }
 
-  // ── ⑪ question takeover ──
+  // ── ⑫ question takeover ──
   {
     await clickScrolled(ft, '[data-testid="dsh-trigger-question"]');
     await pollVisible(ft, '[data-testid="dsh-takeover-question"]');
@@ -425,7 +468,7 @@ export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{
       `document.querySelector('[data-testid="dsh-btn-question-reply"]')?.disabled ?? true`,
     );
     if (disabledBefore !== true) throw new Error('question reply should start disabled');
-    await shoot(ft, '11-question-takeover');
+    await shoot(ft, '12-question-takeover');
 
     await ft.evaluate(
       `document.querySelector('[data-testid="dsh-question-options"]')?.scrollIntoView({ block: 'center' })`,
@@ -450,17 +493,17 @@ export default async function deepseekHarnessVisualSpec(ft: FtGlobal): Promise<{
     await pollVisible(ft, '[data-testid="dsh-takeover-answered"]');
     await pollVisible(ft, '[data-testid="dsh-composer-area"]', 10_000);
     await pollHidden(ft, '[data-testid="dsh-takeover-question"]');
-    await expectNoPageErrors(ft, 'dsh-visual:11-question');
+    await expectNoPageErrors(ft, 'dsh-visual:12-question');
   }
 
-  // ── ⑫ toast error surface ──
+  // ── ⑬ toast error surface ──
   {
     await clickScrolled(ft, '[data-testid="dsh-trigger-toast"]');
     await waitForText(ft, '[data-testid="dsh-toast-container"]', 'promptError');
     await waitForText(ft, '[data-testid="dsh-toast-container"]', 'mock ECONNRESET');
-    await shoot(ft, '12-toast-error');
-    await expectNoPageErrors(ft, 'dsh-visual:12-toast');
+    await shoot(ft, '13-toast-error');
+    await expectNoPageErrors(ft, 'dsh-visual:13-toast');
   }
 
-  return { cases: 12 };
+  return { cases: 13 };
 }

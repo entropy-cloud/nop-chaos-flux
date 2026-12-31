@@ -62,6 +62,7 @@ describe('deepseek-harness-console replica', () => {
     expect(screen.getByTestId('dsh-msg-user-2').textContent).toMatch(/reasoning 折叠行/);
     expect(screen.getByTestId('dsh-msg-assistant-1').textContent).toMatch(/左栏会话列表/);
     expect(screen.getByTestId('dsh-msg-assistant-2').textContent).toMatch(/ReasoningRow/);
+    expect(screen.getByTestId('dsh-msg-user-3').textContent).toMatch(/富内容简报/);
     expect(screen.getByTestId('dsh-composer')).toBeTruthy();
   });
 

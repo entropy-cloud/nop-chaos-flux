@@ -10,7 +10,28 @@ export interface SanitizeOptions {
    * Defaults to `true` (sanitize on).
    */
   sanitize?: boolean;
+  /**
+   * M2-WI2: additionally allow the static SVG subset via DOMPurify's svg +
+   * svgFilters profiles. Default `false` keeps the html-only profile so the
+   * four existing consumers keep today's behavior. Script tags, `on*`
+   * handlers and unsafe URIs inside svg stay stripped regardless.
+   */
+  allowSvg?: boolean;
+  /**
+   * Only meaningful together with `allowSvg`: also keep `<style>` elements
+   * (mermaid emits scoped diagram CSS inside its svg). The markdown source
+   * path must never set this — untrusted `<style>` would restyle the page.
+   */
+  allowSvgStyleTag?: boolean;
+  /**
+   * Extra tags to forbid, merged with the default `['style']`. The mermaid
+   * injection path uses it to keep `foreignObject`/`use`/SMIL animation out
+   * of the library output even though that path bypasses the hast layer.
+   */
+  forbidTags?: string[];
 }
+
+const DEFAULT_FORBID_TAGS = ['style'];
 
 /**
  * Sanitize an HTML string against XSS payloads using DOMPurify.
@@ -46,9 +67,17 @@ export function sanitizeHtml(html: string, options: SanitizeOptions = {}): strin
     return stripped.replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  const forbidTags = new Set(DEFAULT_FORBID_TAGS);
+  if (options.allowSvg && options.allowSvgStyleTag) {
+    forbidTags.delete('style');
+  }
+  for (const tag of options.forbidTags ?? []) {
+    forbidTags.add(tag.toLowerCase());
+  }
+
   return DOMPurify.sanitize(html, {
-    USE_PROFILES: { html: true },
-    FORBID_TAGS: ['style'],
+    USE_PROFILES: options.allowSvg ? { html: true, svg: true, svgFilters: true } : { html: true },
+    FORBID_TAGS: Array.from(forbidTags),
   });
 }
 
@@ -72,10 +101,12 @@ const UNSAFE_HAST_TAGS = new Set([
   'meta',
   'noscript',
   'template',
-  // SVG/SMIL/MathML executable elements (P1-MA2.2-004): `<animate>`/`<set>` can
-  // rewrite parent `href`/event attributes at runtime without carrying a static
-  // unsafe property, and DOMPurify's HTML-only profile already forbids them.
-  'svg',
+  // SMIL/MathML executable elements (P1-MA2.2-004, narrowed by M2-WI2): static
+  // `<svg>` now passes through (the source string was already sanitized with
+  // the svg profile), but `<animate>`/`<set>` can rewrite parent `href`/event
+  // attributes at runtime without carrying a static unsafe property.
+  // `foreignObject`/`use` stay forbidden — DOMPurify's svg profile permits
+  // them, so this tree pass is the only gate against smuggling vectors.
   'math',
   'foreignobject',
   'animate',

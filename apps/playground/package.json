@@ -54,6 +54,7 @@
     "leafer-ui": "2.2.9",
     "lowlight": "^3.1.0",
     "lucide-react": "^1.17.0",
+    "mermaid": "^11.12.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "three": "0.186.0",
@@ -61,6 +62,7 @@
   },
   "devDependencies": {
     "@nop-chaos/flux-renderers-dashboard": "workspace:*",
+    "jsdom": "^29.1.1",
     "@nop-chaos/flux-renderers-scheduling": "workspace:*",
     "@types/three": "0.186.0",
     "@vitejs/plugin-react": "^6.0.1",

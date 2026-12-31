@@ -87,6 +87,94 @@ describe('sanitizeHtml — controlled HTML sanitization gate', () => {
   });
 });
 
+describe('sanitizeHtml — allowSvg safe-SVG subset (M2-WI2)', () => {
+  const SVG_SNIPPET =
+    '<svg class="dsh-inline-svg" width="10" height="10" viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg">'
+    + '<rect x="1" y="1" width="8" height="8" fill="#4176e6"/><text x="5" y="5" fill="#ffffff">hi</text>'
+    + '<path d="M1 1 L9 9" stroke="#22c55e"/></svg>';
+
+  it('strips inline svg by default (html profile unchanged for existing consumers)', () => {
+    const out = sanitizeHtml(`<p>a</p>${SVG_SNIPPET}`);
+    expect(out.toLowerCase()).not.toContain('<svg');
+  });
+
+  it('keeps static svg shapes/text/attributes through the round-trip when allowSvg is set', () => {
+    const out = sanitizeHtml(`<p>a</p>${SVG_SNIPPET}`, { allowSvg: true });
+    expect(out).toContain('<svg');
+    expect(out).toContain('dsh-inline-svg');
+    expect(out).toContain('viewBox');
+    expect(out).toContain('<rect');
+    expect(out).toContain('<text');
+    expect(out).toContain('<path');
+  });
+
+  it('allowSvg still strips script/handlers/unsafe URIs inside svg', () => {
+    const malicious =
+      '<svg><script>alert(1)</script><rect onerror="alert(2)" width="4" height="4"/>'
+      + '<a href="javascript:alert(3)"><text>x</text></a></svg>';
+    const out = sanitizeHtml(malicious, { allowSvg: true });
+    expect(out.toLowerCase()).not.toContain('<script');
+    expect(out.toLowerCase()).not.toContain('alert');
+    expect(out.toLowerCase()).not.toContain('onerror');
+    expect(out.toLowerCase()).not.toContain('javascript:');
+    expect(out).toContain('<rect');
+  });
+
+  it('strips foreignObject already in the allowSvg string pass (DOMPurify svg profile), hast layer stays belt-and-suspenders', () => {
+    // DOMPurify's svg profile does NOT permit foreignObject in this version —
+    // the string pass removes it. rehypeStripUnsafeHtml keeps it in
+    // UNSAFE_HAST_TAGS anyway so a parser-differential reconstitution can
+    // never smuggle it back into the ai-bubble tree.
+    const withFo = '<svg><foreignObject width="4" height="4"><p>x</p></foreignObject><rect width="4" height="4"/></svg>';
+    const out = sanitizeHtml(withFo, { allowSvg: true });
+    expect(out).not.toContain('foreignObject');
+    expect(out).toContain('<rect');
+  });
+
+  it('keeps foreignObject/use/SMIL out of the final tree when composed like the ai-bubble pipeline (string pass → rehype-raw → strip)', () => {
+    const withFo = '<svg><foreignObject width="4" height="4"><p>x</p></foreignObject><rect width="4" height="4"/></svg>';
+    const source = sanitizeHtml(withFo, { allowSvg: true });
+    const { container } = render(
+      createElement(ReactMarkdown, { rehypePlugins: [rehypeRaw, rehypeStripUnsafeHtml] }, source),
+    );
+    expect(container.querySelector('svg')).not.toBeNull();
+    expect(container.querySelector('rect')).not.toBeNull();
+    expect(container.querySelector('foreignobject')).toBeNull();
+    expect(container.textContent).not.toContain('x');
+  });
+
+  it('keeps <style> forbidden even with allowSvg unless allowSvgStyleTag is set', () => {
+    const withStyle = '<svg><style>.a{fill:red}</style><rect width="4" height="4"/></svg>';
+    expect(sanitizeHtml(withStyle, { allowSvg: true })).not.toContain('<style');
+    expect(sanitizeHtml(withStyle, { allowSvg: true, allowSvgStyleTag: true })).toContain('<style');
+    // the style-tag escape hatch never applies without the svg profile
+    expect(sanitizeHtml('<style>.b{}</style><b>x</b>', { allowSvgStyleTag: true })).not.toContain('<style');
+  });
+
+  it('forbidTags merges with the default style forbid (mermaid injection path)', () => {
+    const out = sanitizeHtml(
+      '<svg><foreignObject width="4" height="4"/><rect width="4" height="4"/></svg>',
+      { allowSvg: true, forbidTags: ['foreignObject'] },
+    );
+    expect(out).not.toContain('foreignObject');
+    expect(out).toContain('<rect');
+    // default forbid still applies alongside the merge
+    expect(sanitizeHtml('<svg><style>.c{}</style></svg>', { allowSvg: true, forbidTags: ['foreignObject'] })).not.toContain('<style');
+  });
+
+  it('fails closed in SSR / no-DOM even with allowSvg', () => {
+    const originalWindow = (globalThis as { window?: unknown }).window;
+    (globalThis as { window?: unknown }).window = undefined;
+    try {
+      const out = sanitizeHtml(SVG_SNIPPET, { allowSvg: true });
+      expect(out).not.toContain('<');
+      expect(out).toContain('hi');
+    } finally {
+      (globalThis as { window?: unknown }).window = originalWindow;
+    }
+  });
+});
+
 describe('isSafeNavigationUrl — URL protocol allowlist for navigation hrefs', () => {
   it('allows http/https/mailto/tel schemes', () => {
     expect(isSafeNavigationUrl('https://safe.example/')).toBe(true);
@@ -185,23 +273,23 @@ describe('rehypeStripUnsafeHtml', () => {
     expect(container.querySelector('a')?.getAttribute('href')).toBeNull();
   });
 
-  it('strips SVG/SMIL/MathML executable elements from rehype-raw output (P1-MA2.2-004)', () => {
+  it('keeps static <svg> but still strips SMIL/MathML executable elements from rehype-raw output (M2-WI2 narrows P1-MA2.2-004)', () => {
     const { container } = render(
       createElement(
         ReactMarkdown,
         { rehypePlugins: [rehypeRaw, rehypeStripUnsafeHtml] },
-        'safe <svg><animate attributeName="href" values="javascript:alert(1)"/></svg><math><mtext>x</mtext></math>',
+        'safe <svg viewBox="0 0 10 10"><rect width="10" height="10"/><animate attributeName="href" values="javascript:alert(1)"/></svg><math><mtext>x</mtext></math>',
       ),
     );
-    expect(container.querySelector('svg')).toBeNull();
+    expect(container.querySelector('svg')).not.toBeNull();
+    expect(container.querySelector('rect')).not.toBeNull();
     expect(container.querySelector('animate')).toBeNull();
     expect(container.querySelector('math')).toBeNull();
     expect(container.textContent).toContain('safe');
   });
 
-  it('strips SVG/SMIL/MathML tags directly in the HAST tree (P1-MA2.2-004)', () => {
+  it('strips SMIL/MathML tags (svg now kept) directly in the HAST tree (M2-WI2 narrows P1-MA2.2-004)', () => {
     const dangerousTags = [
-      'svg',
       'math',
       'foreignObject',
       'animate',
@@ -215,10 +303,11 @@ describe('rehypeStripUnsafeHtml', () => {
       type: 'root',
       children: [
         ...dangerousTags.map((tag) => element(tag, {}, [])),
+        element('svg', {}, [element('rect', {}, [])]),
         element('p', {}, [{ type: 'text', value: 'kept' }]),
       ],
     };
     rehypeStripUnsafeHtml()(tree as never);
-    expect(tree.children.map((child) => child.tagName)).toEqual(['p']);
+    expect(tree.children.map((child) => child.tagName)).toEqual(['svg', 'p']);
   });
 });
