@@ -34,6 +34,9 @@ describe('Toaster props (P0-2)', () => {
     const style = props.style as React.CSSProperties;
     expect(style.zIndex).toBe(TOASTER_Z_INDEX);
     expect(style['--normal-bg']).toBeDefined();
+    // Layering contract: toast layer never intercepts clicks aimed at popups
+    // beneath it (e2e23 deferred ruling — sonner toast z=10000 vs popup z=2018).
+    expect(style.pointerEvents).toBe('none');
 
     const icons = props.icons as Record<string, unknown>;
     expect(icons.success).toBeTruthy();

@@ -69,6 +69,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
           '--normal-text': 'hsl(var(--popover-foreground, var(--card-foreground)))',
           '--normal-border': 'hsl(var(--border))',
           '--border-radius': 'var(--radius)',
+          // Toast layer is click-transparent: repo toasts are pure transient
+          // notifications (no interactive content), so the layer must never
+          // intercept clicks aimed at popups beneath it (z=2018 select/dialog
+          // surfaces stay operable while a toast is alive). Trade-off: hover
+          // pause is disabled — toasts auto-dismiss on their timer.
+          pointerEvents: 'none',
           zIndex: TOASTER_Z_INDEX,
           ...props.style,
         } as React.CSSProperties
