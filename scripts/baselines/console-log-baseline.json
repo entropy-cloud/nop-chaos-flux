@@ -202,6 +202,12 @@
       "line": 127,
       "text": "console.log(`flux-test report (read-only): http://127.0.0.1:${console_.port}/__flux_test__/report (from ${path.resolve(reportDir)})`);",
       "reason": "TR4 html 报告查看器：--open 模式输出只读报告路由 URL 提示（/__flux_test__/report），与既有 console URL 提示行同一 CLI 本职输出面；无生产用户。"
+    },
+    {
+      "file": "packages/flux-test-server/src/cli-usage.ts",
+      "line": 42,
+      "text": "console.log(line);",
+      "reason": "e2e23 Phase 2（2026-12-30）：flux-test `--help` 用法输出——CLI 本职向终端输出用法文本（console.error 语义不对），与 cli.ts 既有 reporter 输出同性质；仅 --help 路径触达，非运行日志。"
     }
   ]
 }

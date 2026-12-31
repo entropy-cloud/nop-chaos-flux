@@ -13,7 +13,7 @@ const releaseGateScript = resolve(repoRoot, 'scripts/check-flux-delivery-release
 const stageShareScript = resolve(repoRoot, 'scripts/stage-flux-share-evidence.mjs');
 const verifierScript = resolve(repoRoot, 'scripts/verify-mes-delivery-evidence.mjs');
 const fluxTestCli = resolve(repoRoot, 'packages/flux-test-server/dist/cli.js');
-const positiveSpec = resolve(repoRoot, 'tests/e2e/flux/mes-delivery-hardening.flux-spec.ts');
+const positiveSpec = resolve(repoRoot, 'scripts/mes-delivery-proof/mes-delivery-hardening.flux-spec.ts');
 const failingSpec = resolve(repoRoot, 'scripts/mes-delivery-proof/mes-delivery-failing-subrun.flux-spec.ts');
 
 const DEFAULT_WIN_CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';

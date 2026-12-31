@@ -87,7 +87,7 @@ export default async function debuggerM5RecordReplay(ft: FtGlobal): Promise<{ ca
     const api = window.__NOP_DEBUGGER_API__;
     if (!api?.replaySession) return { wired: false };
     await api.waitFor?.({ type: 'stability' }, { timeoutMs: 5000, stableGate: false });
-    const result = await api.replaySession(${JSON.stringify(session)});
+    const result = await api.replaySession(${JSON.stringify(session)}, 'live');
     return { wired: true, result };
   })()`);
   const rep = replayOutcome as { wired: boolean; result?: ReplayResult };
@@ -121,7 +121,7 @@ export default async function debuggerM5RecordReplay(ft: FtGlobal): Promise<{ ca
   const tamperReplay = await ft.evaluate(`(async () => {
     const api = window.__NOP_DEBUGGER_API__;
     if (!api?.replaySession) return { wired: false };
-    const result = await api.replaySession(${JSON.stringify(tamperedSession)});
+    const result = await api.replaySession(${JSON.stringify(tamperedSession)}, 'live');
     const epochs = api.getSnapshotEpochs?.() ?? [];
     const finalState = epochs.length > 0 ? api.getSnapshotAt?.(epochs[epochs.length - 1]) : null;
     const finalValue = finalState ? JSON.stringify(finalState.scopes) : 'null';

@@ -289,23 +289,6 @@
                       "gap": 6,
                       "body": [
                         {
-                          "type": "carousel",
-                          "testid": "mall-sku-picker-gallery",
-                          "items": "${goodsDetail?.goods?.images ?? []}",
-                          "autoPlay": false,
-                          "controls": true,
-                          "onChange": [
-                            {
-                              "action": "setValues",
-                              "args": {
-                                "values": {
-                                  "viewerIndex": "${activeIndex}"
-                                }
-                              }
-                            }
-                          ]
-                        },
-                        {
                           "type": "flex",
                           "direction": "row",
                           "gap": 8,
@@ -346,6 +329,23 @@
                                   }
                                 }
                               ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "carousel",
+                          "testid": "mall-sku-picker-gallery",
+                          "items": "${goodsDetail?.goods?.images ?? []}",
+                          "autoPlay": false,
+                          "controls": true,
+                          "onChange": [
+                            {
+                              "action": "setValues",
+                              "args": {
+                                "values": {
+                                  "viewerIndex": "${activeIndex}"
+                                }
+                              }
                             }
                           ]
                         }

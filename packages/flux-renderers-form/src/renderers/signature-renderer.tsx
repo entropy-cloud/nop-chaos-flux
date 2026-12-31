@@ -1,4 +1,5 @@
 import { startTransition, useCallback, useEffect, useId, useRef, useState } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
 import { stringAdapter, type RendererComponentProps } from '@nop-chaos/flux-core';
 import { useStandardFieldHandle } from '../use-standard-field-handle.js';
 import { Button, cn } from '@nop-chaos/ui';
@@ -270,6 +271,67 @@ export function InputSignatureRenderer(props: RendererComponentProps<InputSignat
     commit();
   };
 
+  // P2B regression fix (e2e input-signature red, 2026-12-30): real-pointer
+  // strokes on the canvas are followed by a stray trusted `click` retargeted
+  // onto the first toolbar button (observed live: click at the stroke's
+  // pointerup coordinates, isTrusted, Chromium's own hit-test on the canvas,
+  // yet event.target = undo button ≤5ms after finishStroke; the stray undo
+  // wiped the committed PNG — the "store value reverts to empty + bitmap
+  // cleared" red). The stray click always carries coordinates inside the
+  // canvas rect — the stroke lives on the canvas and the toolbar sits below
+  // it — so toolbar handlers reject pointer clicks whose coordinates point
+  // into the canvas ("claims to be on the toolbar, coordinates on the canvas"
+  // ⇒ retargeted stray click). Keyboard activation and synthetic `.click()`
+  // (both detail === 0) are always accepted. The canvas rect (not the button
+  // rect) is the test: the toolbar shifts mid-press when the focus hint
+  // inserts/removes on canvas focus/blur, so a button-rect hit test would
+  // reject real user clicks.
+  const isRealToolbarClick = (
+    event: Pick<ReactMouseEvent<HTMLButtonElement>, 'timeStamp' | 'detail' | 'clientX' | 'clientY' | 'currentTarget'>,
+  ): boolean => {
+    // Keyboard activation and synthetic `.click()` (detail === 0) are always
+    // accepted.
+    if (event.detail === 0) {
+      return true;
+    }
+    // P2B regression fix (e2e input-signature red, 2026-12-30): canvas
+    // gestures are followed by stray trusted clicks that never carry
+    // coordinates inside the toolbar button: (a) Chromium retargets a
+    // compatibility click onto the first toolbar button at the stroke's
+    // pointerup coordinates, and (b) React 19 discrete-event replay
+    // re-dispatches queued clicks captured under an older layout, so their
+    // clientX/Y point where the canvas used to be. Both flavors can never be
+    // a real user click on the pressed button, whose dispatch latency is
+    // single-digit ms and whose coordinates sit inside the button rect (the
+    // focus hint no longer shifts the toolbar on canvas blur — hint stays
+    // mounted, visibility-only). Reject anything else.
+    const rect = event.currentTarget.getBoundingClientRect();
+    // No layout (jsdom unit tests): rect hit-testing is unavailable — accept.
+    if (rect.width === 0 && rect.height === 0) {
+      return true;
+    }
+    return (
+      event.clientX >= rect.left &&
+      event.clientX <= rect.right &&
+      event.clientY >= rect.top &&
+      event.clientY <= rect.bottom
+    );
+  };
+
+  const onUndoClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    if (!isRealToolbarClick(event)) {
+      return;
+    }
+    undo();
+  };
+
+  const onClearClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    if (!isRealToolbarClick(event)) {
+      return;
+    }
+    clear();
+  };
+
   useStandardFieldHandle({
     id: props.id,
     name,
@@ -337,8 +399,19 @@ export function InputSignatureRenderer(props: RendererComponentProps<InputSignat
           <div className="absolute inset-0" data-slot="signature-readonly-overlay" />
         ) : null}
       </div>
-      {canvasFocused && hasContext && !disabled ? (
-        <p className="mt-1 text-xs text-muted-foreground" data-slot="signature-focus-hint">
+      {hasContext && !disabled ? (
+        // P2B layout-stability fix (e2e input-signature, 2026-12-30): the hint
+        // unmounting on canvas blur shifted the toolbar mid-press — the
+        // mousedown that focuses a toolbar button blurs the canvas, the hint
+        // vanished, and the toolbar moved before the click dispatched (real
+        // pointer clicks then landed below the button; the flux-test locator
+        // re-aim retry turned one intended undo into two). The hint now stays
+        // mounted and only toggles visibility, so focusing/blurring the canvas
+        // never moves the toolbar.
+        <p
+          className={cn('mt-1 text-xs text-muted-foreground', !canvasFocused && 'invisible')}
+          data-slot="signature-focus-hint"
+        >
           {t('flux.form.signatureKeyboardHint')}
         </p>
       ) : null}
@@ -350,7 +423,7 @@ export function InputSignatureRenderer(props: RendererComponentProps<InputSignat
             size="sm"
             data-slot="signature-undo"
             disabled={disabled}
-            onClick={undo}
+            onClick={onUndoClick}
           >
             {t('flux.form.signatureUndo')}
           </Button>
@@ -361,7 +434,7 @@ export function InputSignatureRenderer(props: RendererComponentProps<InputSignat
               size="sm"
               data-slot="signature-clear"
               disabled={disabled}
-              onClick={clear}
+              onClick={onClearClick}
             >
               {t('flux.form.signatureClear')}
             </Button>

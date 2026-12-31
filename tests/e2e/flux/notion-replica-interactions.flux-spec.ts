@@ -94,6 +94,29 @@ async function expectNoText(ft: FtGlobal, text: string, timeoutMs = 10_000): Pro
   );
 }
 
+/**
+ * e2e23-f1b (2026-12-30): the app-shell sonner toaster (z-index 10000, TOASTER_Z_INDEX
+ * in ui/sonner.tsx) paints above floating popup layers (select positioner z-index 2018).
+ * A live auto-dismiss toast sitting bottom-right covers the condition-builder's value
+ * select popup region in the settings drawer: a trusted click on a popup item falls
+ * through to the toast LI, Base UI's outside-press closes the fresh popup and the pick
+ * is lost (probe evidence: closeOnPressOutside stack with HTMLLIElement target at the
+ * item's own coordinates, `_tmp/e2e23-f1b/probe-notion-realspec-run10.log`). Toasts are
+ * transient (4s auto-dismiss) and carry no interactive affordance in this app, so the
+ * case serializes on their natural expiry before driving a bottom-anchored popup —
+ * assertion strength unchanged. The toast-vs-popup layer collision itself is recorded
+ * in the e2e23 plan Deferred section for design adjudication.
+ */
+async function waitForLiveToastsCleared(ft: FtGlobal, timeoutMs = 8_000): Promise<void> {
+  await retryEvaluate<number>(
+    ft,
+    'document.querySelectorAll("[data-sonner-toast]").length',
+    (count) => count === 0,
+    timeoutMs,
+    'live sonner toasts cleared',
+  );
+}
+
 async function callCount(ft: FtGlobal, endpoint: string): Promise<number> {
   const counters = await ft.evaluate<Record<string, number>>(
     `window[${JSON.stringify(COUNTERS_KEY)}] ?? {}`,
@@ -731,6 +754,9 @@ async function run(ft: FtGlobal): Promise<{ cases: number }> {
   const builder = ft.getByTestId('notion-settings-filter-builder');
 
   // 构建器：添加条件 → 字段=状态 → 值=已完成（op 默认「等于」）
+  // case 13 的「记录已创建」toast 仍存活时，其 bottom-right 层会盖住值下拉的
+  // 弹层区域（见 waitForLiveToastsCleared 注记）——先等它自然消散。
+  await waitForLiveToastsCleared(ft);
   await clickTextElement(ft, '[data-testid="notion-settings-filter-builder"]', '添加条件');
   await builder.locator('[role="combobox"]').first().click();
   await pickComboboxItemByText(ft, '状态');

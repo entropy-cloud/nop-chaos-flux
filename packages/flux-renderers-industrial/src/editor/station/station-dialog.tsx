@@ -124,6 +124,10 @@ export function EditorStationDialog(props: EditorStationDialogProps) {
   const handleSwitch = (target: ScadaScreenMeta) => {
     const { station, currentScreenId } = draft;
     if (!storage || !station || target.id === currentScreenId) return;
+    // 切换开始即清空状态条：状态文本是「本次切换完成」的唯一信号面，残留的上一轮
+    // 「已切换」会让宿主/e2e 的完成门在异步 save→load 链未落地时提前放行
+    //（plan522 round-trip 红的实证根因：读 workingConfig 时 load 尚未执行）。
+    setStatus('');
     const run = async (): Promise<void> => {
       // 先保存当前画面（自动，防丢编辑），再装入目标画面文档（load 清空 undo 栈——UI 提示显式告知）。
       await saveCurrentScreen();

@@ -55,14 +55,20 @@ export default async function w4cCompositeFormFamily(ft: FtGlobal): Promise<{ ca
   await expectNoPageErrors(ft, 'w4c:combo-add');
 
   // Case 2: remove drops an item (item control count decreases)
+  // Self-contained against session persistence: the combo form scope keeps
+  // its values across hash-nav remounts (single-document session semantic,
+  // same family as sundial case 10), so rows added by case 1 survive this
+  // bounce. Assert the remove contract relative to whatever rows exist.
   await openW4c(ft);
 
   const combo2 = ft.getByTestId('demo-combo');
   const nameInputs2 = combo2.locator('input[placeholder="Name"]');
-  await ft.expectWeb(nameInputs2).toHaveCount(2, { timeoutMs: 10_000 });
+  await ft.expectWeb(nameInputs2.first()).toBeVisible({ timeoutMs: 10_000 });
+  const initialRows = (await nameInputs2.count()) as number;
+  if (initialRows < 2) throw new Error(`w4c:combo-remove needs ≥2 rows, got ${initialRows}`);
 
   await combo2.locator('[data-slot="combo-remove"]').first().click();
-  await ft.expectWeb(nameInputs2).toHaveCount(1, { timeoutMs: 10_000 });
+  await ft.expectWeb(nameInputs2).toHaveCount(initialRows - 1, { timeoutMs: 10_000 });
   await ft.expectWeb(nameInputs2.first()).toHaveValue('Bob');
 
   await expectNoPageErrors(ft, 'w4c:combo-remove');
@@ -72,10 +78,18 @@ export default async function w4cCompositeFormFamily(ft: FtGlobal): Promise<{ ca
 
   const combo3 = ft.getByTestId('demo-combo');
   const nameInputs3 = combo3.locator('input[placeholder="Name"]');
-  await ft.expectWeb(nameInputs3.first()).toHaveValue('Alice', { timeoutMs: 10_000 });
+  await ft.expectWeb(nameInputs3.nth(1)).toBeVisible({ timeoutMs: 10_000 });
+  // Relative contract (session-persistence-safe, see case 2): read the top
+  // two values, move the first down, assert the pair swapped.
+  const v1 = (await nameInputs3.nth(0).inputValue()) as string;
+  const v2 = (await nameInputs3.nth(1).inputValue()) as string;
 
   await combo3.locator('[data-slot="combo-move-down"]').first().click();
-  await ft.expectWeb(nameInputs3.first()).toHaveValue('Bob', { timeoutMs: 10_000 });
+  await ft.expectWeb(nameInputs3.first()).toHaveValue(v2, { timeoutMs: 10_000 });
+  const movedSecond = (await nameInputs3.nth(1).inputValue()) as string;
+  if (movedSecond !== v1) {
+    throw new Error(`w4c:combo-reorder expected second row ${v1}, got ${movedSecond}`);
+  }
 
   await expectNoPageErrors(ft, 'w4c:combo-reorder');
 

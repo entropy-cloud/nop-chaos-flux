@@ -221,4 +221,48 @@ describe('Dialog', () => {
       expect(popup!.contains(document.activeElement)).toBe(true);
     });
   });
+
+  // e2e23-f1b regression pin: base-ui keeps the closed popup content mounted
+  // during its exit transition, and under render throttling that window is
+  // long enough for the invisible remnant to swallow trusted coordinate
+  // clicks aimed at the page underneath (crm-customer-360 picker dialog
+  // footer band covering the tab bar right after confirm). The closed
+  // popup must be pointer-transparent; reopening must restore input.
+  it('makes closed popup content pointer-transparent and restores it on reopen', async () => {
+    function Harness() {
+      const [open, setOpen] = React.useState(true);
+      return (
+        <Dialog open={open} onOpenChange={setOpen} modal={false}>
+          <DialogContent showCloseButton={false} data-testid="guarded-content">
+            <DialogHeader>
+              <DialogTitle>Guard Title</DialogTitle>
+            </DialogHeader>
+            <DialogBody>Guard body</DialogBody>
+          </DialogContent>
+        </Dialog>
+      );
+    }
+
+    render(<Harness />);
+
+    const popup = document.querySelector('[data-testid="guarded-content"]') as HTMLDivElement | null;
+    expect(popup).toBeTruthy();
+    expect(popup!.hasAttribute('data-open')).toBe(true);
+    expect(popup!.style.pointerEvents).not.toBe('none');
+
+    // Simulate the base-ui closed exit state (the attribute flip the runtime
+    // guard observes) while the element stays mounted.
+    popup!.removeAttribute('data-open');
+    popup!.setAttribute('data-closed', '');
+    await waitFor(() => {
+      expect(popup!.style.pointerEvents).toBe('none');
+    });
+
+    // Reopen: pointer input must come back.
+    popup!.removeAttribute('data-closed');
+    popup!.setAttribute('data-open', '');
+    await waitFor(() => {
+      expect(popup!.style.pointerEvents).toBe('');
+    });
+  });
 });

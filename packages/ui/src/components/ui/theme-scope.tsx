@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { GLOBAL_Z_INDEX_BASELINE_VALUE } from '../../hooks/use-global-z-index.js';
 
 export type PortalContainer = HTMLElement | ShadowRoot | null;
@@ -40,14 +41,25 @@ function selectOutermostHost(
   return undefined;
 }
 
+export type PortalHostLayer = 'scope' | 'document-body';
+
 export type ThemeScopeProps = React.ComponentPropsWithRef<'div'> & {
   as?: 'div' | 'section';
   portalScopeRoot?: boolean;
+  /**
+   * Where the out-of-flow portal host mounts. Default `scope` keeps the host
+   * as the last child of the scope root. `document-body` portals the host to
+   * document.body — required for scope roots living inside scroll containers,
+   * where fixed portal surfaces are hit-test/paint-clipped to the scroller's
+   * visible band (e2e23-residual-clear Phase 1, 2026-12-30).
+   */
+  portalHostLayer?: PortalHostLayer;
 };
 
 function ThemeScope({
   as: Tag = 'div',
   portalScopeRoot = false,
+  portalHostLayer = 'scope',
   children,
   ref,
   ...props
@@ -76,23 +88,37 @@ function ThemeScope({
     [owner, registers, registration],
   );
 
+  const hostDiv = (
+    <div
+      ref={setHostRef}
+      data-slot="theme-scope-portal-host"
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: 0,
+        height: 0,
+        overflow: 'visible',
+        zIndex: GLOBAL_Z_INDEX_BASELINE_VALUE - 1,
+      }}
+    />
+  );
+
+  // e2e23-residual-clear Phase 1 (2026-12-30): opt-in body-level portal host.
+  // The layer's tokens are declared globally (:root[data-mode]), so portaled
+  // surfaces keep their design tokens when the host leaves the scope subtree.
+  const hostNode =
+    portalHostLayer === 'document-body' && typeof document !== 'undefined' ? (
+      <>{createPortal(hostDiv, document.body)}</>
+    ) : (
+      hostDiv
+    );
+
   return (
     <Tag ref={setRootRef} data-slot="theme-scope" {...props}>
       <PortalScopeContext value={portalContainer}>
         {children}
-        <div
-          ref={setHostRef}
-          data-slot="theme-scope-portal-host"
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: 0,
-            height: 0,
-            overflow: 'visible',
-            zIndex: GLOBAL_Z_INDEX_BASELINE_VALUE - 1,
-          }}
-        />
+        {hostNode}
       </PortalScopeContext>
     </Tag>
   );

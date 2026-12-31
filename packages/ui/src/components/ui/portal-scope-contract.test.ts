@@ -99,15 +99,23 @@ describe('portal source contract', () => {
     expect(hasBarePortal(wired)).toBe(false);
   });
 
-  it('keeps barcode as the only product createPortal and only via the ?? document.body fallback', () => {
+  it('keeps barcode and the ThemeScope opt-in host layer as the only product createPortal call sites', () => {
     const createPortalFiles = productSourceFiles.filter((file) =>
       readFileSync(file, 'utf8').includes('createPortal('),
     );
     expect(
-      createPortalFiles.map((file) => relative(repoRoot, file).replaceAll('\\', '/')),
-    ).toEqual([
-      'packages/flux-renderers-scheduling/src/barcode-input/barcode-scanner-overlay.tsx',
-    ]);
+      createPortalFiles.map((file) => relative(repoRoot, file).replaceAll('\\', '/')).sort(),
+    ).toEqual(
+      [
+        'packages/flux-renderers-scheduling/src/barcode-input/barcode-scanner-overlay.tsx',
+        // e2e23-residual-clear Phase 1 (2026-12-30): ThemeScope opt-in
+        // `portalHostLayer='document-body'` hoists the portal host out of
+        // scroll containers — fixed portal surfaces nested in an in-page host
+        // under a scroller are hit-test/paint-clipped to the scroller band.
+        // Opt-in per page schema; default behavior unchanged.
+        'packages/ui/src/components/ui/theme-scope.tsx',
+      ].sort(),
+    );
     const barcode = readRepo(
       'packages/flux-renderers-scheduling/src/barcode-input/barcode-scanner-overlay.tsx',
     );
@@ -120,7 +128,11 @@ describe('portal source contract', () => {
   });
 
   it('has no unregistered product createPortal(document.body) anywhere', () => {
+    // registered exception (e2e23-residual-clear Phase 1, 2026-12-30):
+    // ThemeScope opt-in portalHostLayer='document-body' — see the registry
+    // assertion above.
     for (const file of productSourceFiles) {
+      if (file.endsWith('theme-scope.tsx')) continue;
       const source = readFileSync(file, 'utf8');
       if (hasDirectBodyCreatePortal(source)) {
         throw new Error(`direct document.body createPortal in ${relative(repoRoot, file)}`);

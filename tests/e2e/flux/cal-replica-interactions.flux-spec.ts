@@ -242,13 +242,21 @@ async function pickSlotOnBooking(ft: FtGlobal): Promise<void> {
   await ft.expectWeb(ft.getByTestId('complex-page-title')).toContainText('Cal 预约 · 确认信息', { timeoutMs: 10_000 });
 }
 
-/** Fills the required booking fields (name/email + select/radio questions). */
+/** Fills the required booking fields (name/email + select/radio questions).
+ * e2e23-p3: the popup-item / radio clicks here used clickByText raw
+ * coordinate clicks — measured rect → layout shift (popup close refocus
+ * re-layout) between measure and dispatch → the click landed on the page
+ * container (`elementFromPoint` = complex-page-cal-confirm, forensic dump
+ * `_tmp/e2e23-p3/probe5*.log`), the radio stayed unanswered and the submit
+ * produced the required-field error toast instead of the success toast.
+ * Trusted locator clicks (cover-aware, dispatch-time re-resolve) pin the
+ * same semantic targets. */
 async function fillRequiredBookingFields(ft: FtGlobal): Promise<void> {
   await ft.locator('[data-testid="cal-confirm-name"] input').fill('沈书临');
   await ft.locator('[data-testid="cal-confirm-email"] input').fill('shu.shen@flux.demo');
   await ft.locator('[data-testid="cal-confirm-q-select"] [data-slot="combobox-trigger"]').first().click();
-  await clickByText(ft, '[data-slot="combobox-item"]', '11-50 人');
-  await clickByText(ft, '[data-testid="cal-confirm-q-radio"]', '预约流程提效');
+  await ft.getByRole('option', { name: '11-50 人' }).click();
+  await ft.locator('[data-testid="cal-confirm-q-radio"] [role="radio"]').nth(0).click();
 }
 
 export default async function calReplicaInteractions(ft: FtGlobal): Promise<void> {

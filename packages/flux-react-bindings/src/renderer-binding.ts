@@ -105,7 +105,13 @@ export function stampRendererRootElement(
     );
     result = React.cloneElement(result as React.ReactElement<Record<string, unknown>>, {
       children: Array.isArray(children)
-        ? (children as unknown[]).map((child) => (child === firstChild ? stampedChild : child))
+        ? (children as unknown[]).map((child, index) => {
+            const next = child === firstChild ? stampedChild : child;
+            return React.isValidElement(next) && next.key === null
+              ? // eslint-disable-next-line react/no-array-index-key -- rebuilt arrays must carry keys (Tooltip.Root/TooltipTrigger drill lands here — unkeyed children trip React's key warning); positional keys mirror the implicit-index reconciliation the source JSX array already had, so identity is preserved.
+                React.cloneElement(next, { key: index })
+              : next;
+          })
         : stampedChild,
     });
   }

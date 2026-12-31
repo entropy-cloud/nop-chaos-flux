@@ -275,3 +275,19 @@
     outline-offset: -1px;
   }
 }
+
+/* ── Competition rule (Phase 3 2026-12-30, control-adjacency precedent): the
+ * palette items are nop-haptic nop-buttons; the haptic rule (ui mobile.css,
+ * @layer components `transition: opacity 0.1s`) out-competes every @layer base
+ * declaration because layer order (base < components) beats specificity. The
+ * editor DOM-feedback contract (plan 530 S1: appearance-only 120ms transition)
+ * must win on the palette face — keep this rule unlayered at EOF. */
+.nop-scada-editor-palette-item.nop-haptic,
+.nop-scada-editor-palette-item.nop-button {
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    outline-color 120ms ease,
+    opacity 120ms ease,
+    box-shadow 120ms ease;
+}

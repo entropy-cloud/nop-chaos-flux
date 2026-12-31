@@ -85,6 +85,7 @@
 | toggle-group | base-ui | base-ui, focus-visible |
 | toggle | base-ui | base-ui, focus-visible |
 | tooltip | base-ui | base-ui |
+| use-closed-pointer-guard | non-interactive | non-interactive |
 | use-dialog-drag | non-interactive | non-interactive |
 | use-surface-focus-wrap | programmatic | programmatic |
 ```

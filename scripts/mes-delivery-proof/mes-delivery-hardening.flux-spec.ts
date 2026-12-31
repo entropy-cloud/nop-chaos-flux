@@ -1,5 +1,18 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 
+/**
+ * HARNESS-ONLY SPEC (e2e23-p3 adjudication): this spec drives the isolated
+ * MES delivery host built by `host-builder.mjs` and served by
+ * `scripts/run-mes-delivery-proof.mjs` (baseUrl = that host, `/#mes` hash).
+ * The playground dev server has no `mes` route (`parseRoute` falls back to
+ * home) and no `mes-isolated-host` mount point, so under the generic
+ * tests/e2e/flux sweep the first assertion can never pass — the spec lived
+ * in the wrong directory and was permanently red by construction there
+ * (DIAG 2026-12-29 "首屏 surface 未出现 15s"). It now lives next to its
+ * sibling `mes-delivery-failing-subrun.flux-spec.ts` and runs only via the
+ * orchestrator.
+ */
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }

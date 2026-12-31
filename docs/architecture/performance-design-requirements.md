@@ -190,6 +190,84 @@ measurement modules and must not stack a second `<Profiler>` on the page.
    Threshold: no hard pass/fail bound; the measured count is the P7 fan-out
    baseline consumed by the T4-4 signal-projection gate decision.
 
+4. **Filter-input commits-per-keystroke (FW-7, 2026-12-28)** — on the fixed
+   filter-input bracket (20 scripted keystrokes over
+   `perfState.filterText`), `commitsDelta / steps` — a **commit-count
+   caliber**, deliberately independent of the P8 commit-time caliber above
+   (`actualDuration` ms stays metric 1's concern and is never folded into
+   this number). Contract caliber: fixed benchmark page
+   `#/performance-table` with `?diagnostics=1`, fixed interaction script,
+   min-of-3 runs, contract window load <40. Threshold (user-signed value,
+   2026-12-28): **≤ 2 commits per keystroke (min-of-3)**. Derived on the
+   bench output face as `bracket.commitsPerKeystroke`
+   (`apps/playground/src/pages/performance-table/m5-bench.ts`) and batched by
+   `scripts/bench/lib/m5-bench-commits-per-keystroke.mjs` (min-of-N driver
+   verdict in `m5-bench-batch.mjs`). Dated-note: added by plan
+   `docs/plans/2026-12-28-fw7-input-commit-reduction-plan.md` (red line 1:
+   contract lands before any input-path optimization code).
+5. **Formula-leaf eval count (FW-10, 2026-12-28)** — `formula-leaf-eval-count`:
+   the number of flux-formula leaf-level `evaluateLeaf`/`exec` executions
+   (expression-node / template-node leaves) under a fixed discriminating
+   workload, same write sequence before/after. Counting surface: in-process
+   vitest counter face behind an explicit module-level gate (FW-13③ form,
+   NOT `import.meta.env`) + flux-slice modeling rerun ×3 as the modeling
+   comparison face (independent caliber, disclosed separately). The
+   min-of-3 / load<40 contract window applies to the optional page-level
+   corroboration face only. P8 caliber note: this metric counts evaluation
+   occurrences and is deliberately independent of the P8 commit-time caliber
+   (ms) and of metric 3's wake-ups caliber — the three are never merged.
+   before/after caliber binds the user-signed comparison anchor
+   「flux-slice modeling 200,970 → 4,030 (~50x)」 as the _modeling-form_
+   reference; real-workload results are reported as measured and honestly
+   revised when the modeling magnitude is not reachable (no page-level
+   claims). Dated-note: added by plan
+   `docs/plans/2026-12-28-fw10-formula-signal-graph-plan.md` (red line 1:
+   this contract entry landed before any leaf-gating optimization code —
+   provable via git/diff time order).
+
+6. **Pagination-next commits-per-click (R.2, 2026-12-29)** — on the fixed
+   pagination-next bracket (5 scripted pagination-next clicks),
+   `commitsDelta / clicks` — a **commit-count caliber**, deliberately
+   independent of the P8 commit-time ms caliber above and of metric 3's
+   wake-ups caliber (the three are never merged). Contract caliber: fixed
+   benchmark page `#/performance-table` with `?diagnostics=1`, fixed
+   interaction script, min-of-3 runs, contract window load <40. Threshold
+   ≤ **2 commits per click (min-of-3)**. Derived on the bench output face as
+   `bracket.commitsPerClick` (`apps/playground/src/pages/performance-table/m5-bench.ts`)
+   and batched by `scripts/bench/lib/m5-bench-commits-per-click.mjs`
+   (min-of-N driver verdict in `m5-bench-batch.mjs`). Dated-note: added by
+   plan `docs/plans/2026-12-29-r2-pagination-commit-reduction-plan.md`
+   (red line 1: this contract entry lands before any pagination-path
+   optimization code — provable via git/diff time order). Registration
+   rationale: same-family generalization of the user-signed FW-7 metric 4
+   「commits/击键 ≤2」(signed 2026-12-28) — the isomorphic mechanism
+   (write→cascade commit product reduction) applied to the pagination click
+   channel; the ≤2 threshold inherits the same-family signed value
+   (registration-only generalization, no separate sign-off awaited). The
+   main pagination target p95 per-node commit ≤9ms is already signed in the
+   roadmap 10x table (FW-2 carrier row) and binds directly.
+
+7. **Virtualized-paginated target configuration (R.4, 2026-12-29)** —
+   dated-note (red line 1: this contract amendment lands before any
+   virtualization-gate code — provable via git/diff time order; plan
+   `docs/plans/2026-12-29-r4-table-row-virtualization-plan.md`). The official
+   pagination target configuration is amended to: the fixed paginated
+   benchmark table additionally carries schema opt-in
+   `virtualThreshold: 50` + `scrollHeight: 640` (the opt-in combination; no
+   default-behavior change — without an explicit `virtualThreshold` the
+   pagination path is byte-identical). The main pagination target p95
+   per-node commit ≤9ms (min-of-3, load<40, P8 commit-time label) binds to
+   this virtualized-paginated target surface, authorized by Human Gate 2
+   (2026-12-29, user). The non-virtual pagination bracket is retained as the
+   conservative comparison surface with the metric 1 noise-band commitment
+   only (no regression ×1.10). Metric calibers 1/6 (min-of-3, load<40, P8)
+   are unchanged; p95 ms and commits/click are reported as separate columns
+   and never merged (P8). Residual honesty rule: if the extrapolated
+   viewport-row necessary-render remainder keeps p95 > 9ms, the three-state
+   verdict is recorded as measured (residual B-segment = viewport+overscan
+   row necessary render; C/D faces belong to R.3 and are never folded into
+   R.4 claims).
+
 ### Gate Role
 
 - Metrics 1–3 constitute the M5-prereq baseline; after-numbers must satisfy
@@ -205,6 +283,20 @@ measurement modules and must not stack a second `<Profiler>` on the page.
   contract semantics, only replace the former `_tmp` drivers (overwrite
   protection, parameterized outputs, A/B interleave driver with guarded
   DEFAULT_BACKEND flip + git-clean restore).
+- Dated-note (2026-12-29, R.2 plan
+  `docs/plans/2026-12-29-r2-pagination-commit-reduction-plan.md`): the
+  m5-bench-ab dual-backend A/B interleave mode is **retired as unusable on
+  current HEAD** — the kernel `DEFAULT_BACKEND` module constant was removed
+  with the stage-A src implementation (`kernel.ts` hardcodes
+  `resolveKernelRecordStorage(options?.backend ?? 'signal')`; the
+  `kernel-backends.ts` factory table registers only `signal`), so the
+  guarded DEFAULT_BACKEND flip in `scripts/bench/lib/m5-bench-ab-core.mjs`
+  can no longer match its target line and refuses to run (R.1 evidenced).
+  Do not attempt m5-bench-ab in R rounds until a successor slice rebuilds
+  the second arm as a kernel-backends factory seam injecting the stage-A
+  replica (registered in that plan's Deferred But Adjudicated). All R.2
+  contract numbers remain signal single-backend caliber (the only
+  production backend).
 - Dated-note (2026-12-28, FW-12 plan): kernel-layer dual-backend dispatch
   micro-benchmark face is rerunnable as `pnpm bench:kernel-dispatch`
   (`packages/flux-runtime/src/state-kernel/__tests__/kernel-dispatch.bench.ts`;
@@ -289,12 +381,27 @@ When this document changes or related constraints change, review:
 
 ## Table Virtualization Contract (plan 2026-09-28-7)
 
-1. `virtualThreshold` only activates the VirtualBody path when pagination is
-   explicitly disabled (`pagination: { enabled: false }`) and the source exceeds
-   the threshold. This combination was historically never exercised end-to-end;
-   the performance-table harness `virtualized` mode (1000 rows, scrollHeight 640) is its regression surface — `tests/e2e/flux/table-virtual-body.flux-spec.ts` is
+1. **(Amended 2026-12-29, R.4, plan
+   `docs/plans/2026-12-29-r4-table-row-virtualization-plan.md`; Gate 2
+   authorized)** `virtualThreshold` activates the VirtualBody path when the
+   source exceeds the threshold. Original contract (2026-09-28-7): only when
+   pagination is explicitly disabled. Amendment: the `virtualThreshold ×
+pagination` combination now composes — with pagination enabled the
+   virtualizer windows the current page slice (previously `virtualThreshold`
+   was silently ignored under pagination). Schema opt-in only: the default
+   (no `virtualThreshold`) path is byte-identical; repo-compat evidence
+   shows no existing schema combined both fields. Known untested combinations
+   registered below stay as-is. The performance-table harness
+   `virtualized` mode (1000 rows, scrollHeight 640, unpaginated) remains its
+   regression surface — `tests/e2e/flux/table-virtual-body.flux-spec.ts` is
    the binding compiled-build guard (happy-dom cannot reproduce
-   compiler-interaction defects).
+   compiler-interaction defects); the virtualized-paginated combination is
+   guarded by `packages/flux-renderers-data/src/__tests__/table-virtual-pagination.test.tsx`
+   plus the R.4 bench target surface. a11y disclosure: rows outside the
+   rendered window are not in the DOM (screen-reader/Tab unreachable) — an
+   accepted, industry-standard cost of row windowing, disclosed here;
+   `aria-rowcount` / focus-outside-window enhancement is deferred to the
+   generalization successor (R.4.1 candidate).
 
 2. Compiler exemption registry: `use-table-row-scope-cache.ts` carries a
    file-level `'use no memo'` directive (must be the first statement, before

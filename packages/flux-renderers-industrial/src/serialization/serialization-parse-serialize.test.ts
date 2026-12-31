@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { registerBuiltinScadaSymbols } from '../symbols/register-builtin.js';
 import { parseScadaConfig } from './parse.js';
 import { serializeScadaConfig } from './serialize.js';
+import { validateScadaConfig } from './validate.js';
 import { rect, baseConfig } from './serialization-fixtures.js';
 import type { ScadaConfig } from './config-types.js';
 
@@ -95,6 +96,24 @@ describe('serializeScadaConfig', () => {
       children: [{ id: 'c', type: 'scada-rect', width: 55, fill: '#fff' }],
     });
     expect(parsed.variables).toEqual([{ id: 'v1', source: 'static', value: 42 }]);
+  });
+
+  it('station screen-document round trip keeps every symbol id (plan522 regression: marker survives save→load)', () => {
+    const config = baseConfig({
+      symbols: [
+        rect('demo-pump', { bindings: { fill: { point: 'tank_level' } } }),
+        rect('plan522-marker', { x: 10, y: 10, width: 40, height: 40 }),
+      ],
+      variables: [
+        { id: 'tank_level', source: 'static', value: 60 },
+      ],
+    });
+    const doc = serializeScadaConfig(config);
+    const parsed = parseScadaConfig(doc);
+    expect(parsed.symbols.map((s) => s.id)).toEqual(['demo-pump', 'plan522-marker']);
+    const verdict = validateScadaConfig(parsed);
+    expect(verdict.ok).toBe(true);
+    expect(validateScadaConfig(parseScadaConfig(serializeScadaConfig(parsed))).ok).toBe(true);
   });
 
   it('pruneInstanceNode returns node as-is for unregistered types without defaults/children', () => {

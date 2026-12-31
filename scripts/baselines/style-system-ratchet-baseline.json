@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "_header": {
     "description": "Style-system regression ratchet (M1-WI2): unlayered CSS rules/files, !important declarations, arbitrary-value utility tokens, literal color tokens, and duplicate global custom-property sources. Any growth fails check:style-system-ratchet; shrink the baseline consciously via --update-baselines.",
-    "lastUpdated": "2026-12-27",
+    "lastUpdated": "2026-12-30",
     "scope": "packages/** + apps/** excluding node_modules/dist/.turbo/coverage/temp/test-results/.git and test paths (shared isTestFile substring match: .test., .spec., __tests__, test-support); duplicate-token scan excludes packages/flux-test-server/**.",
     "reRegistrationNotes": [
       "2026-12-17 UTC closure-audit rework: aligned test-path scope wording with shared isTestFile substring predicate (test-support substring); metrics delta 0 across all seven metrics; no metric debt changed.",
@@ -27,13 +27,16 @@
       "M2-WI26 terminal acceptance: register-relative-zero terminal hard gate (D1). Freeze equals live measurement 136/18/31/1841/2496/0/0; no metric changed. literalColorTokens terminal 2496 (permanent classes (a)-(h) = terminal exemption; <=2361 ambition adjudicated option (1), no successor work item); arbitraryUtilityTokens terminal 1841 (permanent classes A-E; B1 named-ization and dynamic-scale line not relaxed, no successor). Residual baseline re-registered schemaVersion 2: 12 page-skin rows -> terminal-adjudicated-keep, page-skin-approved-waiver retired.",
       "post-terminal CSS audit remediation (docs/plans/style-system-refactor/post-terminal-remediation-plan.md): importantDeclarations 31→27 (all 4 replication inline-winner flags retired — floating-panel placement/radius tokenized to --nop-floating-panel-bottom/-radius and 3 gap flags retired by aligning the owning page schemas, audit C1/C2); literalColorTokens 2496→2484 (12 byte-identical light-block surface-token duplicates removed, audit A6). Register replication row important 4→0 (schemaVersion 2, same 20 rows).",
       "2026-12-27 code-health wave-3 coordinator closeout (plan docs/plans/2026-12-27-code-health-wave-3-plan.md): arbitraryUtilityTokens 1841 -> 1840 shrink — the wave-3 mechanical merge batch (SD-12/13/15/16 dedupe + PF-07/08/10 render-path consolidation) removed exactly one arbitrary-utility token usage; fresh live recount at coordinator full-chain verification (gate output 'baseline can be tightened: 1840 < 1841'). Other six metrics unchanged 136/18/27/2484/0/0 (terminal freeze intact). Hand-edit per registry precedent; WI26 terminal adjudication unaffected (shrink, not relaxation)."
+    ],
+    "historyNotes": [
+      "2026-12-30 Phase 3 (e2e63-executor-p3): unlayeredCssRules 136->137, unlayeredCssFiles 18->19 (+1 rule/file) — registered competition rule at EOF of packages/flux-renderers-industrial/src/editor/styles.css: the scada editor palette item is a nop-haptic nop-button; the haptic rule (ui mobile.css @layer components `transition: opacity 0.1s`) out-competes every @layer base declaration (layer order beats specificity), so the editor DOM-feedback contract (plan 530 S1: appearance-only 120ms transition incl. background-color/opacity) is kept unlayered (replication.css competition-rule precedent). Evidence: computed-style probe (_tmp/e2e-fix-p3/scada-transition-probe, computed props opacity 0.1s -> 5 appearance props 0.12s). Other metrics unchanged (27/1840/2484/0/0)."
     ]
   },
   "measuredAt": "2026-12-20T11:46:33.694Z",
   "sourceCommit": "e1113d6e409eab1216bf66d589ff34691980452e",
   "metrics": {
-    "unlayeredCssRules": 136,
-    "unlayeredCssFiles": 18,
+    "unlayeredCssRules": 137,
+    "unlayeredCssFiles": 19,
     "importantDeclarations": 27,
     "arbitraryUtilityTokens": 1840,
     "literalColorTokens": 2484,

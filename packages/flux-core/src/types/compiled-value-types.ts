@@ -89,6 +89,13 @@ export interface LeafValueState<T = unknown> {
   initialized: boolean;
   lastValue?: T;
   dependencies?: ScopeDependencySet;
+  /**
+   * FW-10 leaf dependency gate bookkeeping: revision of the last successful
+   * exec (from EvalContext.peekChange) and whether the last exec threw. Both
+   * optional — absent bookkeeping keeps the pre-gate behavior byte-identical.
+   */
+  lastEvalRevision?: number;
+  lastEvalThrew?: boolean;
 }
 
 export interface ArrayValueState<T = unknown[]> {

@@ -84,6 +84,12 @@ export interface KanbanSchema extends BaseSchema {
   keyboardReorder?: boolean | { enabled?: boolean; keys?: { prev?: string; next?: string } };
   collapsedStatePath?: string;
   collapsedOwnership?: OwnershipMode;
+  /**
+   * Board-level column header class, aligned with `calendar.headerClassName`.
+   * Applied to every default column header alongside
+   * `columnHeaderClassName`.
+   */
+  headerClassName?: string;
   columnHeaderClassName?: string;
   cardClassName?: string;
   columnFooterClassName?: string;

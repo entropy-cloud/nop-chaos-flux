@@ -56,6 +56,7 @@ describe('basic renderer static contracts', () => {
       'required',
       'tag',
       'text',
+      'value',
     ]);
   });
 });

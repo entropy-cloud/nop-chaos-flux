@@ -88,7 +88,7 @@ export function TextRenderer(props: RendererComponentProps<TextSchema>) {
     { paths: fieldName ? [fieldName] : [] },
   );
 
-  const text = props.props.body ?? props.props.text;
+  const text = props.props.body ?? props.props.text ?? props.props.value;
   const resolvedText = String(boundValue ?? text ?? '');
   const tag = VALID_TAGS.includes(props.props.tag as (typeof VALID_TAGS)[number])
     ? (props.props.tag as (typeof VALID_TAGS)[number])

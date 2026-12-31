@@ -16,6 +16,7 @@ const textRendererDefinition =     {
       defaultSchema: { type: 'text', text: 'Text' },
       slots: {
         text: { key: 'text', kind: 'prop', shape: { kind: 'unknown' }, allowSource: true },
+        value: { key: 'value', kind: 'prop', shape: { kind: 'unknown' }, allowSource: true },
         body: { key: 'body', kind: 'prop', shape: { kind: 'unknown' } },
         tag: {
           key: 'tag',

@@ -218,14 +218,22 @@
   }
 
   .nop-spreadsheet-page [data-slot='spreadsheet-grid'] [data-slot='spreadsheet-column-header'],
+  .nop-spreadsheet-page [data-slot='spreadsheet-grid'] [data-slot='spreadsheet-corner-header'],
   [data-slot='report-designer-spreadsheet-canvas']
     [data-slot='spreadsheet-grid']
-    [data-slot='spreadsheet-column-header'] {
+    [data-slot='spreadsheet-column-header'],
+  [data-slot='report-designer-spreadsheet-canvas']
+    [data-slot='spreadsheet-grid']
+    [data-slot='spreadsheet-corner-header'] {
     position: sticky;
     top: 0;
     z-index: 10;
+    /* 冻结行 sticky top = GRID_HEADER_HEIGHT(22)：corner header 必须与列头同高，
+      否则 thead 实际高度(内嵌 select-all Button 撑到 33)偏离常量，冻结行滚动前
+      自然位(34)≠滚动后 sticky 位(23)——ss-6 deltaTop 34→23 漂移根因。 */
     height: 22px;
     min-width: 36px;
+    overflow: hidden;
   }
 
   .nop-spreadsheet-page [data-slot='spreadsheet-grid'] [data-slot='spreadsheet-row-header'],

@@ -68,7 +68,7 @@ function ScenarioBlock({
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
   const schemaWithDebug = useMemo(
-    () => attachScopeDebugToSchema(schema, `${title} Scope`),
+    () => attachScopeDebugToSchema(schema, `${title} Scope`, registry),
     [schema, title],
   );
 

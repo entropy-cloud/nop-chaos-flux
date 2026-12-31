@@ -47,6 +47,23 @@ export function createKernelScopeStore(
     getLastChange() {
       return kernel.get(LAST_CHANGE_KEY) as ScopeChange | undefined;
     },
+    // FW-10: every setSnapshot produces exactly one observed change with a
+    // strictly advancing revision — the leaf-gate license (unchanged
+    // revision provably means nothing was written; the delta-1 window is
+    // exactly the one observed change).
+    lastChangeTracksWrites: true,
+    peekLastChange() {
+      // Untracked raw read when the kernel exposes the FW-10 peek face;
+      // backends without it (stage-A test replica) fall back to the tracked
+      // getLastChange() read (gate-dep pollution is a test-replica-only
+      // artifact there — differential parity is pinned by the corresponding
+      // tests).
+      const peek = (kernel as StateKernel & { __peekRecord__?: (key: string) => unknown })
+        .__peekRecord__;
+      return peek
+        ? (peek(LAST_CHANGE_KEY) as ScopeChange | undefined)
+        : (kernel.get(LAST_CHANGE_KEY) as ScopeChange | undefined);
+    },
     setSnapshot(next, change) {
       revision += 1;
       let normalizedChange: ScopeChange = {

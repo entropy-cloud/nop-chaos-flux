@@ -24,7 +24,7 @@ import { resolveGap } from '@nop-chaos/flux-react';
 import type { FormSchema } from '../schemas.js';
 import { compileFormLevelValidationModel } from './form-rules.js';
 
-import { createFormLifecycleScope, resolveLifecycleWriteScope } from './form-lifecycle-helpers.js';
+import { createFormLifecycleScope, readSurfaceLifecycleId, resolveLifecycleWriteScope } from './form-lifecycle-helpers.js';
 import { useFormInitAction } from './form-init-action.js';
 import { useFormLoadAction } from './form-load-action.js';
 
@@ -194,19 +194,10 @@ export function FormRenderer(props: RendererComponentProps<FormSchema>) {
   useEffect(() => {
     const submitScope = (props.props as FormSchema).submitScope;
     const surfaceRuntimeForHook = submitScope === 'surface' ? currentSurfaceRuntime : undefined;
-    const visibleScope = lifecycleScope.readVisible();
-    // WI6 (design §2.6): surface form resolution reads the `$surface`
-    // lifecycle ids from the locals channel — the legacy flat
-    // `visibleScope.dialogId/.drawerId` business fields are gone.
-    const surfaceLocals = visibleScope?.$surface as
-      | { dialogId?: unknown; drawerId?: unknown }
-      | undefined;
-    const surfaceId =
-      typeof surfaceLocals?.dialogId === 'string'
-        ? surfaceLocals.dialogId
-        : typeof surfaceLocals?.drawerId === 'string'
-          ? surfaceLocals.drawerId
-          : undefined;
+    // WI6 (design §2.6): surface lifecycle ids read through the chain-aware
+    // `$surface` locals channel (readSurfaceLifecycleId) — the form's own
+    // data scope does not prototype-chain `$surface` into readVisible().
+    const surfaceId = readSurfaceLifecycleId(lifecycleScope);
 
     // Register this form as the surface's submittable form so that action
     // buttons outside FormContext (e.g. dialog footer submit) can resolve
@@ -226,17 +217,9 @@ export function FormRenderer(props: RendererComponentProps<FormSchema>) {
       result: unknown,
     ) => {
       if ((props.props as FormSchema).submitScope !== 'surface' || !currentSurfaceRuntime?.triggerHook) return;
-      const curVisible = lifecycleScope.readVisible();
-      // WI6 (design §2.6): `$surface` locals channel read (flat fields gone).
-      const curSurfaceLocals = curVisible?.$surface as
-        | { dialogId?: unknown; drawerId?: unknown }
-        | undefined;
-      const curSurfaceId =
-        typeof curSurfaceLocals?.dialogId === 'string'
-          ? curSurfaceLocals.dialogId
-          : typeof curSurfaceLocals?.drawerId === 'string'
-            ? curSurfaceLocals.drawerId
-            : undefined;
+      // WI6 (design §2.6): chain-aware `$surface` locals read — same rationale
+      // as the registration effect above.
+      const curSurfaceId = readSurfaceLifecycleId(lifecycleScope);
       if (!curSurfaceId) return;
       const entry = currentSurfaceRuntime.store.getState().entries.find((e) => e.id === curSurfaceId);
       if (!entry) return;

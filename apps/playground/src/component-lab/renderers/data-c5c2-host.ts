@@ -245,7 +245,7 @@ export const c5c2CrudRowDropdownSchema = {
                           {
                             type: 'button',
                             label: 'OK',
-                            level: 'primary',
+                            variant: 'primary',
                             onClick: {
                               action: 'submitForm',
                               then: { action: 'closeSurface' },

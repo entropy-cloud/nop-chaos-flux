@@ -1,4 +1,5 @@
 import type { ScopeChange, ScopeDependencySet } from '@nop-chaos/flux-core';
+import { __formulaLeafEvalStats__ } from '@nop-chaos/flux-formula';
 import type { KernelRecordStorage } from './kernel-signal-backend.js';
 
 /**
@@ -27,6 +28,13 @@ import type { KernelRecordStorage } from './kernel-signal-backend.js';
  *    playground app layer). When off, the counting bypass is a single boolean
  *    check — zero counters, zero map traffic. Production consumers wanting
  *    dead-code elimination can constant-fold through their own Vite `define`.
+ * ④ `__formulaLeafEvalStats__()` — FW-10 leaf-level counter face. The
+ *    counters themselves live in flux-formula
+ *    (`leaf-eval-diagnostics.ts`, module-level gate + module-level totals);
+ *    this kernel member is a proxy hook so diagnostics consumers reach the
+ *    leaf caliber through the same non-enumerable diagnostic surface as ③.
+ *    Module totals are process-wide (not instance-cohesive) — disclosed
+ *    caliber difference, planned and adjudicated by the FW-10 plan.
  */
 
 /** FW-13 ③ explicit module-level test/diagnostic switch. */
@@ -231,6 +239,11 @@ export function createKernelDiagnosticsFacility(context: KernelDiagnosticsContex
             ? [...formulaEvalCounts].map(([nodeId, evals]) => ({ nodeId, evals }))
             : [],
         }),
+        enumerable: false,
+      });
+
+      Object.defineProperty(kernel, '__formulaLeafEvalStats__', {
+        value: __formulaLeafEvalStats__,
         enumerable: false,
       });
     },

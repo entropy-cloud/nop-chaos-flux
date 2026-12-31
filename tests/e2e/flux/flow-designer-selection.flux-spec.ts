@@ -113,12 +113,12 @@ async function multiClickNode(ft: FtGlobal, dataId: string): Promise<void> {
     var rect = node.getBoundingClientRect();
     var x = rect.left + rect.width / 2;
     var y = rect.top + rect.height / 2;
-    var pointerOpts = { pointerId: 1, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: y, button: 0, buttons: 1, metaKey: true, bubbles: true, cancelable: true };
+    var pointerOpts = { view: window, pointerId: 1, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: y, button: 0, buttons: 1, metaKey: true, bubbles: true, cancelable: true };
     node.dispatchEvent(new PointerEvent('pointerdown', pointerOpts));
-    node.dispatchEvent(new MouseEvent('mousedown', { clientX: x, clientY: y, button: 0, buttons: 1, metaKey: true, bubbles: true, cancelable: true }));
+    node.dispatchEvent(new MouseEvent('mousedown', { view: window, clientX: x, clientY: y, button: 0, buttons: 1, metaKey: true, bubbles: true, cancelable: true }));
     node.dispatchEvent(new PointerEvent('pointerup', Object.assign({}, pointerOpts, { buttons: 0 })));
-    node.dispatchEvent(new MouseEvent('mouseup', { clientX: x, clientY: y, button: 0, buttons: 0, metaKey: true, bubbles: true, cancelable: true }));
-    node.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y, button: 0, buttons: 0, metaKey: true, bubbles: true, cancelable: true }));
+    node.dispatchEvent(new MouseEvent('mouseup', { view: window, clientX: x, clientY: y, button: 0, buttons: 0, metaKey: true, bubbles: true, cancelable: true }));
+    node.dispatchEvent(new MouseEvent('click', { view: window, clientX: x, clientY: y, button: 0, buttons: 0, metaKey: true, bubbles: true, cancelable: true }));
   })()`);
   await sleep(200);
   await ft.evaluate(

@@ -28,8 +28,20 @@
             "capture",
             "error",
             "intercept",
-            "lifecycle"
-          ]
+            "lifecycle",
+            "compile:start",
+            "compile:end",
+            "render:start",
+            "render:end",
+            "action:start",
+            "action:end",
+            "api:start",
+            "api:end",
+            "api:abort",
+            "state:snapshot",
+            "notify"
+          ],
+          "description": "DevLog entry kind — 2026-12-30 e2e23 Phase 2 per-field adjudication (debugger-m5): the recorder writes live kernel event kinds verbatim (NopDebugEventKind union, types-events.ts); the original coarse M0 enum rejected real runtime kinds so every session recorded on a live page failed dev-session validation. Widened additively; legacy coarse values kept for backward compatibility. No other field changed."
         },
         "label": {
           "type": "string"

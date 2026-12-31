@@ -9,3 +9,10 @@ export type { FormulaRegistry, FormulaRegistrySnapshot } from './registry.js';
 export { dateHelper } from './date-helper.js';
 export { bindAst, type BindingContext } from './bind-ast.js';
 export { createScopeDependencyCollector } from './scope.js';
+export {
+  __formulaLeafEvalStats__,
+  __resetFormulaLeafEvalStats__,
+  isFormulaLeafEvalCountersEnabled,
+  setFormulaLeafEvalCountersEnabled,
+  type FormulaLeafEvalStats,
+} from './leaf-eval-diagnostics.js';

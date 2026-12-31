@@ -189,6 +189,14 @@ const FILTER_INPUT_SCHEMA: SchemaInput = {
       testid: 'perf-filter-input',
       placeholder: 'username contains ...',
       clearable: true,
+      // FW-7 (plan 2026-12-28-fw7-input-commit-reduction-plan): opt-in
+      // trailing commit debounce on the input-text commit channel — coalesces
+      // the per-keystroke store writes so downstream consumers commit on the
+      // trailing edge. The knob is configurable on input-text; unset keeps
+      // the default per-keystroke commit behavior (zero change). The 120ms
+      // value here is a benchmark-page parameter, not a UX ruling (plan
+      // Non-Goals: UX 参数裁决留需求方).
+      commitDebounceMs: 120,
     },
     {
       type: 'text',
@@ -249,7 +257,10 @@ const STRESS_SCENARIOS: SchemaInput[] = [
         type: 'text',
         text: 'Average score: ${INT((perfRows.reduce((sum, row) => sum + row.score, 0) / perfRows.length) + 0.5)}',
       },
-      { type: 'text', text: 'Tag fanout: ${perfRows.reduce((sum, row) => sum + row.tags.length, 0)}' },
+      {
+        type: 'text',
+        text: 'Tag fanout: ${perfRows.reduce((sum, row) => sum + row.tags.length, 0)}',
+      },
     ],
   },
   {
@@ -293,7 +304,10 @@ const FULL_STRESS_SCENARIOS: SchemaInput[] = [
           type: 'container',
           className: 'stack-xs border rounded-md p-3',
           body: [
-            { type: 'text', text: '${$slot.row.username} / ${$slot.row.region} / ${$slot.row.status}' },
+            {
+              type: 'text',
+              text: '${$slot.row.username} / ${$slot.row.region} / ${$slot.row.status}',
+            },
             {
               type: 'loop',
               items: '${$slot.row.children}',
@@ -320,8 +334,7 @@ const FULL_STRESS_SCENARIOS: SchemaInput[] = [
       },
       {
         type: 'text',
-        text:
-          'Selected keys: ${perfState.selectedKeys && perfState.selectedKeys.length ? perfState.selectedKeys.join(", ") : "none"}',
+        text: 'Selected keys: ${perfState.selectedKeys && perfState.selectedKeys.length ? perfState.selectedKeys.join(", ") : "none"}',
       },
       { type: 'text', text: 'Current page size: ${perfState.pagination.pageSize}' },
       { type: 'text', text: 'Last action: ${perfState.lastAction || "none"}' },
@@ -367,6 +380,11 @@ export function createPerformanceSchema(
   // container. This is the harness for VirtualBody / row-scope-cache-under-
   // scroll measurement that the paged modes never exercised.
   const virtualized = mode === 'virtualized';
+  // R.4 virtualized-paginated: the paginated table carries the schema opt-in
+  // virtualThreshold 50 + scrollHeight 640 combination — the virtualizer
+  // windows the current page slice (Gate 2 authorized; default paths without
+  // an explicit virtualThreshold are unchanged).
+  const virtualizedPaginated = mode === 'virtualized-paginated';
   const body: SchemaInput[] = [
     HEADER_SCHEMA,
     ACTIONS_SCHEMA,
@@ -387,16 +405,21 @@ export function createPerformanceSchema(
             scrollHeight: 640,
             pagination: { enabled: false },
           }
-        : {
-            paginationOwnership: 'scope',
-            paginationStatePath: 'perfState.pagination',
-            pagination: {
-              currentPage: '${perfState.pagination.currentPage}',
-              pageSize: '${perfState.pagination.pageSize}',
-              pageSizeOptions: [25, 50, 100, 250],
-              showSizeChanger: true,
-            },
-          }),
+        : virtualizedPaginated
+          ? {
+              virtualThreshold: 50,
+              scrollHeight: 640,
+            }
+          : {
+              paginationOwnership: 'scope',
+              paginationStatePath: 'perfState.pagination',
+              pagination: {
+                currentPage: '${perfState.pagination.currentPage}',
+                pageSize: '${perfState.pagination.pageSize}',
+                pageSizeOptions: [25, 50, 100, 250],
+                showSizeChanger: true,
+              },
+            }),
       rowSelection: {
         type: 'checkbox',
         selectedRowKeys: '${perfState.selectedKeys || []}',
@@ -409,8 +432,7 @@ export function createPerformanceSchema(
           body: [
             {
               type: 'text',
-              text:
-                'Expanded ${$slot.record.username} | tags=${$slot.record.tags.length} | children=${$slot.record.children.length}',
+              text: 'Expanded ${$slot.record.username} | tags=${$slot.record.tags.length} | children=${$slot.record.children.length}',
             },
             {
               type: 'loop',

@@ -27,6 +27,42 @@ function hostOf(root: ParentNode = document): HTMLElement | null {
   return root.querySelector<HTMLElement>('[data-slot="theme-scope-portal-host"]');
 }
 
+describe('ThemeScope portalHostLayer (e2e23-f1 opt-in body host)', () => {
+  it('hoists the portal host to document.body only when portalHostLayer=\'document-body\'', () => {
+    const { container } = render(
+      <div style={{ overflowY: 'auto', height: '100px' }}>
+        <ThemeScope id="hoisted-scope" portalHostLayer="document-body">
+          <span>child</span>
+        </ThemeScope>
+      </div>,
+    );
+    expect(container.querySelectorAll('[data-slot="theme-scope-portal-host"]').length).toBe(0);
+    const hoisted = document.body.querySelectorAll<HTMLDivElement>('[data-slot="theme-scope-portal-host"]');
+    expect(hoisted.length).toBe(1);
+    expect(hoisted[0].parentElement).toBe(document.body);
+    expect(hoisted[0].style.position).toBe('fixed');
+    expect(hoisted[0].style.zIndex).toBe('1999');
+    cleanup();
+    expect(document.body.querySelectorAll('[data-slot="theme-scope-portal-host"]').length).toBe(0);
+  });
+
+  it('keeps the host in the scope subtree by default even inside a scroll container', () => {
+    document.body
+      .querySelectorAll('[data-slot="theme-scope-portal-host"]')
+      .forEach((host) => host.remove());
+    const { container } = render(
+      <div style={{ overflowY: 'auto', height: '100px' }}>
+        <ThemeScope id="inplace-scope">
+          <span>child</span>
+        </ThemeScope>
+      </div>,
+    );
+    const root = container.querySelector<HTMLElement>('[data-slot="theme-scope"]');
+    const host = hostOf(root!);
+    expect(host?.parentElement).toBe(root);
+  });
+});
+
 describe('ThemeScope API and host geometry', () => {
   it('renders a div root by default, forwards props/ref and keeps an out-of-flow fixed host', () => {
     const ref = React.createRef<HTMLDivElement>();

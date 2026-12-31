@@ -280,6 +280,15 @@
     gap: 8px;
   }
 
+  /* M1-WI7/8 connected ButtonGroup skin: the flex container of
+   * button-group-select is [data-slot=button-group-select-options] (role=group;
+   * there is no [data-slot=button-group] element in this renderer). The chip
+   * separation must target that container, not the outer wrapper (else the
+   * pills touch: control-adjacency 2026-12-30). */
+  .repl-mall-chips [data-slot='button-group-select-options'] {
+    gap: 8px;
+  }
+
   .repl-mall-chips [data-slot='button-group-select-item'] {
     border: 1px solid hsl(var(--border, 220 13% 91%));
     border-radius: 8px;
@@ -890,6 +899,10 @@
     width: 0;
     height: 0;
   }
+  /* e2e23-p4 control-adjacency gallery 布局让位（见上方注释） */
+  .repl-mall-scroll [data-testid='mall-sku-picker-gallery'] img {
+    height: 180px;
+  }
 } /* @layer skin */
 
 /* ── M2-WI21 adjudications: rules kept at their historical unlayered positions ──
@@ -971,11 +984,19 @@
   font-size: 22px;
 }
 
-.repl-mall-scroll [data-testid='mall-sku-picker-gallery'] img,
-.repl-mall-scroll .nop-carousel img {
+.repl-mall-scroll .nop-carousel:not([data-testid='mall-sku-picker-gallery']) img {
   height: 280px;
   object-fit: cover;
 }
+
+/* e2e23-p4 control-adjacency Phase 4 Decision（gallery 布局让位）：查看大图行已上移到
+   轮播上方（schema 序），指示点带随图高整体上移（280→180，上移后 837–861 带），
+   与默认 anchor-0 的 SKU 芯片带（button-group-select-item 875+）之间让出 14px 间隙
+   —— overlap 计数归零，replication-mall-sku-picker 红线（viewer 行经
+   scrollViewerRowClear 命中）不受影响。规则置入本文件既有 @layer skin 块尾部
+   （cascade-layer-contract 归属契约：apps/ 侧 base 块仅 styles-theme-utilities.css
+   持有；skin 层内特异性高于 280px :not 排除带，无层序竞争者；
+   style-system-ratchet unlayeredCssRules 棘轮维持 137）。 */
 
 .repl-sr-only {
   position: absolute;

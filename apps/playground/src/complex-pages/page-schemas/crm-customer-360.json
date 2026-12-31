@@ -1,5 +1,6 @@
 {
   "type": "page",
+  "portalHostLayer": "document-body",
   "body": [
     {
       "type": "data-source",

@@ -143,14 +143,15 @@ function renderLeafHeaderCell(
     (typeof column.label === 'string' ? column.label : undefined) ??
     `column-${index}`;
   const resizable = isColumnResizable(column, columnResize);
+  const resolvedWidth = resizeApi?.getColumnWidth(column, index) ?? column.width;
   const resizeHandleProps = createColumnResizeHandleProps({
     column,
     index,
     resizable,
     resizeApi,
     resizing: resizeApi?.resizingKey === (column.name ?? `column-${index}`),
+    width: typeof resolvedWidth === 'number' ? resolvedWidth : undefined,
   });
-  const resolvedWidth = resizeApi?.getColumnWidth(column, index) ?? column.width;
   const cellProps = fixedColumnLayout.getColumnCellProps(column, index);
   const headerAlignClass =
     column.headerAlign === 'left'

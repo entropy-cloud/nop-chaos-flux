@@ -7,6 +7,7 @@ import { cn } from '../../lib/utils.js';
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from 'lucide-react';
 import { useGlobalZIndex } from '../../hooks/use-global-z-index.js';
 import { usePortalContainer } from './theme-scope.js';
+import { useClosedPointerGuard } from './use-closed-pointer-guard.js';
 
 const Select = SelectPrimitive.Root;
 
@@ -70,6 +71,7 @@ function SelectContent({
   }) {
   const zIndex = useGlobalZIndex();
   const scopeContainer = usePortalContainer();
+  const closedGuardRef = useClosedPointerGuard();
   return (
     <SelectPrimitive.Portal container={container !== undefined ? container : scopeContainer}>
       <SelectPrimitive.Positioner
@@ -83,6 +85,7 @@ function SelectContent({
         style={{ zIndex }}
       >
         <SelectPrimitive.Popup
+          ref={closedGuardRef}
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
           className={cn('nop-select-content', className)}

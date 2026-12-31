@@ -278,6 +278,31 @@ function buildHandle(
         await sessionSend('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
       }
 
+      // e2e23-p5: no explicit viewport → apply the historical Playwright-era
+      // default (1280×720). The raw browser window (756×469 on this host) is
+      // small enough that the bottom-left devtools dock covers page
+      // interaction zones (leafer Zoom In landed under the panel's empty
+      // state), and the window grow below keeps trusted coordinates exact.
+      if (!viewport) {
+        try {
+          await sessionSend('Emulation.setDeviceMetricsOverride', {
+            width: 1280,
+            height: 720,
+            deviceScaleFactor: 1,
+            mobile: false,
+          });
+          const { windowId } = (await sessionSend('Browser.getWindowForTarget', {
+            targetId: String(targetId),
+          })) as { windowId: string };
+          await sessionSend('Browser.setWindowBounds', {
+            windowId,
+            bounds: { width: 1280, height: 720, windowState: 'normal' },
+          });
+        } catch {
+          void 0;
+        }
+      }
+
       const evaluate = async <T>(expression: string, timeoutMs?: number): Promise<T> => {
         const result = await sessionSend(
           'Runtime.evaluate',
@@ -300,6 +325,11 @@ function buildHandle(
         }
         return (result.result as { value?: T } | undefined)?.value as T;
       };
+
+      // Page.enable must precede every addScriptToEvaluateOnNewDocument
+      // registration (R.2 finding, 2026-12-29): init scripts registered
+      // before the enable call silently never run on the first navigation.
+      await sessionSend('Page.enable');
 
       // Isolated incognito BrowserContexts start with clean storage/cookies/IDB
       // natively, and receive a page-local virtualized clipboard shim to prevent
@@ -339,7 +369,6 @@ function buildHandle(
             resolve();
           });
         });
-        await sessionSend('Page.enable');
         await sessionSend('Page.navigate', { url: target });
         await loaded;
       };

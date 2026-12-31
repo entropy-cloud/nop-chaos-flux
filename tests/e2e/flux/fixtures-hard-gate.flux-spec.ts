@@ -48,6 +48,19 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * Deterministic-negative allowlist (gate registration point, runner's
+ * `ignoreConsoleErrors` contract): case 3 intentionally emits
+ * `console.error('WebSocket connection to ws://127.0.0.1:65535 failed')` —
+ * 65535 is a fixture-constructed invalid port proving the browser console
+ * channel must not trip the flux kernel gate. That single synthetic entry is
+ * the only thing ignored; every other console channel error still fails the
+ * run-level zero-console gate.
+ */
+export const ignoreConsoleErrors = (entry: { message?: string }): boolean =>
+  typeof entry?.message === 'string' &&
+  entry.message.includes('WebSocket connection to ws://127.0.0.1:65535 failed');
+
 export default async function fixturesHardGate(ft: FtGlobal): Promise<{ cases: number }> {
   await ft.setViewportSize(1280, 800);
 

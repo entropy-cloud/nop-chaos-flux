@@ -32,7 +32,7 @@ interface SchemaLabPageProps {
 export function SchemaLabPage({ schema, data, description, notes }: SchemaLabPageProps) {
   const env = useMemo(() => defaultEnv, []);
   const schemaWithDebug = useMemo(
-    () => attachScopeDebugToSchema(schema, 'Current Scope'),
+    () => attachScopeDebugToSchema(schema, 'Current Scope', registry),
     [schema],
   );
 

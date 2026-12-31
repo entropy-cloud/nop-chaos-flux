@@ -3,6 +3,7 @@ import { createRecorder, type Recorder } from './recorder.js';
 import type { ForestSnapshotCollector } from './snapshot-repository.js';
 import { createSessionCache, type SessionCache } from './session-cache.js';
 import { createIsolatedReplayRegistry, readLocalDevSession, readLocalDiagnosticBundle } from './isolated-replay.js';
+import { replaySession as runReplay, envFrameStub } from './replayer.js';
 import { createVideoRecorder } from './capture/video.js';
 import { collectDiagnosticBundle as collectBundleBase } from './diagnostic-bundle.js';
 import type { KernelPerfDiagnosticsInput } from './diagnostic-bundle.js';
@@ -19,6 +20,11 @@ interface SessionBridgeDeps {
   store: Parameters<typeof createRecorder>[0]['store'];
   getCollector(): ForestSnapshotCollector | null;
   getRuntime(): unknown;
+  /**
+   * Latest forest snapshot scopes (scopeId -> data) for the live runtime, or
+   * null when no snapshot exists yet. Used by the no-target-id live replay.
+   */
+  getLatestScopes?(): Record<string, Record<string, unknown>> | null;
   /** M7-WI2: present only when gateway diagnostic upload is enabled; late-bound to the gateway api. */
   diagnosticUpload?(): void;
   /** M7-WI2 channel A: current host CDP hook, or null when unregistered. */
@@ -83,7 +89,46 @@ export function createSessionBridge(deps: SessionBridgeDeps) {
     },
     registerReplayTarget: replay.register,
     async replaySession(session: DevSession, targetId?: string) {
-      return replay.replay(readLocalDevSession(session), targetId);
+      const validated = readLocalDevSession(session);
+      if (targetId === 'live') {
+        // M5 contract (plan 2026-11-18-m5): explicit `live` target → deterministic
+        // replay into the current live runtime (the isolated hidden-container
+        // replay runtime stayed Deferred). Absent target keeps rejecting
+        // (flux-share-evidence boundary: never dispatch into the live runtime
+        // without an explicit target).
+        const live = deps.getRuntime() as
+          | {
+              dispatch?(action: unknown, ctx?: unknown): Promise<unknown>;
+              getActionRootScope?(): unknown;
+              getStabilityTracker?(): { whenStable?(timeoutMs?: number): Promise<unknown> } | undefined;
+            }
+          | undefined;
+        if (typeof live?.dispatch !== 'function') {
+          throw new CaptureError('replay-target-required', 'no live runtime wired for replay');
+        }
+        return runReplay(validated, {
+          // mirror assertionBridge.dispatch's ctx (signal + action-root scope):
+          // setValue writes through ctx.scope, and a missing scope would leave the
+          // forest snapshot collector unobserved → false checkpoint divergences.
+          runtime: {
+            dispatch: (action, ctx) =>
+              live.dispatch!(action, {
+                signal: typeof AbortController !== 'undefined' ? new AbortController().signal : undefined,
+                scope: live.getActionRootScope?.(),
+                ...(ctx ?? {}),
+              }),
+          },
+          scopeProvider: { getScopes: () => deps.getLatestScopes?.() ?? {} },
+          waitForStable: async () => {
+            await live.getStabilityTracker?.()?.whenStable?.(2000)?.catch(() => undefined);
+          },
+          envStub: envFrameStub(validated),
+        });
+      }
+      if (targetId) {
+        return replay.replay(validated, targetId);
+      }
+      throw new CaptureError('replay-target-required', 'replay requires an explicit target (registered id or `live`)');
     },
     recordVideo(options?: { fps?: number }): void {
       videoRecorder = createVideoRecorder(options?.fps ?? 5);

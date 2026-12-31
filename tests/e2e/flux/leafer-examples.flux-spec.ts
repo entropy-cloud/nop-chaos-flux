@@ -29,6 +29,19 @@ async function openLeaferExamples(ft: FtGlobal): Promise<void> {
   await ft.expectWeb(ft.getByRole('heading', { name: HEADING, level: 1 })).toBeVisible({
     timeoutMs: 15_000,
   });
+  // e2e23-p5: the playground devtools panel (__FLUX_DEVTOOLS__, bottom-left
+  // dock) mounts asynchronously once the kernel module loads and its docked
+  // body covers the example cards' bottom-left control zone — the panel won
+  // that race in some runs and the Zoom In center landed on the panel's
+  // empty-state paragraph. If the panel mounted, minimize it first (gated on
+  // presence; the minimize click itself is the assertion of reachability).
+  const panelOpen = await ft.evaluate(
+    `(() => { const p = document.querySelector('.nop-debugger[data-panel-state="open"]'); return !!p && p.querySelector('[data-testid="ndbg-minimize"]') != null; })()`,
+  );
+  if (panelOpen) {
+    await ft.evaluate(`(() => { document.querySelector('[data-testid="ndbg-minimize"]').click(); return true; })()`);
+    await ft.expectWeb(ft.locator('.nop-debugger[data-panel-state="open"]')).toHaveCount(0, { timeoutMs: 5_000 });
+  }
 }
 
 /**

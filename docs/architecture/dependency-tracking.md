@@ -113,6 +113,8 @@ The `recordWildcard()` collector channel has zero production emitters since the 
 
 A fresh `ScopeDependencyCollector` is created for every leaf evaluation. After evaluation, `finalize()` returns the `ScopeDependencySet`, which is stored on the `LeafValueState`.
 
+> **FW-10 dated-note (2026-12-28, plan `docs/plans/2026-12-28-fw10-formula-signal-graph-plan.md`)**: leaf execution is now dependency-gated. When the EvalContext exposes `peekChange()` (installed by `createEvalContext` from the scope store's untracked `peekLastChange()` face when available), `evaluateLeaf` skips `exec` when the recorded dependency revision proves no hit: same store revision, or exactly one intervening change whose root-normalized paths miss the leaf's stored dependency roots. Wildcard/broadAccess dependencies, wildcard/replace changes, revision gaps ≥ 2, and leaves whose last exec threw (F1) always execute; collector semantics and the stored `ScopeDependencySet` are unchanged (skips keep the stored deps verbatim and re-record them into the enclosing tracker — for kernel-backed stores via one tracked snapshot-record read, which preserves the pre-gate invalidation semantics byte-identically). The skip return shape equals the existing `Object.is` short-circuit shape (`changed:false, reusedReference:true`).
+
 ### 1.3.1 Static Projection Channel (compile-time, mmr M5)
 
 Source: `packages/flux-formula/src/compile/dependency-projection.ts`, `packages/flux-compiler/src/schema-compiler/static-analysis.ts`

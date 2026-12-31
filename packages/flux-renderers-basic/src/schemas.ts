@@ -60,6 +60,14 @@ export interface PageSchema extends BaseSchema {
   /** Sticky aside (position: sticky; top: 0; max-height: 100vh; overflow-y: auto). */
   asideSticky?: boolean;
   modalContainer?: string;
+  /**
+   * Where the page's ThemeScope mounts its portal host. Default `scope`
+   * keeps the host in-page (inside the scope root). `document-body` hoists
+   * it to document.body — for pages rendered inside a scroll container,
+   * where fixed portal surfaces (dialogs/drawers/popovers) would otherwise
+   * be clipped to the scroller's visible band (e2e23-residual-clear P1).
+   */
+  portalHostLayer?: 'scope' | 'document-body';
   bodyClassName?: string;
   headerClassName?: string;
   footerClassName?: string;
@@ -300,6 +308,8 @@ export interface CountDownStorage {
 export interface TextSchema extends BaseSchema {
   type: 'text';
   text?: string;
+  /** Generic binding target (value-template semantics); page-designer data binding writes `value`. */
+  value?: SchemaValue;
   /** Field-required flag (declared slot; interface completion M1b Phase 2). */
   required?: boolean | string;
   /** Read-only display flag (declared slot; interface completion M1b Phase 2). */

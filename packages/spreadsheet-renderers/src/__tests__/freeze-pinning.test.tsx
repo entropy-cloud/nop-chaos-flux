@@ -55,4 +55,15 @@ describe('frozen pane pinning', () => {
     const frozenCell = view.container.querySelector('td[data-cell-frozen]');
     expect(frozenCell).toBeNull();
   });
+
+  it('pins the frozen row at GRID_HEADER_HEIGHT + rowOffset so its sticky offset equals its natural offset (ss-6 deltaTop drift regression)', async () => {
+    const { view } = await renderFrozenGrid({ row: 1, col: 1 });
+
+    const frozenRow = view.container.querySelector('tr[data-frozen-row]') as HTMLElement | null;
+    expect(frozenRow).not.toBeNull();
+    expect(frozenRow?.style.position).toBe('sticky');
+    // rowOffsets[0] = 0（首行偏移），冻结行 sticky top 必须等于表头高度常量；
+    // 滚动后 deltaTop 才与滚动前的自然位一致（canvas-styles 同时约束 corner header 同高）。
+    expect(frozenRow?.style.top).toBe('22px');
+  });
 });

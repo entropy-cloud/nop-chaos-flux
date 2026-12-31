@@ -646,3 +646,7 @@ WI7 收口实测（HEAD `4f79283d9`，2026-12-27，executor wi7-executor，runId
   - `page-designer-s3-s4`：`nop-page-designer://edit /body/0/value Unknown property "value" for renderer type "text"` ×4 —— 本页上方 :146 结案注记的 F2 family 同签名（2026-11-22 在册 pre-existing）；本波 diff 零触及相关 schema 语料。
   - `playground-entry-pages`：calendar/kanban `perf-scale` schema 语料 console 门（`invalid-action-shape` ×8 + `headerClassName` ×2）—— 本页 :143 / :177 / :181 在册 stable red。
 - 披露：PU-02 靶 spec（page-designer-s3-s4）被 console 门遮蔽，palette stage 行为由 page-designer-core 单测（133 绿，gantt fixture 已用 `'scheduling'`）承载；scoped pass 不报 full e2e green。
+
+## 2026-12-29 增补（e2e63 remediation Phase 2 Decision 裁决登记）
+
+- **stripe-replica-visual / `unvalidated-component-target`（DIAG A7，F1 族余量）**：按 e2e-63-remediation plan Phase 2 默认裁决（用户已委托自动修复授权）登记 ledger 不修。`component:refresh` 目标动作缺 ComponentTargetContract metadata，属 P1-MA9.2-001 follow-up 治理面（target-binding ledger 批量治理），非单点修复对象。**owner = P1-MA9.2-001 follow-up；reopen = target-binding 治理计划落地后 stripe-replica-visual solo 复跑。**

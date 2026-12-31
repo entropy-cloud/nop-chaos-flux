@@ -1,5 +1,6 @@
 {
   "type": "page",
+  "portalHostLayer": "document-body",
   "testid": "notion-database-page",
   "className": "nt-root",
   "body": [

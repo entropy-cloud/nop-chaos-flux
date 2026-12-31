@@ -253,6 +253,7 @@ export function PageRenderer(props: RendererComponentProps<PageSchema>) {
     <ThemeScope
       as="section"
       portalScopeRoot
+      portalHostLayer={slotProps.portalHostLayer === 'document-body' ? 'document-body' : 'scope'}
       className={cn('nop-page', props.meta.className)}
       data-testid={props.meta.testid || undefined}
       data-cid={props.meta.cid || undefined}

@@ -272,9 +272,14 @@ export default async function aiCapabilityM2(ft: FtGlobal): Promise<{ cases: num
       await pollExists(ft, `${root} [data-summary-kind="${kind}"]`, 15_000);
     }
     const exitLine = await textOf(ft, `${root} [data-summary-kind="exit-code"]`);
-    if (!exitLine.includes('0')) throw new Error(`exit-code summary missing code: "${exitLine}"`);
+    // C-11（2026-12-15 DSH parity D-2）：exit-code 徽标是 FAILURE-only 形态——旧断言
+    // 「code 0 渲染徽标且含 0」先于 C-11，属断言漂移；fixture 同步改为非零退出码 3
+    // （工具执行 ok:true，构建完成但进程非零退出），徽标文本 'Exit code 3'。
+    if (!exitLine.includes('3')) throw new Error(`exit-code summary wrong: "${exitLine}"`);
     const diffLine = await textOf(ft, `${root} [data-summary-kind="diff-totals"]`);
-    if (!/\+12/.test(diffLine) || !/−3/.test(diffLine)) {
+    // D-9（2026-12-15 DSH parity audit）：diff 总数为内联 ASCII 连字符对（+N -M），
+    // 无红绿着色——旧断言的 U+2212 minus（−3）是漂移写法，按 D-9 设计值改 ASCII。
+    if (!/\+12/.test(diffLine) || !/-3/.test(diffLine)) {
       throw new Error(`diff-totals summary wrong: "${diffLine}"`);
     }
     const textLine = await textOf(ft, `${root} [data-summary-kind="text"]`);

@@ -116,7 +116,17 @@ export function InfiniteScrollRenderer(props: RendererComponentProps<InfiniteScr
   const prevLoadingErrorRef = React.useRef<{ loading?: boolean; error?: boolean | string }>({});
   React.useEffect(() => {
     const prev = prevLoadingErrorRef.current;
-    if (prev.loading !== loading || prev.error !== error) {
+    // e2e23-p3 (mes-andon 20-vs-10): releasing the guard on EVERY loading
+    // transition also released it on the false→true ACK — the host setting
+    // `loading: true` mid-flight wiped the guard while the request was still
+    // outstanding, and the observer recreated by the `loading` dep change
+    // fired its initial callback again, double-dispatching onLoadMore
+    // (sequential page 1+2 both consumed at mount). Release only on the
+    // completion edge (true→false) or an error-clear transition (OA-16);
+    // the false→true ACK must keep the guard set.
+    if (prev.error !== error) {
+      isLoadingRef.current = false;
+    } else if (prev.loading === true && loading === false) {
       isLoadingRef.current = false;
     }
     prevLoadingErrorRef.current = { loading, error };

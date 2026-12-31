@@ -412,7 +412,7 @@ export default async function flowDesignerUxVisual(ft: FtGlobal): Promise<{ case
         var rect = el.getBoundingClientRect();
         var x = rect.left + rect.width / 2;
         var y = rect.top + rect.height / 2;
-        var base = { bubbles: true, cancelable: true, button: 0, buttons: 1, clientX: x, clientY: y, metaKey: true, ctrlKey: false, shiftKey: false, altKey: false };
+        var base = { view: window, bubbles: true, cancelable: true, button: 0, buttons: 1, clientX: x, clientY: y, metaKey: true, ctrlKey: false, shiftKey: false, altKey: false };
         el.dispatchEvent(new MouseEvent('mousedown', base));
         el.dispatchEvent(new MouseEvent('mouseup', { ...base, buttons: 0 }));
         el.dispatchEvent(new MouseEvent('click', { ...base, buttons: 0 }));

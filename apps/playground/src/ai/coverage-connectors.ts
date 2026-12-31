@@ -114,7 +114,12 @@ export const m2ToolExecutor: ToolExecutor = async ({ toolCall }) => {
     return {
       ok: true,
       result: '42 modules transformed',
-      summary: { kind: 'exit-code', code: 0 },
+      // e2e23-p4 fixture 更新（C-11 契约对齐）：C-11（2026-12-15 DSH parity audit D-2）
+      // 规定 exit-code 摘要是 FAILURE-only 信号——code 0（成功退出）不渲染任何徽标，
+      // 旧 fixture 的 code: 0 使 cov-chat-m2-tools 永远等不到 [data-summary-kind="exit-code"]。
+      // 改为非零退出码（工具执行本身 ok）以覆盖徽标形态；语义 = 构建完成但进程以
+      // 非零码退出（预存 lint 告警）。
+      summary: { kind: 'exit-code', code: 3 },
     } satisfies ToolExecutionResult;
   }
   if (name === 'git_diff') {

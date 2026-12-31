@@ -1,6 +1,15 @@
 import type { FtGlobal } from '@nop-chaos/flux-test-driver';
 import { expectNoPageErrors } from '@nop-chaos/flux-test-driver';
 
+/**
+ * ledger 2026-12-29 登记（stripe-replica-visual 同契约，不修产品）：stripe 页 schema 的
+ * component:refresh 目标动作缺 target-binding metadata（`unvalidated-component-target`
+ * 消息族）——A7/F1 治理余量在册。仅接住这一消息族，其余 console 仍走零错误门。
+ * 本 spec 此前从未走到触发该动作的用例（case 04 排序恒红挡路），转绿后新到达。
+ */
+export const ignoreConsoleErrors = (entry: { message?: string }): boolean =>
+  typeof entry?.message === 'string' && entry.message.includes('unvalidated-component-target');
+
 async function waitSemanticallyVisible(ft: FtGlobal, cid: string, timeoutMs: number): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {

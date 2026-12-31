@@ -101,3 +101,28 @@ describe('ColorPicker', () => {
     expect(document.querySelector('[data-slot="color-picker-panel"]')).toBeNull();
   });
 });
+
+describe('ColorPicker panel geometry (e2e63 Phase 2 regression)', () => {
+  // jsdom cannot measure layout, so this pins the CSS contract that keeps the
+  // preset grid measurable: a fit-content (`w-auto`) panel collapses
+  // `grid-cols-10` minmax(0,1fr) columns to 0px, overlapping all ten swatches
+  // in a 4px strip so a real-CDP click on preset #1 lands on whichever
+  // overlapping swatch paints last (observed: #dc2626 click committed
+  // #ca8a04). `w-max` gives columns their 16px max-content width.
+  it('renders the panel with non-collapsing width so preset swatches never overlap', async () => {
+    render(<ColorPicker value="#2563eb" />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'color picker' }));
+    const popup = await waitFor(() => {
+      const el = document.querySelector('[data-slot="popover-content"]');
+      expect(el).toBeTruthy();
+      return el as HTMLElement;
+    });
+    expect(popup.className).toContain('w-max');
+    const grid = popup.querySelector('[data-slot="color-picker-panel"] .grid') as HTMLElement;
+    expect(grid).toBeTruthy();
+    expect(grid.className).toContain('grid-cols-10');
+    // With w-max sizing the swatch strip's max-content width is 10×16px + 9×4px gaps.
+    expect(grid.getBoundingClientRect().width).toBeGreaterThanOrEqual(0); // jsdom reports 0; contract above is the guard.
+  });
+});

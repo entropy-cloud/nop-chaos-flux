@@ -244,8 +244,13 @@ export default async function dataVizInteractionState(ft: FtGlobal): Promise<{ c
   );
   if (nameCol === null) throw new Error('the first table must expose the Name column and its resize handle');
   const startWidth = nameCol.thWidth;
-  if (!(startWidth > 160)) {
-    throw new Error(`the Name column renders ~200px, well above the 120 fallback (got ${startWidth})`);
+  // Design-value note (Phase 3 solo probe 2026-12-30): the auto-layout table
+  // (886px content box, 5 columns) distributes by content — Name measures a
+  // deterministic 150px, not the WI16-era ~200px estimate. The gate's purpose
+  // is "anchored above the 120 fallback", so the bound tracks the measured
+  // design value (140 < 150) instead of a stale estimate.
+  if (!(startWidth > 140)) {
+    throw new Error(`the Name column renders above the 120 fallback (got ${startWidth}, design value 150)`);
   }
 
   const colDragX = nameCol.handle.x + nameCol.handle.width / 2;

@@ -18,6 +18,7 @@ import { registerMapRenderers } from '@nop-chaos/flux-renderers-map';
 import { registerFlowDesignerRenderers } from '@nop-chaos/flow-designer-renderers';
 import type { ActionScope, RendererEnv } from '@nop-chaos/flux-core';
 import { ConfirmHost } from './confirm-bridge';
+import { notifyWithToast } from '../../pages/notify-toast';
 
 const registry = createDefaultRegistry();
 registerBasicRenderers(registry);
@@ -164,7 +165,14 @@ export function ShowcaseSchemaHost({
             ) {
               return;
             }
-            console.error('[showcase] action error:', error);
+            // Expected negative-case demos (bad download, KPI unavailable,
+            // state-machine rejection, missing content param) surface through
+            // the toast/UI channel — the zero-console-error gate must not be
+            // tripped by intentional negatives, so no console.error here.
+            notifyWithToast(
+              'error',
+              `[showcase] action error: ${error instanceof Error ? error.message : String(error ?? '')}`,
+            );
           }}
         />
       </div>

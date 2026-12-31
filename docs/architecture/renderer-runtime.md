@@ -1471,6 +1471,18 @@ A form renderer is expected to:
 
 Child controls should use `useCurrentForm()` and the form-specific hooks instead of receiving repeated form props by hand.
 
+Dated-note (2026-12-28, FW-7 plan `docs/plans/2026-12-28-fw7-input-commit-reduction-plan.md`):
+scalar text inputs (`input-text` family in `@nop-chaos/flux-renderers-form`) expose an
+opt-in `commitDebounceMs` prop on the commit channel. Default (unset) is zero behavior
+change — every keystroke commits as before. With a positive window, keystrokes update a
+local draft and the store write coalesces into one trailing commit per window (flush on
+blur / clear / reset / unmount; external writes win over a pending draft; the final
+committed value always equals the last typed value). Consumers of the written path then
+render once per commit instead of per keystroke — a re-render subset of the
+non-debounced behavior, equality at settle (plan red line 3). Implementation:
+`renderers/input-commit-debounce.ts`; discriminating tests:
+`__tests__/input-commit-debounce.test.tsx`.
+
 ### Table renderer
 
 A table renderer is expected to:

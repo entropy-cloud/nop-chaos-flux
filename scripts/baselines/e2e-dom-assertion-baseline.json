@@ -1,16 +1,18 @@
 {
   "_header": {
     "description": "E4 DOM 断言门禁基线（plan 2026-11-24-e4-playwright-exit-console-v2 Phase 2）：tests/e2e/flux/*.flux-spec.ts 白名单类目 site 计数，只减不增（减少允许，增加即 check-e2e-dom-assertion-gate 红）。类目语义见 scripts/check-e2e-dom-assertion-gate.mjs 与 docs/handbook/e2e-migration-handbook.md §4。evaluate 清零归 E5。",
-    "lastUpdated": "2026-12-20"
+    "lastUpdated": "2026-12-31"
   },
   "categories": {
     "visual": 23,
     "axe": 5,
-    "realInput": 690,
+    "realInput": 691,
     "crossTab": 0,
-    "evaluate": 1796
+    "evaluate": 1790
   },
   "reRegistrationNotes": [
+    "2026-12-31 e2e23 Phase 5 再注册：evaluate 1788 -> 1790 (+2)、realInput 690 -> 691 (+1)。来源三处：(1) tests/e2e/flux/table-virtual-body.flux-spec.ts +1 evaluate——deep-scroll 滚动赋值移入值收敛轮询（R.3 契约：scrollTop>10_000 未达才重派发，修复挂载窗口前一次性赋值 no-op）；(2) tests/e2e/flux/leafer-examples.flux-spec.ts +1 evaluate——devtools 面板「存在才最小化」值门清理（面板异步挂载盖住 Zoom In 交互区的清场站点）；(3) realInput +1 来自 tests/e2e/flux/renderer-lab-c-interaction-state.flux-spec.ts——残留 dialog 存在才 Escape 清场的 keyboard 站点。均为 Phase 5 稳定性契约的值收敛重试/清场站点（无 DOM 断言语义等价物，断言本体不变弱）；其它类目不变（visual 23 / axe 5 / crossTab 0）。",
+    "2026-12-30 e2e23 Phase 3 棘轮收紧：evaluate 1796 -> 1788 (-8 ft.evaluate)。来源主为 tests/e2e/flux/cal-replica-interactions.flux-spec.ts：fillRequiredBookingFields 的 combobox-item/radio 从 clickByText 坐标点击（每击 ~10 次 rect 探测 ft.evaluate）改可信 locator click（elementFromPoint 取证：测量-派发间布局位移使坐标点击落到页面容器，probe5 系列证据 _tmp/e2e23-p3/）。calendar-interaction-state.flux-spec.ts 删除两段确认 dialog 恒死断言路径（76843c279 commit-on-drop 默认，plan Phase 3 断言漂移登记）。只减不增契约下的棘轮收紧登记（同 2026-12-15 先例）；其它类目不变（visual 23 / axe 5 / realInput 690 / crossTab 0）。",
     "2026-12-20 kernel-deterministic-test-mode 再注册：evaluate 1794 -> 1796 (+2 ft.evaluate)，来自 tests/e2e/flux/replication-ai-ticket-console.flux-spec.ts case-8 诊断契约（失败路径 dump window.__FLUX_SURFACE_TRACE__ 与 __FLUX_TIMER_TRACE__ timer-burst 到错误消息，plan kernel-deterministic-test-mode Phase 3/4 取证站点；无 DOM 断言语义等价物的白名单探针面）。realInput 689 -> 690 (+1) 归因并发会话 tests/e2e/flux/replication-mall-sku-picker.flux-spec.ts WIP（同 2026-12-20 post-terminal WIP 瞬态口径，落地会话随其交付归并注记）。其它类目不变（visual 23 / axe 5 / crossTab 0）。",
     "2026-12-20 post-terminal CSS 审计轮 WIP 瞬态再注册：evaluate 1790 -> 1794 (+4 ft.evaluate)，归因在飞并行会话 tests/e2e/flux/replication-mall-sku-picker.flux-spec.ts (+1 scrollViewerRowClear 滚动脱遮蔽探针) 与 replication-wms-pda-receiving.flux-spec.ts (+3)，属已登记 replication-5 交互红族 e2e-stability 修复的取证站点（同 2026-12-09 arm10 MV WIP 瞬态口径：不立项不治红，WIP 落地会话须随其交付自行归并注记）。本审计修复自身零新增 site；其它类目不变（visual 23 / axe 5 / realInput 689 / crossTab 0）。",
     "2026-12-17 style-system M1-WI1 重构前视觉基线套件：realInput 688 -> 689 (+1 ft.clock.setFixedTime)，来自新增 tests/e2e/flux/style-system-baseline.flux-spec.ts（33 路由样式面基线）。唯一例外站点在首次 ft.goto('/#/') 载入后、路由循环前固定时钟为 2026-06-30T00:00:00Z，冻结 gantt / lab/calendar / scada-demo 等由 new Date()/Date.now() 驱动的内容，避免跨日/秒级像素漂移；其余全部使用 goto / setViewportSize / waitFor / expectWeb / expectVisualSnapshot 等不计数 driver API（无 ft.evaluate / ft.screenshot / ft.mouse / ft.keyboard 站点）。其它类目不变（visual 23 / axe 5 / crossTab 0 / evaluate 1790）。",

@@ -123,7 +123,10 @@ export default async function ganttDemo(ft: FtGlobal): Promise<{ cases: number }
   await openGantt(ft);
   await ft.expectWeb(ft.locator('[data-slot="gantt-toolbar"]')).toBeVisible({ timeoutMs: 10_000 });
   const buttons = ft.locator('[data-slot="gantt-toolbar"] button');
-  await ft.expectWeb(buttons).toHaveCount(4);
+  // toolbar grew to 6 buttons when undo/redo were added to the header
+  // (gantt-header.tsx: zoomOut/zoomIn/zoomFit/today/undo/redo; undo/redo
+  // appended last so nth(0)/nth(1) assertions below stay stable).
+  await ft.expectWeb(buttons).toHaveCount(6);
   await ft.expectWeb(buttons.nth(0)).toHaveAttribute('aria-label', '缩小');
   await ft.expectWeb(buttons.nth(1)).toHaveAttribute('aria-label', '放大');
 

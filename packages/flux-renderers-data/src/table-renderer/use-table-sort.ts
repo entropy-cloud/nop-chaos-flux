@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useMemo, useState } from 'react';
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getIn, type RendererComponentProps } from '@nop-chaos/flux-core';
 import { useOwnershipScopeValue, useRenderScope } from '@nop-chaos/flux-react';
 import type { TableSchema } from '../schemas.js';
@@ -108,6 +108,12 @@ export function useTableSort(
   const [localSingleSort, setLocalSingleSort] = useState<SortState>({ column: '', direction: null });
   const [localMultiEntries, setLocalMultiEntries] = useState<MultiSortState>([]);
   const [localMultiActive, setLocalMultiActive] = useState<boolean>(multiSortEnabled);
+  // 快速连点竞态（stripe-replica-interactions aria-sort 恒 ascending 根因）：handleSort 的方向
+  // 翻转读渲染闭包里的 sortState/sortEntries，而排序写入经 startTransition 延迟提交——第二次
+  // 点击在提交前到达时读到的仍是旧方向（asc→asc，丢一次翻转）。ref 镜像 handleSort 自己写下
+  // 的最新态（提交后由 effect 对齐权威值），使连点序列确定性推进 none→asc→desc。
+  const lastSortStateRef = useRef<SortState | null>(null);
+  const lastSortEntriesRef = useRef<MultiSortState | null>(null);
 
   const controlledSingleSort = useMemo<SortState>(() => {
     if (multiSortEnabled) {
@@ -207,6 +213,11 @@ export function useTableSort(
     effectiveSortOwnership,
   ]);
 
+  useEffect(() => {
+    lastSortStateRef.current = null;
+    lastSortEntriesRef.current = null;
+  }, [sortEntries, sortState]);
+
   const handleSort = useCallback(
     (columnName: string, multiKey?: boolean) => {
       if (!columnName || !columns.find((c) => c.name === columnName && c.sortable)) {
@@ -216,7 +227,7 @@ export function useTableSort(
       const accumulate = multiSortEnabled || multiKey === true;
 
       if (accumulate) {
-        const baseEntries = sortEntries;
+        const baseEntries = lastSortEntriesRef.current ?? sortEntries;
         const current = baseEntries.find((entry) => entry.column === columnName);
         let nextDirection: 'asc' | 'desc' | null;
         if (!current) {
@@ -239,6 +250,10 @@ export function useTableSort(
             entry.column === columnName ? { column: columnName, direction: nextDirection } : entry,
           );
         }
+        lastSortEntriesRef.current = nextEntries;
+        lastSortStateRef.current = nextEntries[0]
+          ? { column: nextEntries[0].column, direction: nextEntries[0].direction }
+          : { column: columnName, direction: null };
 
         startTransition(() => {
           if (effectiveSortOwnership === 'scope' && sortStatePath) {
@@ -273,7 +288,7 @@ export function useTableSort(
         return;
       }
 
-      const prev = sortState;
+      const prev = lastSortStateRef.current ?? sortState;
       let newDirection: 'asc' | 'desc' | null;
       if (prev.column !== columnName) {
         newDirection = 'asc';
@@ -286,6 +301,8 @@ export function useTableSort(
       }
 
       const newState = { column: columnName, direction: newDirection } satisfies SortState;
+      lastSortStateRef.current = newState;
+      lastSortEntriesRef.current = newDirection === null ? [] : [{ column: columnName, direction: newDirection }];
 
       startTransition(() => {
         if (effectiveSortOwnership === 'scope' && sortStatePath) {

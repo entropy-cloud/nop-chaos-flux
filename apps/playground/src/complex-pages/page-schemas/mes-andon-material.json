@@ -650,7 +650,8 @@
                           }
                         }
                       ],
-                      "submitScope": "surface"
+                      "submitScope": "surface",
+                      "actionsClassName": "static"
                     }
                   ]
                 }

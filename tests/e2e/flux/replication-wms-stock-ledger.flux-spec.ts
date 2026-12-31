@@ -484,15 +484,15 @@ export default async function wmsStockLedger(ft: FtGlobal): Promise<{ cases: num
     await ft.expectWeb(ft.getByTestId('wms-stock-ledger-recon-status')).toContainText('账实不平');
     await ft.expectWeb(ft.getByTestId('wms-stock-ledger-recon-message')).toContainText('3 条批次差异');
 
-    // The badge face flips success → destructive semantics (Tailwind v4
-    // renders oklch, so the color assertion keys on the semantic utility
-    // classes).
+    // The badge face flips success → destructive semantics. M2 style-system
+    // refactor: ui Badge ships variant marker classes, so the assertion keys
+    // on nop-ui-badge-variant-destructive instead of the raw utility class.
     await retryEvaluate<boolean>(
       ft,
-      `(() => { const b = document.querySelector('[data-testid="wms-stock-ledger-recon-status"] [data-slot="status-badge"]'); return !!b && /text-destructive/.test(b.className); })()`,
+      `(() => { const b = document.querySelector('[data-testid="wms-stock-ledger-recon-status"] [data-slot="status-badge"]'); return !!b && /nop-ui-badge-variant-destructive/.test(b.className); })()`,
       (v) => v === true,
       10_000,
-      'badge carries text-destructive',
+      'badge carries nop-ui-badge-variant-destructive',
     );
     await expectNoPageErrors(ft, 'replication-wms-stock-ledger:interaction-4');
   }

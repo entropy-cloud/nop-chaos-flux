@@ -129,6 +129,19 @@ export function VirtualBody({
   // scroll spacers (same wiring as ai-message-list / kanban virtualizer).
   const measureRef = rowVirtualizer.measureElement;
 
+  // [R.4] observation robustness: useVirtualizer's layout effect runs before
+  // the parent scroll-container ref attaches, so the initial commit observes
+  // a null element; browsers recover through the mount re-render chain, but
+  // static harnesses (and any commit-free mount) would never observe the
+  // container and render an empty body. One guaranteed follow-up commit after
+  // the ref attaches closes that gap; the virtualizer observes on its next
+  // layout effect and the windowed row set is unchanged (strict subset of the
+  // page slice — red line 3 not coarsened).
+  const [scrollElementObserved, setScrollElementObserved] = React.useState(false);
+  React.useEffect(() => {
+    if (!scrollElementObserved && parentRef?.current) setScrollElementObserved(true);
+  }, [scrollElementObserved, parentRef]);
+
   // [G3-R3-视角4-01] the virtual body must keep RadioGroupItem cells inside a
   // RadioGroup exactly like the non-virtual branch — without the group wrapper
   // Base UI radios are context-less (checked reads `value === ''`, writes are

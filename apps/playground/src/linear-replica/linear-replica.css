@@ -1065,7 +1065,7 @@
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.02em;
-  background: var(--ln-bg);
+  background: var(--table-header-bg, var(--ln-bg-panel));
   border-bottom: 1px solid var(--ln-border-2);
 }
 

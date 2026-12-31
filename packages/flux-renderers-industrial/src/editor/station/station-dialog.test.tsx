@@ -114,6 +114,46 @@ describe('EditorStationDialog (design-template-station.md §4.2)', () => {
     expect(getByTestId('toolbox-station-current').textContent).toContain('overview');
   });
 
+  it('switch clears the status bar synchronously at switch start (completion gate barrier, plan522 round-trip regression)', async () => {
+    const storage = createInMemoryStationStorage();
+    await storage.saveStation({
+      id: 'st',
+      name: 'plant',
+      screens: [
+        { id: 's1', name: 'one', updatedAt: 1 },
+        { id: 's2', name: 'two', updatedAt: 2 },
+      ],
+    });
+    // Controllable loadScreen: hold the switch chain mid-flight so the
+    // in-between status state is observable.
+    let releaseLoad: ((doc: string) => void) | undefined;
+    const heldLoad = new Promise<string>((resolve) => {
+      releaseLoad = resolve;
+    });
+    const storageWithGate: ScadaStationStorage = {
+      ...storage,
+      loadScreen: (screenId: string) => {
+        if (screenId === 's1') return heldLoad;
+        return storage.loadScreen(screenId);
+      },
+    };
+    await storage.saveScreen('s2', '{"version":1,"variables":[],"symbols":[]}');
+    const runtime = makeRuntime('{"version":1,"variables":[],"symbols":[]}');
+    const { getByTestId, getAllByTestId } = renderDialog({ storage: storageWithGate, runtime });
+    await waitFor(() => expect(getAllByTestId('toolbox-station-row')).toHaveLength(2));
+    // First switch completes → status reads switched.
+    fireEvent.click(getAllByTestId('toolbox-station-switch')[1]);
+    await waitFor(() => expect(getByTestId('toolbox-station-status').textContent).toContain('已切换'));
+    // Second switch: the stale「已切换」must be cleared synchronously (the gate
+    // must not pass while the async save→load chain is still in flight).
+    fireEvent.click(getAllByTestId('toolbox-station-switch')[0]);
+    expect(getByTestId('toolbox-station-status').textContent).toBe('');
+    // Chain completes only after the held loadScreen resolves.
+    releaseLoad?.('{"version":1,"variables":[],"symbols":[]}');
+    await waitFor(() => expect(getByTestId('toolbox-station-status').textContent).toContain('已切换'));
+    expect(runtime.load).toHaveBeenCalledTimes(2);
+  });
+
   it('switch saves the current screen first then loads the target document via runtime.load', async () => {
     const storage = createInMemoryStationStorage();
     await storage.saveStation({

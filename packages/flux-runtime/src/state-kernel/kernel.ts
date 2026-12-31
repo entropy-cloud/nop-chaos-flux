@@ -659,6 +659,15 @@ export function createStateKernel(options?: {
     enumerable: false,
   });
 
+  // FW-10 untracked record peek (non-enumerable, same-module consumers only:
+  // kernel-scope-store's peekLastChange). Raw storage read with NO recordRead
+  // — the leaf gate must observe the change without arming a tracker dep.
+  Object.defineProperty(kernel, '__peekRecord__', {
+    value: (key: string): unknown => storage.read(key),
+    enumerable: false,
+  });
+
+
   // FW-13 ①②③ + WI6 non-enumerable diagnostic faces.
   diagnostics.attach(kernel);
 

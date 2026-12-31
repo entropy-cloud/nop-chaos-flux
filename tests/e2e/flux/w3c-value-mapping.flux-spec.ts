@@ -93,12 +93,11 @@ export default async function w3cValueMapping(ft: FtGlobal): Promise<{ cases: nu
   await ft.expectWeb(status.locator('[data-slot="status-badge"]')).toHaveText('Completed');
 
   // Case 8: status levelMap projects to Badge semantic color classes (programmatic)
-  // success → text-success/bg-success/15, warning → text-warning/bg-warning/15, error → destructive
-  await expectClassContains(ft, '[data-testid="status-success"] [data-slot="status-badge"]', 'text-success', 'status-success-badge');
-  await expectClassContains(ft, '[data-testid="status-success"] [data-slot="status-badge"]', 'bg-success/15', 'status-success-badge');
-  await expectClassContains(ft, '[data-testid="status-warning"] [data-slot="status-badge"]', 'text-warning', 'status-warning-badge');
-  await expectClassContains(ft, '[data-testid="status-warning"] [data-slot="status-badge"]', 'bg-warning/15', 'status-warning-badge');
-  await expectClassContains(ft, '[data-testid="status-error"] [data-slot="status-badge"]', 'destructive', 'status-error-badge');
+  // M2 style-system refactor: ui Badge ships variant marker classes
+  // (nop-ui-badge-variant-*) instead of raw text-*/bg-* utilities.
+  await expectClassContains(ft, '[data-testid="status-success"] [data-slot="status-badge"]', 'nop-ui-badge-variant-success', 'status-success-badge');
+  await expectClassContains(ft, '[data-testid="status-warning"] [data-slot="status-badge"]', 'nop-ui-badge-variant-warning', 'status-warning-badge');
+  await expectClassContains(ft, '[data-testid="status-error"] [data-slot="status-badge"]', 'nop-ui-badge-variant-destructive', 'status-error-badge');
   await ft.expectWeb(ft.getByTestId('status-success')).toHaveAttribute('data-level', 'success');
   await ft.expectWeb(ft.getByTestId('status-warning')).toHaveAttribute('data-level', 'warning');
   await ft.expectWeb(ft.getByTestId('status-error')).toHaveAttribute('data-level', 'error');

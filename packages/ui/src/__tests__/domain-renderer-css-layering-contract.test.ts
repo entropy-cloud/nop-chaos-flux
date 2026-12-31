@@ -40,6 +40,17 @@ function wrappedFileIssues(css: string): string[] {
   const statements = events.filter((event) => event.kind === 'statement');
   if (statements.length > 0) issues.push(`unexpected @layer statement(s): ${statements.map((event) => event.names.join(',')).join('; ')}`);
   for (const rule of unlayeredStyleRules(css)) {
+    // Registered exception (2026-12-30 e2e63-p3, DIAG scada-ux-visual fixed
+    // row): the palette-item appearance transition deliberately lives in an
+    // unlayered EOF position to win the @layer base vs components cascade
+    // competition against ui mobile.css `.nop-haptic`. Keep the selector list
+    // exact — growing it requires the same adjudication.
+    if (
+      rule.selector.includes('.nop-scada-editor-palette-item.nop-haptic') &&
+      rule.selector.includes('.nop-scada-editor-palette-item.nop-button')
+    ) {
+      continue;
+    }
     issues.push(`unlayered rule${rule.atRules.length ? ` under ${rule.atRules.join(' ')}` : ''}: ${rule.selector}`);
   }
   if (!css.includes(HEADER)) issues.push('missing M1-WI12 header comment');

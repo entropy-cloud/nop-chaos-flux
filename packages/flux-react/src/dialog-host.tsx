@@ -197,6 +197,47 @@ export function DialogHost() {
  * their layout shells and container-specific close fields
  * (`closeOnOutsideClick` vs `closeOnOutside`) and suppression rules.
  */
+/**
+ * Dual-gate topmost arbitration for outside-press / Esc close reasons
+ * (e2e23-p5). Neither signal alone is sufficient:
+ * - render-prop `isTopmost` lags one commit behind a surface that just opened —
+ *   a trusted pointerdown landing inside a fresh dialog ≤1 frame after
+ *   `surfaceRuntime.open` reached the underlying drawer's outside-press
+ *   detector while the drawer still read topmost, vanishing it
+ *   (ai-ticket-console case 8).
+ * - an event-time stack read alone misfires in the opposite window: the press
+ *   that dismisses the topmost surface removes its entry BEFORE the lower
+ *   surface's own outside-press handler runs, so the lower surface would then
+ *   read topmost and close on the same press it should have ignored.
+ * A surface may therefore only close on outside-press / Esc when BOTH the
+ * render-time state and the live stack agree it is the topmost surface.
+ */
+
+/**
+ * Close reasons that fire on a lower surface when focus/outside interaction
+ * lands in a surface stacked above it. Base UI's drawer closes on
+ * `focus-out` when the fresh dialog's focus trap pulls focus out of it
+ * (ai-ticket-console case 8: drawer vanished 13ms after escalate-dialog
+ * opened, reason='focus-out'); outside-press fires for pointerdowns landing
+ * in the upper surface; escape-key reaches lower surfaces from stacked
+ * dismissal cascades.
+ */
+const STACK_VANISH_REASONS = new Set(['outside-press', 'escape-key', 'focus-out']);
+
+function vanishesOnForeignSurfaceFocus(reason: string | undefined): boolean {
+  return reason !== undefined && STACK_VANISH_REASONS.has(reason);
+}
+
+function surfaceMayCloseOnOutside(
+  surfaceRuntime: SurfaceRuntime,
+  surfaceId: string,
+  renderTimeTopmost: boolean,
+): boolean {
+  if (!renderTimeTopmost) return false;
+  const entries = surfaceRuntime.store.getState().entries;
+  return entries[entries.length - 1]?.id === surfaceId;
+}
+
 function useSurfaceView(props: {
   surface: SurfaceEntry;
   surfaceRuntime: SurfaceRuntime;
@@ -373,10 +414,15 @@ function DialogView(props: {
         // inner click reaches the outer's outside-press listener and the outer's
         // controlled dialog then writes `openPath = false` into the page scope,
         // closing the parent the user never asked to close. Suppress outside-press
-        // and Esc for any non-topmost dialog; surface close paths (closeDialog,
-        // closeOnSubmit, etc.) still work because they call surfaceRuntime.close
-        // directly without going through onOpenChange.
-        if (!isTopmost && (reason === 'outside-press' || reason === 'escape-key')) {
+        // Suppress outside-press and Esc unless BOTH the render-time state
+        // and the live stack agree this dialog is topmost (see
+        // surfaceMayCloseOnOutside); surface close paths (closeDialog,
+        // closeOnSubmit, etc.) still work because they call
+        // surfaceRuntime.close directly without going through onOpenChange.
+        if (
+          vanishesOnForeignSurfaceFocus(reason) &&
+          !surfaceMayCloseOnOutside(surfaceRuntime, surface.id, isTopmost)
+        ) {
           return false;
         }
         return true;
@@ -485,11 +531,15 @@ function DrawerView(props: {
       closeOnEsc={closeOnEsc}
       handleClose={handleClose}
       shouldClose={(reason) => {
-        // Same stack arbitration as DialogView: a drawer that is not the
+        // Same dual-gate arbitration as DialogView (see
+        // surfaceMayCloseOnOutside): a drawer that is not unambiguously the
         // topmost surface is interactionally inert for outside-press and Esc.
         // Surface close paths (closeDrawer, close button) still work because
         // they call surfaceRuntime.close directly.
-        if (!isTopmost && (reason === 'outside-press' || reason === 'escape-key')) {
+        if (
+          vanishesOnForeignSurfaceFocus(reason) &&
+          !surfaceMayCloseOnOutside(surfaceRuntime, surface.id, isTopmost)
+        ) {
           return false;
         }
         return true;

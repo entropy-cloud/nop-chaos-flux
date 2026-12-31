@@ -107,7 +107,7 @@ export function resolveWorkerPlan(input: ResolveWorkerPlanInput): ResolvedWorker
       notice = 'flux-test: --no-multi-instance wins, workers forced to 1';
     }
   } else {
-    const defaultWorkers = Math.min(4, Math.max(2, Math.floor(cpuCount / 4)));
+    const defaultWorkers = Math.min(8, Math.max(2, Math.floor(cpuCount / 2)));
     const requested = input.workers ?? defaultWorkers;
     workers = input.specCount <= 1 ? 1 : Math.min(requested, input.specCount);
   }

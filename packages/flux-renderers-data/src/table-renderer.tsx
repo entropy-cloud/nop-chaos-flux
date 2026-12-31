@@ -464,8 +464,23 @@ export function TableRenderer(props: RendererComponentProps<TableSchema>) {
 
   const virtualThreshold = schemaProps.virtualThreshold;
   const scrollHeight = schemaProps.scrollHeight;
+  // [R.4] virtualThreshold × pagination compose: under pagination the
+  // virtualizer windows the current page slice (previously the combination
+  // was silently ignored). Schema opt-in only — without `virtualThreshold`
+  // the pagination path is unchanged.
   const virtualEnabled =
-    !paginationEnabled && typeof virtualThreshold === 'number' && source.length > virtualThreshold;
+    typeof virtualThreshold === 'number' && source.length > virtualThreshold;
+
+  // [R.4] page-flip scroll reset: pagination semantics = land at the top of
+  // the new page. Container-level effect on the resolved page key is the
+  // minimal subset-safe surface (no virtualizer handle plumbing into
+  // VirtualBody); mount fires with scrollTop already 0 — a no-op.
+  useEffect(() => {
+    if (!virtualEnabled) return;
+    const container = scrollRef.current;
+    if (container) container.scrollTop = 0;
+  }, [virtualEnabled, resolvedCurrentPage]);
+
 
   const autoFill = useAutoFillHeight(schemaProps.autoFillHeight, isLoading);
   const autoFillActive =
@@ -520,6 +535,7 @@ export function TableRenderer(props: RendererComponentProps<TableSchema>) {
             autoFill.containerRef.current = element;
           }
           if (element && virtualEnabled) {
+            // eslint-disable-next-line react-hooks/immutability -- [R.4] 同一 C1a 组合 ref 回调契约：虚拟滚动容器元素路由到 scrollRef（hook 返回的 ref 对象由消费方赋 .current）；组合在 Gate 2 授权下于 opt-in 面生效
             scrollRef.current = element;
           }
         }}
